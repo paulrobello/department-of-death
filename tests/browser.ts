@@ -12,6 +12,25 @@ const browser = await chromium.launch({
 const url = "http://127.0.0.1:4319/";
 const saveSlot = "department-of-death.intake.v1";
 const errors: string[] = [];
+async function expectDeskCenter(page: import("playwright").Page, id: string) {
+	const mini = page.locator("#mini");
+	const tile = mini.locator(".node[aria-current=true]");
+	assert.equal(await tile.getAttribute("data-skill"), id);
+	assert.equal(
+		await tile.locator("strong").textContent(),
+		await page.locator("#order h3").textContent(),
+	);
+	const centered = await tile.evaluate((el) => {
+		const parent = el.parentElement?.getBoundingClientRect();
+		const node = el.getBoundingClientRect();
+		return (
+			parent &&
+			Math.abs((node.left + node.right - parent.left - parent.right) / 2) < 1 &&
+			Math.abs((node.top + node.bottom - parent.top - parent.bottom) / 2) < 1
+		);
+	});
+	assert.ok(centered, `Expected ${id} in the middle of the desk tree`);
+}
 try {
 	await mkdir(".local", { recursive: true });
 	const page = await browser.newPage({
@@ -96,6 +115,12 @@ try {
 			await page.locator(".map [data-skill=A1] .cost").innerText(),
 			/short/i,
 		);
+		await page.locator(".map [data-skill=A1]").click();
+		await page.locator(".map [data-skill=B4]").hover();
+		await page.keyboard.press("Escape");
+		await expectDeskCenter(page, "A1");
+		assert.equal((await read()).wallet, balance - 10);
+		await page.locator("#chart").click();
 		await page.locator(".map [data-skill=B4]").hover();
 		assert.equal(
 			await page.locator("#review h3").textContent(),
@@ -269,6 +294,8 @@ try {
 		assert.match(await funded.locator("#review").innerText(), /repeat/i);
 		await funded.locator(".map [data-skill=A2]").click();
 		await funded.locator("#close").click();
+		await expectDeskCenter(funded, "A2");
+		await funded.screenshot({ path: ".local/centered.png" });
 		assert.ok(await funded.locator("#repeat").isEnabled());
 		await funded.locator("#repeat").click();
 		await funded.waitForFunction(

@@ -233,6 +233,7 @@ export function mount(
 	let model: Model;
 	let archiveEnd = 0;
 	let selected = "S",
+		centered = false,
 		preview = "",
 		goalChoice = "",
 		pinned = "",
@@ -291,6 +292,11 @@ export function mount(
 				`A${n}`,
 			]),
 		];
+		if (centered) {
+			// The seven-node desk grid has a single top node and two rows of three.
+			const index = ids.indexOf(selected);
+			[ids[2], ids[index]] = [ids[index], ids[2]];
+		}
 		const route = pinned ? skill(pinned).path : [];
 		get("mini").innerHTML =
 			`<svg class="lines" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"><path d="M150 50H50V250M150 50H250V250M50 150H250M50 250H250" fill="none" stroke="currentColor" stroke-width="4"/></svg>${ids.map((id) => tile(skill(id), target.id, route, false)).join("")}`;
@@ -510,10 +516,14 @@ export function mount(
 		if (event?.type === "stamp") impact(event.amount, event.critical);
 		if (event?.type === "notice") notify(event.text);
 		if (event?.type === "buy" && event.id === pinned) pinned = "";
-		if (event?.type === "buy" || (!signature && skill(selected).owned)) {
+		if (
+			event?.type === "buy" ||
+			(!signature && !centered && skill(selected).owned)
+		) {
 			preview = "";
 			goalChoice = "";
-			const next = pinned ? skill(pinned).path[0] : null;
+			if (event?.type === "buy" && event.id !== selected) centered = false;
+			const next = centered ? selected : pinned ? skill(pinned).path[0] : null;
 			selected =
 				next ||
 				model.skills
@@ -524,6 +534,7 @@ export function mount(
 				"S";
 		}
 		const key = [
+			centered,
 			selected,
 			pinned,
 			model.title,
@@ -602,6 +613,14 @@ export function mount(
 		)
 			return;
 		const { skill: id, pin, unlock } = button.dataset;
+		if (id && button.closest(".map")) {
+			centered = true;
+			selected = id;
+			if (!skill(id).affordable) {
+				renderMini();
+				updateShortfalls();
+			}
+		}
 		if (id && button.classList.contains("node") && skill(id).affordable) {
 			actions.buy(id);
 			return;
@@ -616,6 +635,8 @@ export function mount(
 			}
 			preview = "";
 			selected = id;
+			centered = true;
+			renderMini();
 			chart();
 			dialog
 				.querySelector<HTMLButtonElement>(`.node[data-skill="${id}"]`)
@@ -626,7 +647,10 @@ export function mount(
 			preview = "";
 			goalChoice = "";
 			pinned = pinned === pin ? "" : pin;
-			if (pinned) selected = skill(pin).path[0] || pin;
+			if (pinned) {
+				centered = false;
+				selected = skill(pin).path[0] || pin;
+			}
 			render(model);
 			return;
 		}
@@ -671,6 +695,7 @@ export function mount(
 				page = "";
 				dialog.close();
 				selected = "S";
+				centered = false;
 				pinned = "";
 				signature = "";
 				actions.reset();
