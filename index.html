@@ -74,6 +74,29 @@
         <section class="office" aria-label="Intake desk">
           <div class="scene">
             <div class="illustration">
+              <svg class="coffee" viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                  <linearGradient id="steam-ink" x2="0" y2="1">
+                    <stop stop-color="#ffefcb" stop-opacity=".35"/>
+                    <stop offset="1" stop-color="#fff8de"/>
+                  </linearGradient>
+                  <pattern id="suit-grain" width="7" height="6" patternUnits="userSpaceOnUse">
+                    <path fill="#ffffff" opacity=".035" d="M2 3h1v1H2zM5 1h.8v.8H5z"/>
+                  </pattern>
+                </defs>
+                <g style="filter: blur(.35px)">
+                <path fill="#131312" d="M15 9H56L85 18V70H15Z"/>
+                <path fill="url(#suit-grain)" d="M15 9H56L85 18V70H15Z"/>
+                <path fill="#f96d54" d="M54 70H75L70 82H51Z"/>
+                <path fill="#b03121" opacity=".7" d="M54 74h1v1h-1zm19 2h1v1h-1zm-6-4h1v.7h-1z"/>
+                <path fill="#14110e" d="M48 81.5Q60 80 74 81.4L72 86H49Z"/>
+                <path fill="#fff4da" d="M46 85.8Q59 84 76 85.7V88Q63 87 46 88Z"/>
+                </g>
+                <g class="steam" fill="url(#steam-ink)">
+                  <path class="wisp" d="M54 89C58 67 32 75 28 55C25 39 46 32 34 12C56 34 34 41 40 52C48 65 69 66 60 89Z"/>
+                  <path class="wisp second" d="M59 89C63 66 85 64 70 46C59 34 45 35 56 9C57 29 78 27 83 43C91 66 64 68 64 89Z"/>
+                </g>
+              </svg>
               <div class="case">
                 <div id="portrait" aria-hidden="true"></div>
                 <div id="name"></div>

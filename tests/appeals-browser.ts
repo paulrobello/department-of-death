@@ -10,7 +10,10 @@ const browser = await chromium.launch({
 try {
 	await mkdir(".local", { recursive: true });
 	for (const width of [390, 1440]) {
-		const page = await browser.newPage({ viewport: { width, height: 844 } });
+		const page = await browser.newPage({
+			viewport: { width, height: 844 },
+			hasTouch: width === 390,
+		});
 		page.setDefaultTimeout(6000);
 		const errors: string[] = [];
 		page.on("pageerror", (e) => errors.push(e.message));
@@ -70,12 +73,29 @@ try {
 			await referral.evaluate(
 				(el) =>
 					document.getElementById(el.getAttribute("aria-describedby") ?? "")
-						?.innerText ?? "",
+						?.textContent ?? "",
 			),
 			/one extra normal stamp payout/,
 		);
 		await referral.scrollIntoViewIfNeeded();
+		const tip = page.locator(".referral [role=tooltip]");
+		assert.equal(await tip.isVisible(), false);
+		if (width === 390) {
+			await page.getByRole("button", { name: "About Return to Sender" }).tap();
+			await tip.waitFor();
+			assert.equal((await read()).appeals.pending, undefined);
+			await page.locator("#heading").tap();
+			await tip.waitFor({ state: "hidden" });
+		}
+		await referral.hover();
+		await tip.waitFor();
+		assert.match(await tip.innerText(), /Once per case/);
 		await page.screenshot({ path: `.local/referral-${width}.png` });
+		await page.mouse.move(0, 0);
+		await tip.waitFor({ state: "hidden" });
+		await page.keyboard.press("Tab");
+		await referral.focus();
+		assert.ok(await tip.isVisible());
 		await referral.click();
 		await page.click("#close");
 		await page.click("#stamp");

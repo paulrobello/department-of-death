@@ -493,7 +493,7 @@ export function mount(
 				(
 					r,
 				) => `<article><div><h3>${escapeHtml(r.caseId.replaceAll("-", " "))}</h3><p>${escapeHtml(r.outcome.replaceAll("-", " "))} · +${fmt(r.award)} souls</p></div>
- ${r.returned ? "Referred" : a.returnToSender && !a.pending ? `<div class="referral"><div class="buttons"><button aria-describedby="referral-${r.index}" data-return="${escapeHtml(r.caseId)}" data-testid="return-to-sender">Return to Sender</button></div><p id="referral-${r.index}">Queues this case after the current Intake file. Stamp the amended copy for one extra normal stamp payout. Once per case.</p></div>` : ""}</article>`,
+ ${r.returned ? "Referred" : a.returnToSender && !a.pending ? `<div class="referral"><div class="buttons"><button aria-describedby="referral-${r.index}" data-return="${escapeHtml(r.caseId)}" data-testid="return-to-sender">Return to Sender</button><button class="referral-info" aria-label="About Return to Sender" aria-describedby="referral-${r.index}">?</button></div><p role="tooltip" id="referral-${r.index}">Queues this case after the current Intake file. Stamp the amended copy for one extra normal stamp payout. Once per case.</p></div>` : ""}</article>`,
 			)
 			.join("");
 		return `<div class="appeals" data-testid="appeals-floor">
@@ -954,6 +954,7 @@ export function mount(
 				actions.reset();
 				break;
 		}
+		if (button.classList.contains("referral-info")) button.focus();
 		const floor = button.dataset.floor;
 		if (floor === "intake") dialog.close();
 		else if (floor) open(floor);

@@ -102,6 +102,13 @@ try {
 		window.dispatchEvent(new Event("blur"));
 	});
 	const paused = core(await read());
+	const steam = () =>
+		page
+			.locator(".coffee")
+			.evaluate((el) =>
+				el.getAnimations({ subtree: true }).map((a) => a.playState),
+			);
+	assert.deepEqual(await steam(), ["paused", "paused"]);
 	await page.clock.runFor(3000);
 	assert.deepEqual(core(await read()), paused);
 	assert.ok(await page.locator("#blocked").isVisible());
@@ -129,6 +136,9 @@ try {
 	const resumed = core(await read());
 	assert.ok(resumed.autoEarned > paused.autoEarned);
 	assert.equal(resumed.stamps, paused.stamps);
+	assert.deepEqual(await steam(), ["running", "running"]);
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	assert.deepEqual(await steam(), []);
 
 	await page.evaluate(() => {
 		const win = window as Window & {

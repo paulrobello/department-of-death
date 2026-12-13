@@ -285,7 +285,11 @@ dialog h2 { font: 400 clamp(22px,3vw,38px)/1.1 var(--display); }
 .mugshot { width: clamp(64px, 9vw, 96px); aspect-ratio: 1; border: 3px solid var(--ink); background: var(--art) 44% 51% / 880% auto; }
 .mugshot svg { display: block; width: 100%; height: 100%; background: #ffdc8a; }
 .records article { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1em; padding-bottom: .65em; border-bottom: 2px solid var(--ink); }
-.referral p { margin-top: .45em; text-transform: none; font-size: .9em; }
+.referral { position: relative; justify-self: end; }
+.referral p { display: none; position: absolute; right: 0; bottom: 100%; width: min(19em, 74vw); padding: .6em .8em; color: var(--paper); background: var(--ink); font-size: .9em; text-transform: none; z-index: 3; box-shadow: 3px 3px #15151244; }
+.referral:has([data-return]:is(:hover,:focus-visible),.referral-info:is(:hover,:focus)) p { display: block; }
+.referral .referral-info { display: none; }
+@media (any-pointer: coarse), (hover: none) { .referral .referral-info { display: block; min-width: 44px; min-height: 44px; } }
 .appeals .records article:has(.referral) { grid-template-columns: 1fr 1.5fr; }
 @media (max-width: 540px) { .appeals .records article:has(.referral) { grid-template-columns: 1fr; gap: .5em; } }
 .records q { font-style: italic; }
@@ -384,3 +388,20 @@ dialog h2 { font: 400 clamp(22px,3vw,38px)/1.1 var(--display); }
   #elevator.invited { color: var(--paper); background: var(--green); }
 }
 .map:has([data-skill=J1])::before { display: none; }
+
+/* Registered to the coffee rim in the 1672 × 941 Intake illustration. */
+.coffee { position: absolute; overflow: visible; left: calc(165 * var(--u)); top: calc(718 * var(--u)); width: calc(100 * var(--u)); }
+.wisp { transform-origin: 58px 89px; animation: curl 3.8s ease-in-out infinite alternate; }
+.wisp.second { animation: drift 4.6s ease-in-out -1.7s infinite alternate; }
+@keyframes curl {
+  from { transform: scaleY(.82) skewX(-4deg); opacity: .76; }
+  to { transform: scaleY(1.08) skewX(3deg); opacity: .98; d: path("M54 89C45 73 56 64 46 49C34 33 15 40 25 10C27 35 46 27 56 45C68 65 51 68 60 89Z"); }
+}
+@keyframes drift {
+  from { transform: scaleY(.8) skewX(4deg); opacity: .9; }
+  to { transform: scaleY(1.06) skewX(-2deg); opacity: .62; d: path("M59 89C77 68 47 62 56 40C62 26 79 25 71 5C89 26 68 36 67 45C64 61 87 65 64 89Z"); }
+}
+@media (prefers-reduced-motion: reduce) { .coffee .wisp { animation: none; } }
+@media (max-width: 820px) and (orientation: portrait), (max-width: 650px) {
+  .coffee .steam { transform: translateX(15px) skewX(-9deg); transform-origin: 60px 89px; }
+}
