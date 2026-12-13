@@ -135,7 +135,12 @@ function start(): void {
 			pending = undefined;
 			try {
 				const raw = localStorage.getItem(saveSlot);
-				if (raw) state = JSON.parse(raw) as State;
+				if (raw) {
+					const restored = JSON.parse(raw) as State;
+					if (!Number.isFinite(restored.caseSeed))
+						restored.caseSeed = state.caseSeed;
+					state = restored;
+				}
 			} catch {
 				writable = false;
 			}

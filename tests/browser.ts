@@ -121,6 +121,53 @@ try {
 			),
 		);
 		await page.goto("about:blank");
+		const legacy = await browser.newPage();
+		legacy.on("pageerror", (err) => errors.push(err.message));
+		const old = {
+			...fresh(Date.now()),
+			seen: 709,
+			stamps: 709,
+			manualEarned: 75000,
+			wallet: 44801,
+			packages: 1,
+			owned: catalog.slice(0, 22).map((n) => n.id),
+		};
+		await legacy.addInitScript(
+			({ saveSlot, old }) => {
+				if (!localStorage.getItem(saveSlot))
+					localStorage.setItem(
+						saveSlot,
+						JSON.stringify(old, (key, value) =>
+							key === "caseSeed" ? undefined : value,
+						),
+					);
+			},
+			{ saveSlot, old },
+		);
+		await legacy.goto(url);
+		const restored = () =>
+			legacy.evaluate(
+				(k) => JSON.parse(localStorage.getItem(k) ?? "{}"),
+				saveSlot,
+			);
+		await legacy.waitForFunction(
+			(k) =>
+				Number.isFinite(JSON.parse(localStorage.getItem(k) ?? "{}").caseSeed),
+			saveSlot,
+			{ timeout: 4000 },
+		);
+		await legacy.locator("#blocked").waitFor({ state: "hidden" });
+		const recovered = await restored();
+		assert.deepEqual(recovered.owned, old.owned);
+		assert.equal(recovered.seen, 709);
+		assert.equal(recovered.packages, 1);
+		assert.ok(recovered.wallet >= old.wallet);
+		await legacy.reload();
+		await legacy.locator("#blocked").waitFor({ state: "hidden" });
+		assert.equal((await restored()).caseSeed, recovered.caseSeed);
+		await legacy.getByTestId("stamp").click();
+		assert.equal((await restored()).seen, 710);
+		await legacy.close();
 		const funded = await browser.newPage({
 			hasTouch: true,
 			colorScheme: "dark",
