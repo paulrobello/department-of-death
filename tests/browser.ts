@@ -48,21 +48,50 @@ try {
 		assert.equal((await read()).stamps, 2);
 		await page.waitForTimeout(350);
 		await page.screenshot({ path: ".local/second.png" });
-		await page.locator("#repeat").click();
+		assert.equal(await page.locator("#repeat").isDisabled(), true);
+		await page.keyboard.down("Space");
 		await page.waitForFunction(
 			(k) => JSON.parse(localStorage.getItem(k) ?? "{}").stamps >= 10,
 			saveSlot,
 			{ timeout: 8000 },
 		);
-		await page.locator("#repeat").click();
-		await page.locator("[data-buy=S]").click();
+		await page.keyboard.up("Space");
+		const mini = page.locator("#mini");
+		const locked = mini.locator("[data-skill=M2]");
+		await locked.hover();
+		assert.equal(
+			await page.locator("#order h3").textContent(),
+			"Carbon Copies",
+		);
+		assert.match(
+			await page.locator("#order").innerText(),
+			/Rubber of Authority/i,
+		);
+		await locked.click();
+		assert.deepEqual((await read()).owned, []);
+		const ink = mini.locator("[data-skill=S]");
+		await ink.hover();
+		assert.equal(
+			await page.locator("#order h3").textContent(),
+			"Probationary Ink",
+		);
+		const balance = (await read()).wallet;
+		await ink.click();
+		assert.equal((await read()).wallet, balance - 10);
+		await mini.locator("[data-skill=A1]").click();
+		assert.equal((await read()).wallet, balance - 10);
 		assert.deepEqual((await read()).owned, ["S"]);
 		await page.reload();
 		await ready();
 		assert.deepEqual((await read()).owned, ["S"]);
 		await page.locator("#chart").click();
 		assert.equal(await page.locator(".map [data-skill]").count(), 24);
-		await page.locator(".map [data-skill=B4]").click();
+		await page.locator(".map [data-skill=B4]").hover();
+		assert.equal(
+			await page.locator("#review h3").textContent(),
+			"Working Lunch",
+		);
+		assert.deepEqual((await read()).owned, ["S"]);
 		await page.locator("[data-pin=B4]").click();
 		assert.ok(
 			await page
@@ -82,6 +111,91 @@ try {
 			),
 		);
 		await page.goto("about:blank");
+		const funded = await browser.newPage({
+			hasTouch: true,
+			colorScheme: "dark",
+		});
+		funded.on("pageerror", (err) => errors.push(err.message));
+		await funded.addInitScript(
+			({ saveSlot, state }) =>
+				localStorage.setItem(saveSlot, JSON.stringify(state)),
+			{
+				saveSlot,
+				state: {
+					...fresh(Date.now()),
+					manualEarned: 250010,
+					wallet: 2000,
+					owned: ["S"],
+				},
+			},
+		);
+		await funded.goto(url);
+		await funded.locator("#blocked").waitFor({ state: "hidden" });
+		await funded.locator("#chart").click();
+		for (const selector of [
+			"#name",
+			"#cause",
+			"#mini strong",
+			".map strong",
+			".map .locked .cost",
+		]) {
+			assert.equal(
+				await funded
+					.locator(selector)
+					.first()
+					.evaluate((el) => getComputedStyle(el).color),
+				"rgb(21, 21, 18)",
+			);
+		}
+		const manual = funded.locator(".map [data-skill=M1]");
+		await manual.hover();
+		assert.equal(
+			await funded.locator("#review h3").textContent(),
+			"Rubber of Authority",
+		);
+		const funds = () =>
+			funded.evaluate(
+				(k) => JSON.parse(localStorage.getItem(k) ?? "{}").wallet,
+				saveSlot,
+			);
+		assert.equal(await funds(), 2000);
+		await manual.click();
+		assert.equal(await funds(), 1970);
+		await manual.click();
+		assert.equal(await funds(), 1970);
+		const copies = funded.locator(".map [data-skill=M2]");
+		await copies.focus();
+		assert.equal(
+			await funded.locator("#review h3").textContent(),
+			"Carbon Copies",
+		);
+		await copies.press("Enter");
+		assert.equal(await funds(), 1820);
+		await funded.locator(".map [data-skill=M3]").tap();
+		assert.equal(await funds(), 1070);
+		await funded.locator(".map [data-skill=A1]").click();
+		assert.ok(await funded.locator("#repeat").isDisabled());
+		await funded.locator(".map [data-skill=A2]").hover();
+		assert.match(await funded.locator("#review").innerText(), /repeat/i);
+		await funded.locator(".map [data-skill=A2]").click();
+		await funded.locator("#close").click();
+		assert.ok(await funded.locator("#repeat").isEnabled());
+		await funded.locator("#repeat").click();
+		await funded.waitForFunction(
+			(k) => JSON.parse(localStorage.getItem(k) ?? "{}").stamps >= 2,
+			saveSlot,
+			{ timeout: 3000 },
+		);
+		await funded.locator("#repeat").click();
+		assert.equal(
+			await funded.locator("#repeat").getAttribute("aria-pressed"),
+			"false",
+		);
+		await funded.locator("#shift").click();
+		await funded.locator("#reset").click();
+		await funded.locator("#confirm").click();
+		assert.ok(await funded.locator("#repeat").isDisabled());
+		await funded.close();
 		const late = await browser.newPage();
 		late.setDefaultTimeout(5000);
 		late.on("pageerror", (err) => errors.push(err.message));
@@ -120,6 +234,7 @@ try {
 		assert.deepEqual(result.departments, ["Records"]);
 		assert.equal(result.owned.length, 8);
 		assert.equal(result.stamps, 0);
+		assert.ok(await late.locator("#repeat").isEnabled());
 		console.log(
 			"Desk, repeat, purchase, reload, pin, mobile, offline, cancel, reset, department passed",
 		);

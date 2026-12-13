@@ -1,6 +1,7 @@
 import type { Actions, Feedback, Model, Skill } from "./contract";
 import { icon, portrait, surprise } from "./illustrations";
 import "./desk.css";
+
 export { surprise };
 
 function get<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -55,6 +56,11 @@ const lock =
 	'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 1 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="10" width="18" height="13" rx="2" fill="currentColor"/><path d="M12 15v4" stroke="#151512" stroke-width="3"/></svg>';
 const tick =
 	'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 6 6L21 5" fill="none" stroke="currentColor" stroke-width="4"/></svg>';
+function statusText(item: Skill): string {
+	if (item.owned) return "Filed";
+	if (!item.available) return "Locked";
+	return item.affordable ? "Ready · Click skill to buy" : "Not enough souls";
+}
 function tile(
 	item: Skill,
 	selected: string,
@@ -69,7 +75,7 @@ function tile(
 				? "open"
 				: "locked";
 	const cost = item.owned ? "Filed" : fmt(item.price);
-	return `<button class="node ${status} ${path.includes(item.id) ? "route" : ""}" data-skill="${item.id}" aria-label="${item.name}, ${cost}${item.owned ? "" : " souls"}" aria-pressed="${selected === item.id}" title="${item.name} · ${cost}">
+	return `<button class="node ${status} ${path.includes(item.id) ? "route" : ""}" data-skill="${item.id}" aria-label="${item.name}, ${fmt(item.price)} souls, ${statusText(item)}" aria-describedby="${full ? "review" : "order"}" aria-current="${selected === item.id}">
     ${full ? `<strong>${item.name}</strong>` : `${icon(symbols[item.id])}<strong>${item.name}</strong>`}
     <span class="cost">${cost}</span>${item.owned || !item.available ? `<i>${item.owned ? tick : lock}</i>` : ""}
   </button>`;
@@ -197,13 +203,6 @@ function impact(amount: number, critical: boolean): void {
 			],
 			{ duration: 208, easing: "ease-out" },
 		);
-	document.querySelector(".case")?.animate(
-		[
-			{ transform: "translateX(3%)", opacity: 0.65 },
-			{ transform: "none", opacity: 1 },
-		],
-		{ duration: 170, easing: "ease-out" },
-	);
 	get("wallet").animate(
 		[{ transform: "scale(1.16)" }, { transform: "scale(1)" }],
 		{ duration: 155 },
@@ -214,6 +213,8 @@ export function mount(
 ): (model: Model, event?: Feedback) => void {
 	let model: Model;
 	let selected = "S",
+		preview = "",
+		goalChoice = "",
 		pinned = "",
 		page = "",
 		signature = "",
@@ -236,14 +237,19 @@ export function mount(
 		}, 3600);
 	}
 	function order(s: Skill, full = false): string {
-		const buy = `<button class="buy" data-buy="${s.id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : `${s.available ? "Buy" : "Locked"} · ${fmt(s.price)}`}</button>`;
+		const rates =
+			s.preview !== s.effect && (full || s.available)
+				? ` · ${s.available ? "" : "With prerequisites "}${s.preview}`
+				: "";
 		return `<div class="request">
-      <h3>${s.name}</h3><p>${s.owned ? s.effect : s.preview || s.effect}</p>
-      ${full ? `<p>${s.owned || s.preview === s.effect ? "" : `${s.effect} · `} ${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</p>` : !s.owned && s.requires.length ? `<small>Requires ${names(s.requires)}</small>` : ""}
-    </div><div class="buttons">${buy}${full && !s.owned ? `<button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button>` : ""}</div>`;
+      <h3>${s.name}</h3>
+      <p class="terms${s.affordable ? " ready" : ""}">${fmt(s.price)} souls · ${statusText(s)}</p>
+      <p>${s.effect}${rates}</p>
+      <small>${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
+    </div>${full && !s.owned ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
-		const target = skill(selected);
+		const target = skill((!page && preview) || selected);
 		let tier = Number(selected.slice(1)) || 1;
 		if (selected[0] === "F") tier = plot(selected)[0];
 		tier = Math.min(tier, 5);
@@ -263,7 +269,7 @@ export function mount(
 		];
 		const route = pinned ? skill(pinned).path : [];
 		get("mini").innerHTML =
-			`<svg class="lines" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"><path d="M150 50H50V250M150 50H250V250M50 150H250M50 250H250" fill="none" stroke="currentColor" stroke-width="4"/></svg>${ids.map((id) => tile(skill(id), selected, route, false)).join("")}`;
+			`<svg class="lines" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"><path d="M150 50H50V250M150 50H250V250M50 150H250M50 250H250" fill="none" stroke="currentColor" stroke-width="4"/></svg>${ids.map((id) => tile(skill(id), target.id, route, false)).join("")}`;
 		get("order").innerHTML = order(target);
 		get("chart").innerHTML = pinned
 			? `Goal · ${skill(pinned).name} ↗`
@@ -274,9 +280,9 @@ export function mount(
 		const route = target?.path || [];
 		const pane = get("contents");
 		const scroll = document.querySelector(".scroll")?.scrollLeft || 0;
-		pane.innerHTML = `<div id="review">${order(skill(selected), true)}</div>
+		pane.innerHTML = `<div id="review">${order(skill(preview || selected), true)}</div>
       ${target ? `<p class="route-list">To file ${target.name} · ${route.map((id) => `<button data-skill="${id}">${skill(id).name}</button>`).join(" › ")}</p>` : ""}
-      <div class="scroll">${tree(model.skills, selected, route)}</div>`;
+      <div class="scroll">${tree(model.skills, preview || selected, route)}</div>`;
 		const scroller = pane.querySelector(".scroll");
 		if (scroller) scroller.scrollLeft = scroll;
 	}
@@ -318,6 +324,8 @@ export function mount(
 		updateNumbers();
 	}
 	function open(name: string): void {
+		preview = "";
+		goalChoice = "";
 		page = name;
 		dialog.className = name;
 		text(
@@ -397,13 +405,27 @@ export function mount(
 			model.payout ? `Restructure · ${model.payout}` : `${model.title} · Shift`,
 		);
 		text("sound", model.sound ? "Sound on" : "Sound off");
-		text("repeat", model.repeat ? "Repeat on" : "Repeat off");
+		const repeat = get("repeat");
+		const repeatOpen = skill("A2").owned;
+		text(
+			"repeat",
+			repeatOpen
+				? model.repeat
+					? "Repeat on"
+					: "Repeat off"
+				: "Repeat locked",
+		);
+		repeat.setAttribute("aria-disabled", String(!repeatOpen));
+		if (repeatOpen) repeat.removeAttribute("aria-description");
+		else repeat.setAttribute("aria-description", "Unlock with Auto-Stamp");
 		get("sound").setAttribute("aria-pressed", String(model.sound));
 		get("repeat").setAttribute("aria-pressed", String(model.repeat));
 		if (event?.type === "stamp") impact(event.amount, event.critical);
 		if (event?.type === "notice") notify(event.text);
 		if (pinned && skill(pinned).owned) pinned = "";
 		if (event?.type === "buy" || (!signature && skill(selected).owned)) {
+			preview = "";
+			goalChoice = "";
 			const next = pinned ? skill(pinned).path[0] : null;
 			selected =
 				next ||
@@ -436,30 +458,80 @@ export function mount(
 			refresh();
 			if (focus)
 				(dialog.open ? dialog : get("mini"))
-					.querySelector<HTMLButtonElement>(`[data-skill="${focus}"]`)
+					.querySelector<HTMLButtonElement>(`.node[data-skill="${focus}"]`)
 					?.focus({ preventScroll: true });
 		}
 	}
 	bindStamp(actions, dialog);
 	dialog.onclose = () => {
-		if (!dialog.open) page = "";
+		if (!dialog.open) {
+			page = "";
+			preview = "";
+		}
 	};
+	function showPreview(node: HTMLButtonElement): void {
+		const id = node.dataset.skill;
+		if (!id || model.blocked || id === preview) return;
+		preview = id;
+		const full = dialog.open;
+		const container = full ? dialog : get("mini");
+		container
+			.querySelector('.node[aria-current="true"]')
+			?.setAttribute("aria-current", "false");
+		node.setAttribute("aria-current", "true");
+		get(full ? "review" : "order").innerHTML = order(skill(id), full);
+	}
+	function inspect(event: Event): void {
+		if (!(event.target instanceof Element)) return;
+		const node = event.target.closest<HTMLButtonElement>(".node");
+		if (node) showPreview(node);
+	}
+	get("app").addEventListener("pointerover", inspect);
+	get("app").addEventListener("focusin", inspect);
+	get("contents").addEventListener("pointerout", (event) => {
+		if (!goalChoice || !(event.target instanceof Element)) return;
+		const map = event.target.closest(".map");
+		if (
+			!map ||
+			(event.relatedTarget instanceof Node && map.contains(event.relatedTarget))
+		)
+			return;
+		const choice = map.querySelector<HTMLButtonElement>(
+			`.node[data-skill="${goalChoice}"]`,
+		);
+		if (choice) showPreview(choice);
+		goalChoice = "";
+	});
 	get("app").addEventListener("click", (event) => {
 		const button =
 			event.target instanceof Element ? event.target.closest("button") : null;
-		if (!button || button.id === "stamp" || model.blocked) return;
-		const { skill: id, buy, pin, unlock } = button.dataset;
-		if (buy) {
-			actions.buy(buy);
+		if (
+			!button ||
+			button.id === "stamp" ||
+			button.ariaDisabled === "true" ||
+			model.blocked
+		)
+			return;
+		const { skill: id, pin, unlock } = button.dataset;
+		if (id && button.classList.contains("node") && skill(id).affordable) {
+			actions.buy(id);
 			return;
 		}
 		actions.ui();
 		if (id) {
+			if (button.classList.contains("node")) {
+				showPreview(button);
+				if (dialog.open) goalChoice = skill(id).owned ? "" : id;
+				return;
+			}
+			preview = "";
 			selected = id;
-			render(model);
+			chart();
 			return;
 		}
 		if (pin) {
+			preview = "";
+			goalChoice = "";
 			pinned = pinned === pin ? "" : pin;
 			if (pinned) selected = skill(pin).path[0] || pin;
 			render(model);

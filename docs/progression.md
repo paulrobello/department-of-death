@@ -6,11 +6,11 @@ The first 24 purchases define the playable Intake desk in **Department of Death*
 
 ## First shift
 
-Harold Jenkins goes on top of the pile. His last words were “Please remove me from this thread.” One press stamps his form, rolls the counter up by one and slides the next certificate under the same point. Never move the target. Hold the button, toggle repeat or hold Space for two stamps a second while focused. Tapping replaces repeat input and can reach four per second. No stacking input sources.
+Harold Jenkins goes on top of the pile. His last words were “Please remove me from this thread.” One press stamps his form, rolls the counter up by one and slides the next certificate under the same point. Never move the target. Hold the button or Space for two stamps a second while focused. Buying Auto-Stamp also unlocks the hands-free Repeat toggle. Tapping replaces repeat input and can reach four per second. No stacking input sources.
 
 The tenth soul lights up **Probationary Ink**. Gary points out two requisitions. Buy a better stamp and get five souls a hit, or hire an intern and watch a second, smaller stamp start working on its own. The intern handles a separate pile so the player can stop to read a joke. When the stack gets busy, animate batches and keep the manual impact audible over the machinery.
 
-Keep the desk focused on the next few purchases. Show price, prerequisite and actual change to earnings before confirming. The chart button unfolds a wall-sized org chart with a route back to the current desk. A pinned target highlights missing prerequisites in order. Buying never pauses income. No mandatory popups, random failures or employee chores.
+Keep the desk focused on the next few purchases. Show price, prerequisites and effect on hover or focus. One click or tap on an eligible node buys it immediately. The chart button unfolds a wall-sized org chart with a route back to the current desk. A pinned target highlights missing prerequisites in order. Buying never pauses income. No mandatory popups, random failures or employee chores.
 
 ## Opening chart
 
@@ -40,7 +40,7 @@ M4 | Two-Handed Denial | M3 | 3200 | ×2 manual
 M5 | Final Final Notice | M4 | 14000 | ×4 manual
 M6 | The Last Word | M5 | 60000 | Every fifth stamp pays ninefold instead of triple
 A1 | Unpaid Intern | S | 40 | +1 base per second
-A2 | Auto-Stamp | A1 | 250 | +3 base per second
+A2 | Auto-Stamp | A1 | 250 | +3 base per second and unlock Repeat
 A3 | Pneumatic Tubes | A2 | 800 | +8 base per second
 A4 | Night Shift | A3 | 2400 | ×2 automatic
 A5 | Graveyard Shift | A4 | 7200 | +36 base per second
@@ -90,7 +90,7 @@ Automation after 30 stamps | 7:20 | 15:36 | 21:42 | 33:16
 Mixed at 1/s | 1:43 | 5:52 | 9:55 | 15:05
 Mixed at 2/s | 0:57 | 3:30 | 6:14 | 9:43
 
-- Manual buys S then M1 through M6. The repeat control avoids requiring 2,224 individual presses.
+- Manual buys S then M1 through M6. Holding Space avoids requiring 2,224 individual presses.
 - Automation buys S then A1 through A6. Stop stamping at 15 seconds when A1 is hired. Purchases still require attention. Walking away right then for one hour instead earns 1,800 souls at baseline offline efficiency.
 - Mixed buys S, M1, A1, B1, M2, A2, M3, A3, B2, B3, A4, M4, A5, M5, B4, A6, B5, M6. At two per second, the intern starts at 16.5 seconds and Auto-Stamp at 44.5 seconds.
 

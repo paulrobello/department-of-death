@@ -60,7 +60,7 @@
 		"name": "Auto-Stamp",
 		"requires": ["A1"],
 		"price": 250,
-		"effect": "+3 base per second"
+		"effect": "+3 base per second and unlock Repeat"
 	},
 	{
 		"id": "A3",

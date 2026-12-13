@@ -71,7 +71,7 @@ const render = mount({
 		held = false;
 	},
 	toggleRepeat() {
-		if (!active) return;
+		if (!active || !state.owned.includes("A2")) return;
 		held = false;
 		repeat = !repeat;
 		if (repeat) hit();

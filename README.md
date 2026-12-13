@@ -34,7 +34,7 @@ Use Suno for cheerful instructional-film music with pizzicato strings, dry brass
 
 Install Bun, Git, ImageMagick and pre-commit. Run `bun install --frozen-lockfile`, then `make dev` and open [the desk](http://127.0.0.1:4319/). Use the same browser and origin to keep the save. For an independent shift, use a separate browser profile. The planned public destination is GitHub Pages at `death.pardev.net`.
 
-Click the stamp or hold Space. Repeat keeps stamping while focused. File Probationary Ink for 10 souls, then choose a stronger stamp or an intern. The full chart shows which forms to file for each goal. Open the shift report to check progress toward 250,000 gross souls. Restructuring is optional.
+Click the stamp or hold Space. Buying Auto-Stamp unlocks Repeat, which keeps stamping while focused. Hover or focus a skill to preview its effect and price. Click or tap an eligible skill to buy it immediately. File Probationary Ink for 10 souls, then choose a stronger stamp or an intern. The full chart shows which forms to file for each goal. Open the shift report to check progress toward 250,000 gross souls. Restructuring is optional.
 
 The first desk includes 24 upgrades, local saves, capped offline income, two permanent department bonuses and [ElevenLabs sounds](docs/audio.md). The [Suno music prompts](docs/suno.md) are ready for owner generation. Music and the rest of the departments are pending.
 
