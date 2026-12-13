@@ -2,7 +2,7 @@
 
 > Gary says the last intern automated his own job in fifteen seconds. He's still here. Someone has to sign for the machine.
 
-The first 24 purchases define the playable Intake desk in **Department of Death**. The larger chart is a roadmap.
+The first 24 skills define the playable Intake desk in **Department of Death**. The larger chart is a roadmap.
 
 ## First shift
 
@@ -28,7 +28,7 @@ Read each row left to right. The bridge at each column needs the matching manual
              F1 ───────── F2 ─── F3
 ```
 
-All prices are in souls. Buy once per run except F4–F6, which are permanent. Each + in the prerequisite column means AND. IDs remain stable if the jokes change.
+The table lists level-one prices in souls. Each additional level costs five times the previous price. Level one satisfies prerequisites. S, M1, A1–A3, A5 and B1 reach level five. Other production skills reach level three. F1–F6 are one-time filings per shift, with F4–F6 permanent. Restructuring removes extra levels, including those on inherited skills. Each + in the prerequisite column means AND. IDs remain stable if the jokes change.
 
 ID | Requisition | Requires | Souls | Effect
 ---|---|---|---:|---
@@ -38,7 +38,7 @@ M2 | Carbon Copies | M1 | 150 | ×2 manual
 M3 | Cause of Death by Committee | M2 | 750 | Every fifth stamp pays triple
 M4 | Two-Handed Denial | M3 | 3200 | ×2 manual
 M5 | Final Final Notice | M4 | 14000 | ×4 manual
-M6 | The Last Word | M5 | 60000 | Every fifth stamp pays ninefold instead of triple
+M6 | The Last Word | M5 | 60000 | Add 6 to the fifth-stamp multiplier
 A1 | Unpaid Intern | S | 40 | +1 base per second
 A2 | Auto-Stamp | A1 | 250 | +3 base per second and unlock Repeat
 A3 | Pneumatic Tubes | A2 | 800 | +8 base per second
@@ -48,7 +48,7 @@ A6 | Mandatory Overtime | A5 | 28800 | ×3 automatic
 B1 | Duplicate Originals | M1 + A1 | 120 | +2 base per stamp and +2 base per second
 B2 | Supervisor Override | M2 + A2 | 900 | Each stamp also pays 0.1 seconds of automatic income
 B3 | Dead Letter Office | M3 + A3 | 3600 | ×1.25 manual and automatic
-B4 | Working Lunch | M4 + A4 + B2 | 18000 | Override pays 0.2 seconds instead
+B4 | Working Lunch | M4 + A4 + B2 | 18000 | Add 0.1 seconds to each override
 B5 | Payroll Séance | M5 + A5 | 72000 | ×1.25 manual and automatic
 F1 | Bereavement Leave | A2 | 600 | Offline efficiency rises from 50% to 75%
 F2 | Out of Office Forever | F1 + A4 | 6000 | Offline cap rises from 4 to 8 hours
@@ -61,10 +61,12 @@ F6 | Hereditary Position | F5 + B3 | 25000 | Also start future runs with B1 and 
 
 Start with zero banked souls, one per stamp and zero per second. Add each award to both the wallet and gross run earnings. Spending reduces only the wallet. Promotions use gross earnings. Keep fractions internally and round the displayed wallet down. Never round each tick.
 
+The desk displays automatic souls per second plus the last five seconds of actual stamp payouts divided by five. This includes manual, held, Repeat and fifth-stamp awards. Spending never reduces this measure. Only automatic production accrues while away.
+
 1. Sum base additions separately for manual and automatic production. Multiply each by all applicable factors, including both applicable bridges. Call the results M and A.
 2. Credit A times elapsed seconds. A manual hit earns M plus the override fraction of A. On every fifth manual hit since the run began, multiply only M by the unlocked bonus. Automatic stamps never advance this counter. Show four ink dots and an oversized seal for the fifth. No streak timer.
 3. While away, credit the saved A times capped elapsed time times offline efficiency once. No repeat presses, override, purchases or resets while absent. Use a single settlement timestamp across tabs and ignore negative elapsed time.
-4. With every production node owned, M = 7 × 2 × 2 × 4 × 1.25² = 175. A = 50 × 2 × 3 × 1.25² = 468.75. A normal press pays 268.75, a fifth pays 1,668.75. Five presses over 2.5 seconds average 1,566.25 souls per second including automation.
+4. With every production node at level one, M = 7 × 2 × 2 × 4 × 1.25² = 175. A = 50 × 2 × 3 × 1.25² = 468.75. A normal press pays 268.75, a fifth pays 1,668.75. Five presses over 2.5 seconds average 1,566.25 souls per second including automation.
 
 ## Promotion and restructuring
 
@@ -81,7 +83,7 @@ Spend one package to open **Records** or **Personnel** permanently. Either also 
 
 ## Timing checks
 
-Simulated from zero in quarter-second intervals. Credit automatic income, then any scheduled stamp, then buy the next listed affordable nodes immediately. First stamp after one interval of the stated input cadence. No permanent bonuses or offline time. Times rounded to the nearest second. These scripted routes still need player testing.
+Simulated from zero in quarter-second intervals using only first levels. Credit automatic income, then any scheduled stamp, then buy the next listed affordable nodes immediately. First stamp after one interval of the stated input cadence. No permanent bonuses or offline time. Times rounded to the nearest second. These scripted routes still need player testing.
 
 Route | 1,000 | 10,000 | 50,000 | Reset available
 ---|---:|---:|---:|---:
@@ -93,6 +95,8 @@ Mixed at 2/s | 0:57 | 3:30 | 6:14 | 9:43
 - Manual buys S then M1 through M6. Holding Space avoids requiring 2,224 individual presses.
 - Automation buys S then A1 through A6. Stop stamping at 15 seconds when A1 is hired. Purchases still require attention. Walking away right then for one hour instead earns 1,800 souls at baseline offline efficiency.
 - Mixed buys S, M1, A1, B1, M2, A2, M3, A3, B2, B3, A4, M4, A5, M5, B4, A6, B5, M6. At two per second, the intern starts at 16.5 seconds and Auto-Stamp at 44.5 seconds.
+
+A separate two-stamps-per-second simulation with reinvestment reaches the same threshold in 5m 53s. It buys S, M1, A1, S, B1, M1, A1, M2, A2, S, M3, B1, A3, B2, B3, A4, M4, A2, M2, M1, A5, M5, B4, A6, B5 and M6 in order. Repeated IDs buy another level.
 
 The mixed route wins on speed. Automation wins on low input. Manual has the fewest decisions while actively stamping. Watch the four-minute wait between A1 and A2 if the player stops immediately. Test whether players discover B1 unaided and whether they choose to keep stamping after A4. If every active player buys the same sequence, revisit bridge prices before expanding.
 

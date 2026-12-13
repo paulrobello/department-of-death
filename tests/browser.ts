@@ -48,6 +48,8 @@ try {
 		await page.waitForTimeout(300);
 		await page.keyboard.press("Space");
 		assert.equal((await read()).stamps, 2);
+		assert.equal(await page.locator("#rate").textContent(), "+0.4 / sec");
+		assert.equal(await page.locator("#intern").isVisible(), false);
 		assert.match(await price.innerText(), /short\s*8/i);
 		await page.waitForTimeout(350);
 		await page.screenshot({ path: ".local/second.png" });
@@ -200,8 +202,10 @@ try {
 		await funded.locator("[data-zoom=fit]").click();
 		await funded.locator("[data-zoom=reset]").click();
 		assert.equal(await funds(), 1970);
+		assert.equal(await manual.locator(".level").innerText(), "1/5");
 		await manual.click();
-		assert.equal(await funds(), 1970);
+		assert.equal(await funds(), 1820);
+		assert.equal(await manual.locator(".level").innerText(), "2/5");
 		const copies = funded.locator(".map [data-skill=M2]");
 		await copies.focus();
 		assert.equal(
@@ -209,9 +213,9 @@ try {
 			"Carbon Copies",
 		);
 		await copies.press("Enter");
-		assert.equal(await funds(), 1820);
+		assert.equal(await funds(), 1670);
 		await funded.locator(".map [data-skill=M3]").tap();
-		assert.equal(await funds(), 1070);
+		assert.equal(await funds(), 920);
 		await funded.locator(".map [data-skill=A1]").click();
 		assert.ok(await funded.locator("#repeat").isDisabled());
 		await funded.locator(".map [data-skill=A2]").hover();
@@ -246,9 +250,9 @@ try {
 				state: {
 					...fresh(Date.now() - 3600000),
 					manualEarned: 250000,
-					seen: 51,
-					stamps: 51,
-					caseSeed: 743,
+					seen: 243,
+					stamps: 243,
+					caseSeed: 413,
 					wallet: 300000,
 					owned: catalog.map((n) => n.id),
 					highest: 3,
@@ -261,15 +265,24 @@ try {
 			(k) => JSON.parse(localStorage.getItem(k) ?? "{}").autoEarned > 1600000,
 			saveSlot,
 		);
-		const name = await late.locator("#name").textContent();
+		const name = (await late.locator("#name").innerText()).replace(/\s+/g, " ");
+		assert.equal(name, "JIMOTHY THE RACCOON");
+		const face = await late.locator("#portrait svg").innerHTML();
 		await late.getByTestId("stamp").click();
+		assert.equal(await late.locator("#rate").textContent(), "+522.5 / sec");
 		await late.locator("#archive").click();
 		assert.equal(
-			await late.locator(".records article h3").first().textContent(),
+			await late.locator(".records article .mugshot svg").first().innerHTML(),
+			face,
+		);
+		assert.equal(
+			(
+				await late.locator(".records article h3").first().textContent()
+			)?.toUpperCase(),
 			name,
 		);
-		await late.locator("#older").click();
-		await late.locator("#older").click();
+		for (let pageIndex = 0; pageIndex < 9; pageIndex++)
+			await late.locator("#older").click();
 		assert.equal(
 			await late.locator(".records article h3").last().textContent(),
 			"Harold Jenkins",
@@ -281,6 +294,7 @@ try {
 		await late.locator("#reset").click();
 		await late.locator("#confirm").click();
 		await late.locator("#file").waitFor({ state: "hidden" });
+		assert.equal(await late.locator("#rate").textContent(), "+6 / sec");
 		await late.locator("#shift").click();
 		await late.locator("[data-unlock=Records]").click();
 		const result = await late.evaluate(

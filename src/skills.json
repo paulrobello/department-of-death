@@ -46,7 +46,7 @@
 		"name": "The Last Word",
 		"requires": ["M5"],
 		"price": 60000,
-		"effect": "Every fifth stamp pays ninefold instead of triple"
+		"effect": "Add 6 to the fifth-stamp multiplier"
 	},
 	{
 		"id": "A1",
@@ -116,7 +116,7 @@
 		"name": "Working Lunch",
 		"requires": ["M4", "A4", "B2"],
 		"price": 18000,
-		"effect": "Override pays 0.2 seconds instead"
+		"effect": "Add 0.1 seconds to each override"
 	},
 	{
 		"id": "B5",

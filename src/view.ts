@@ -59,9 +59,18 @@ const lock =
 const tick =
 	'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 6 6L21 5" fill="none" stroke="currentColor" stroke-width="4"/></svg>';
 function statusText(item: Skill): string {
-	if (item.owned) return "Filed";
+	if (item.level === item.maxLevel) return item.maxLevel > 1 ? "Max" : "Filed";
 	if (!item.available) return "Locked";
-	return item.affordable ? "Ready · Click skill to buy" : "Not enough souls";
+	return item.affordable ? "Ready" : "Not enough souls";
+}
+function terms(item: Skill): string {
+	const level =
+		item.maxLevel > 1 ? `Level ${item.level}/${item.maxLevel} · ` : "";
+	const cost =
+		item.level < item.maxLevel
+			? `${item.owned ? "Next " : ""}${fmt(item.price)} souls · `
+			: "";
+	return level + cost + statusText(item);
 }
 function tile(
 	item: Skill,
@@ -69,17 +78,19 @@ function tile(
 	path: string[],
 	full: boolean,
 ): string {
-	const status = item.owned
+	const complete = item.level === item.maxLevel;
+	const status = complete
 		? "owned"
 		: item.affordable
 			? "ready"
 			: item.available
 				? "open"
 				: "locked";
-	const cost = item.owned ? "Filed" : fmt(item.price);
-	return `<button class="node ${status} ${path.includes(item.id) ? "route" : ""}" data-skill="${item.id}" aria-label="${item.name}, ${fmt(item.price)} souls, ${statusText(item)}" aria-describedby="${full ? "review" : "order"}" aria-current="${selected === item.id}">
+	const cost = complete ? statusText(item) : fmt(item.price);
+	return `<button class="node ${status} ${path.includes(item.id) ? "route" : ""}" data-skill="${item.id}" aria-label="${item.name}, ${terms(item)}" aria-describedby="${full ? "review" : "order"}" aria-current="${selected === item.id}">
     ${full ? `<strong>${item.name}</strong>` : `${icon(symbols[item.id])}<strong>${item.name}</strong>`}
-    <span class="cost">${cost}</span>${item.owned || !item.available ? `<i>${item.owned ? tick : lock}</i>` : ""}
+    ${item.maxLevel > 1 ? `<span class="level${item.owned ? " earned" : ""}">${item.level}/${item.maxLevel}</span>` : ""}
+    <span class="cost">${cost}</span>${!item.available ? `<i>${complete ? tick : lock}</i>` : ""}
   </button>`;
 }
 function plot(id: string): [number, number] {
@@ -247,15 +258,15 @@ export function mount(
 	}
 	function order(s: Skill, full = false): string {
 		const rates =
-			s.preview !== s.effect && (full || s.available)
+			s.level < s.maxLevel && s.preview !== s.effect && (full || s.available)
 				? ` · ${s.available ? "" : "With prerequisites "}${s.preview}`
 				: "";
 		return `<div class="request">
       <h3>${s.name}</h3>
-      <p class="terms${s.affordable ? " ready" : ""}">${fmt(s.price)} souls · ${statusText(s)}</p>
+      <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}</p>
       <p>${s.effect}${rates}</p>
       <small>${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
-    </div>${full && !s.owned ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
+    </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
 		const target = skill((!page && preview) || selected);
@@ -272,7 +283,11 @@ export function mount(
 			root,
 			...[tier, tier + 1].flatMap((n) => [
 				`M${n}`,
-				n < 6 ? `B${n}` : "F6",
+				n === tier && selected.startsWith("F") && selected !== "F6"
+					? selected
+					: n < 6
+						? `B${n}`
+						: "F6",
 				`A${n}`,
 			]),
 		];
@@ -308,7 +323,13 @@ export function mount(
 			const deficit =
 				skill(node.dataset.skill).price - Math.floor(model.wallet);
 			const label = `Short ${fmt(deficit)}`;
-			if (cost.textContent !== label) cost.textContent = label;
+			if (cost.textContent !== label) {
+				cost.textContent = label;
+				cost.style.setProperty(
+					"--cost-size",
+					`${Math.min(14, 166 / label.length)}cqw`,
+				);
+			}
 		}
 	}
 	function shift(): string {
@@ -328,12 +349,12 @@ export function mount(
 			const from = Math.max(0, archiveEnd - 25);
 			const entries = Array.from({ length: archiveEnd - from }, (_, offset) => {
 				const c = model.archive.at(archiveEnd - offset - 1);
-				return `<article><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.cause)}</p><q>${escapeHtml(c.last)}</q></article>`;
+				return `<article><div class="mugshot" aria-hidden="true">${portrait(c)}</div><div><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.cause)}</p><q>${escapeHtml(c.last)}</q></div></article>`;
 			});
 			return `<div class="records"><div class="buttons"><button id="newer" ${archiveEnd >= model.archive.length ? "disabled" : ""}>Newer</button><button id="older" ${from ? "" : "disabled"}>Older</button></div><p>Files ${fmt(from + 1)}–${fmt(archiveEnd)}</p>${entries.join("")}</div>`;
 		}
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
-      <p>Keep your archive, title, settings, packages and departments. ${preserved.length ? `Start with ${names(preserved)}.` : ""}</p>
+      <p>Keep your archive, title, settings, packages and departments. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
       <p>Lose your entire wallet (<span id="loss"></span> souls), gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
 			return `<div class="report">${offer}<div class="buttons"><button id="cancel">Keep playing</button><button class="danger" id="confirm">Confirm restructuring</button></div></div>`;
@@ -376,9 +397,11 @@ export function mount(
 		const value = short(wallet);
 		text("wallet", value);
 		get("wallet").style.fontSize = `${Math.min(10.3, 46 / value.length)}cqw`;
-		text("rate", `+${short(model.auto)} / sec`);
-		get("rate").style.fontSize =
-			`${Math.min(7.5, 62 / (6 + short(model.auto).length))}cqw`;
+		const total = short(model.auto + model.stampRate);
+		text("rate", `+${total} / sec`);
+		get("rate").title =
+			`${short(model.auto)} automatic + ${short(model.stampRate)} from stamps (last 5 seconds)`;
+		get("rate").style.fontSize = `${Math.min(7.5, 62 / (6 + total.length))}cqw`;
 		text("balance", `${price(wallet)} souls`);
 		if (get("contents").querySelector("#loss")) text("loss", price(wallet));
 		if (page === "shift" && document.getElementById("stats")) {
@@ -409,13 +432,16 @@ export function mount(
 		const current = model.current;
 		if (current.name !== lastCase) {
 			lastCase = current.name;
-			get("portrait").innerHTML = portrait(current.name);
-			text("name", current.name);
+			get("portrait").innerHTML = portrait(current);
+			text(
+				"name",
+				current.animal ? current.name.replace(" the ", "\nthe ") : current.name,
+			);
 			const max = Math.max(
 				...current.name.split(" ").map((word) => word.length),
 			);
 			get("name").style.fontSize =
-				`calc(${Math.min(52, 430 / max)} * var(--u))`;
+				`calc(${current.animal ? 38 : Math.min(52, 430 / max)} * var(--u))`;
 			const cause = `CAUSE: ${current.cause}`;
 			text("cause", cause);
 			get("cause").style.fontSize =
@@ -454,7 +480,7 @@ export function mount(
 		get("repeat").setAttribute("aria-pressed", String(model.repeat));
 		if (event?.type === "stamp") impact(event.amount, event.critical);
 		if (event?.type === "notice") notify(event.text);
-		if (pinned && skill(pinned).owned) pinned = "";
+		if (event?.type === "buy" && event.id === pinned) pinned = "";
 		if (event?.type === "buy" || (!signature && skill(selected).owned)) {
 			preview = "";
 			goalChoice = "";
@@ -463,7 +489,9 @@ export function mount(
 				next ||
 				model.skills
 					.filter((s) => s.available)
-					.sort((a, b) => a.price - b.price)[0]?.id ||
+					.sort(
+						(a, b) => Number(a.owned) - Number(b.owned) || a.price - b.price,
+					)[0]?.id ||
 				"S";
 		}
 		const key = [
@@ -475,9 +503,7 @@ export function mount(
 			model.departments.join(),
 			model.gross >= 50000,
 			model.skills
-				.map((s) =>
-					s.owned ? "x" : s.affordable ? "a" : s.available ? "o" : "l",
-				)
+				.map((s) => `${s.level}${s.affordable ? "a" : s.available ? "o" : "l"}`)
 				.join(""),
 		].join("/");
 		if (key !== signature) {
@@ -555,7 +581,8 @@ export function mount(
 		if (id) {
 			if (button.classList.contains("node")) {
 				showPreview(button);
-				if (dialog.open) goalChoice = skill(id).owned ? "" : id;
+				if (dialog.open)
+					goalChoice = skill(id).level === skill(id).maxLevel ? "" : id;
 				return;
 			}
 			preview = "";

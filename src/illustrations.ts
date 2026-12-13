@@ -1,37 +1,14 @@
+import { animalPortrait } from "./animals";
+import type { Case } from "./contract";
+import { femaleNames } from "./names";
+import { humanPortrait } from "./people";
+
 const ink = "#161615";
-export function portrait(name: string): string {
-	if (name === "Harold Jenkins") return "";
-	if (name === "Gary") return '<span class="gary"></span>';
-	const seed = [...name].reduce(
-		(n, c) => (n * 31 + c.charCodeAt(0)) % 10007,
-		0,
-	);
-	const hair = [
-		"M19 55Q-3 43 17 28Q7 2 41 8Q67-3 86 16Q99 36 82 43L77 27Q64 41 37 28L27 53Z",
-		"M29 52Q3 36 30 16Q51 3 74 12L92 2Q95 30 57 26L36 23Z",
-		"M24 58Q2 27 29 15L21 4L41 10L52 3L56 11L78 8L65 18L33 23Z",
-		"M24 55Q12 35 21 22L36 27L29 49ZM74 21L83 13L85 36Z",
-		"M24 54Q6 48 13 37Q-5 10 28 8Q51-4 73 11Q95 7 89 28Q64 31 46 20L32 46Z",
-	];
-	const features =
-		seed % 3 === 0
-			? '<path fill="#ffeaac" d="M29 40L52 42L49 57L33 55ZM61 42L85 36L82 53L63 57Z"/><path d="M52 46H62M31 44L20 39"/>'
-			: '<path fill="none" d="M36 37L48 34M66 35L76 37"/>';
-	const mouth =
-		seed % 2
-			? '<path fill="none" d="M44 67Q55 76 70 66"/>'
-			: '<path d="M45 69Q60 62 74 69L65 72L56 70L49 73Z"/>';
-	return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <defs><pattern id="print" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="${ink}"/></pattern></defs>
-    <path fill="url(#print)" d="M0 0H100V100H0Z"/>
-    <g stroke="${ink}" fill="${ink}" stroke-width="2.4" transform="translate(${seed % 2 ? 100 : 0} 0) scale(${seed % 2 ? -1 : 1} 1)">
-    <path d="M3 103L40 80H62L99 103"/><path d="M35 75L36 91L60 100L66 75Z" fill="#ffe9b1"/>
-    <path fill="${["#ffdfa0", "#fbc887", "#d08e5b", "#ffdd9b"][seed % 4]}" d="M26 47C20 13 44 9 61 13Q86 18 80 50L84 69Q83 81 67 82L38 79L29 64Q11 65 14 52Q16 44 26 47Z"/>
-    <path d="${hair[seed % hair.length]}"/>${features}
-    <ellipse cx="44" cy="48" rx="1.3" ry="2.5"/><ellipse cx="72" cy="47" rx="1.3" ry="2.5"/>
-    <path fill="none" d="M57 46L65 60L55 61"/>${mouth}
-    <path fill="#fff0bf" d="M35 81L55 93L63 83L70 101L40 101Z"/><path d="M51 94L56 91L61 94L58 100H54Z"/>
-    </g></svg>`;
+export function portrait(file: Case): string {
+	if (file.animal) return animalPortrait(file.animal);
+	if (file.name === "Harold Jenkins") return "";
+	if (file.name === "Gary") return '<span class="gary"></span>';
+	return humanPortrait(file.name, femaleNames.has(file.name.split(" ")[0]));
 }
 const ghost =
 	'<path fill="#fff6ce" d="M14 91Q8 18 36 12Q79-1 83 51L88 89L73 80L61 93L49 81L32 92L27 82Z"/><ellipse cx="40" cy="42" rx="4" ry="9"/><ellipse cx="62" cy="42" rx="4" ry="9"/><ellipse cx="53" cy="61" rx="6" ry="7"/>';

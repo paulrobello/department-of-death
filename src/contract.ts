@@ -1,4 +1,6 @@
+import type { Animal } from "./animals";
 export interface Case {
+	animal?: Animal;
 	name: string;
 	cause: string;
 	last: string;
@@ -10,7 +12,9 @@ export interface Skill {
 	requires: string[];
 	effect: string;
 	owned: boolean;
-	available: boolean; // prerequisites met, not owned
+	level: number;
+	maxLevel: number;
+	available: boolean; // prerequisites met, below cap
 	affordable: boolean; // available and funded
 	preview: string; // rate change
 	path: string[]; // missing IDs in order including self
@@ -21,6 +25,7 @@ export interface Model {
 	gross: number;
 	manual: number; // normal payout including override
 	auto: number; // per second
+	stampRate: number;
 	stamps: number;
 	fifth: number; // fifth stamp payout
 	repeat: boolean;

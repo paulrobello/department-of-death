@@ -34,9 +34,9 @@ The Department has a backlog that stretches through a giant mouth and disappears
 
 ## Features
 
-* **24 Intake upgrades** across manual stamping, automation, combined bonuses and permanent filings.
+* **24 Intake skills** including 18 production upgrades with three or five levels. Each level costs five times the previous price. Level one opens the next branch.
 * **An interactive org chart** that highlights the prerequisites for a pinned goal.
-* **977,628 name combinations and 2,456 causes of death** after Harold’s opening case. Look up last words in the paged archive at 1,000 gross souls.
+* **977,628 name combinations and 2,496 causes of death** after Harold’s opening case. Occasional animal guests file their own paperwork. Look up portraits and last words in the paged archive at 1,000 gross souls.
 * **Corporate restructuring** with permanent bonuses from Records and Personnel.
 * **An animated office** inspired by 1960s safety posters. Keep an eye on the coffee.
 

@@ -1,4 +1,4 @@
-import { certificate } from "./cases";
+import { intakeFile } from "./cases";
 import type { Department, Model, Skill } from "./contract";
 import catalog from "./skills.json";
 
@@ -8,13 +8,14 @@ export interface State {
 	autoEarned: number;
 	stamps: number;
 	owned: string[];
+	extraLevels?: Record<string, number>;
 	packages: number;
 	departments: Department[];
 	highest: number;
 	sound: boolean;
 	lastShift: Model["lastShift"];
 	seen: number;
-	caseSeed?: number;
+	caseSeed: number;
 	time: number;
 }
 export function fresh(time: number): State {
@@ -42,30 +43,84 @@ const titles = [
 	"Acting Supervisor",
 ];
 export const goals = [1000, 10000, 50000];
+const upgrades: Record<
+	string,
+	[cap: number, increment: string, maximum: string]
+> = {
+	S: [5, "+1 base per stamp", "+5 base per stamp"],
+	M1: [5, "+3 base per stamp", "+15 base per stamp"],
+	M2: [3, "+0.5 to the Carbon Copies multiplier", "×3 manual"],
+	M3: [
+		3,
+		"+1 to the fifth-stamp multiplier",
+		"+4 to the fifth-stamp multiplier",
+	],
+	M4: [3, "+0.5 to the Two-Handed multiplier", "×3 manual"],
+	M5: [3, "+1 to the Final Notice multiplier", "×6 manual"],
+	M6: [
+		3,
+		"+2 to the fifth-stamp multiplier",
+		"+10 to the fifth-stamp multiplier",
+	],
+	A1: [5, "+1 base per second", "+5 base per second"],
+	A2: [5, "+3 base per second", "+15 base per second and Repeat"],
+	A3: [5, "+8 base per second", "+40 base per second"],
+	A4: [3, "+0.5 to the Night Shift multiplier", "×3 automatic"],
+	A5: [5, "+36 base per second", "+180 base per second"],
+	A6: [3, "+1 to the Overtime multiplier", "×5 automatic"],
+	B1: [
+		5,
+		"+2 base per stamp and per second",
+		"+10 base per stamp and per second",
+	],
+	B2: [
+		3,
+		"+0.05 seconds of automatic income per stamp",
+		"+0.2 seconds of automatic income per stamp",
+	],
+	B3: [
+		3,
+		"+0.125 to both Dead Letter multipliers",
+		"×1.5 manual and automatic",
+	],
+	B4: [
+		3,
+		"+0.05 seconds of automatic income per stamp",
+		"+0.2 seconds of automatic income per stamp",
+	],
+	B5: [3, "+0.125 to both Payroll multipliers", "×1.5 manual and automatic"],
+};
+function level(s: State, id: string): number {
+	return s.owned.includes(id) ? 1 + (s.extraLevels?.[id] ?? 0) : 0;
+}
 export function rates(s: State) {
-	const has = (id: string) => Number(s.owned.includes(id));
+	const rank = (id: string) => level(s, id);
+	const bonus = (id: string, base: number, extra: number) =>
+		rank(id) ? base + (rank(id) - 1) * extra : 0;
 	const multiplier =
-		(1 + 0.25 * has("B3")) * (1 + 0.25 * has("B5")) * 2 ** s.departments.length;
+		(1 + bonus("B3", 0.25, 0.125)) *
+		(1 + bonus("B5", 0.25, 0.125)) *
+		2 ** s.departments.length;
 	const base =
-		(1 + has("S") + 3 * has("M1") + 2 * has("B1")) *
-		(1 + has("M2")) *
-		(1 + has("M4")) *
-		(1 + 3 * has("M5")) *
+		(1 + rank("S") + 3 * rank("M1") + 2 * rank("B1")) *
+		(1 + bonus("M2", 1, 0.5)) *
+		(1 + bonus("M4", 1, 0.5)) *
+		(1 + bonus("M5", 3, 1)) *
 		multiplier;
 	const auto =
-		(has("A1") +
-			3 * has("A2") +
-			8 * has("A3") +
-			36 * has("A5") +
-			2 * has("B1")) *
-		(1 + has("A4")) *
-		(1 + 2 * has("A6")) *
+		(rank("A1") +
+			3 * rank("A2") +
+			8 * rank("A3") +
+			36 * rank("A5") +
+			2 * rank("B1")) *
+		(1 + bonus("A4", 1, 0.5)) *
+		(1 + bonus("A6", 2, 1)) *
 		multiplier;
-	const extra = (auto * (has("B2") + has("B4"))) / 10;
+	const extra = (auto * (bonus("B2", 2, 1) + bonus("B4", 2, 1))) / 20;
 	return {
 		manual: base + extra,
 		auto,
-		fifth: base * (1 + 2 * has("M3") + 6 * has("M6")) + extra,
+		fifth: base * (1 + bonus("M3", 2, 1) + bonus("M6", 6, 2)) + extra,
 	};
 }
 function credit(
@@ -99,17 +154,36 @@ export function stamp(s: State) {
 	return { amount, critical };
 }
 const nodes = new Map(catalog.map((n) => [n.id, n]));
+function offer(s: State, node: (typeof catalog)[number]) {
+	const owned = level(s, node.id);
+	const maxLevel = upgrades[node.id]?.[0] ?? 1;
+	const price = node.price * 5 ** Math.min(owned, maxLevel - 1);
+	const available =
+		owned < maxLevel && node.requires.every((req) => s.owned.includes(req));
+	return {
+		level: owned,
+		maxLevel,
+		price,
+		owned: owned > 0,
+		available,
+		affordable: available && s.wallet >= price,
+	};
+}
+function advance(s: State, id: string): void {
+	const rank = level(s, id);
+	if (!rank) s.owned.push(id);
+	else {
+		s.extraLevels ??= {};
+		s.extraLevels[id] = rank;
+	}
+}
 export function buy(s: State, id: string): boolean {
 	const node = nodes.get(id);
-	if (
-		!node ||
-		s.owned.includes(id) ||
-		s.wallet < node.price ||
-		!node.requires.every((r) => s.owned.includes(r))
-	)
-		return false;
-	s.wallet -= node.price;
-	s.owned.push(id);
+	if (!node) return false;
+	const next = offer(s, node);
+	if (!next.affordable) return false;
+	s.wallet -= next.price;
+	advance(s, id);
 	return true;
 }
 function path(s: State, id: string, result: string[] = []): string[] {
@@ -121,9 +195,19 @@ function path(s: State, id: string, result: string[] = []): string[] {
 export function skills(s: State): Skill[] {
 	const before = rates(s);
 	return catalog.map((node) => {
-		const missing = path(s, node.id);
-		const available = missing.length === 1;
-		const after = rates({ ...s, owned: [...s.owned, ...missing] });
+		const next = offer(s, node);
+		const missing = next.available ? [node.id] : path(s, node.id);
+		const future = {
+			...s,
+			owned: [...s.owned],
+			extraLevels: { ...s.extraLevels },
+		};
+		for (const id of missing) advance(future, id);
+		const after = rates(future);
+		const effect =
+			next.owned && next.maxLevel > 1
+				? upgrades[node.id][next.available ? 1 : 2]
+				: node.effect;
 		const diff = [
 			["manual", "stamp"],
 			["auto", "sec"],
@@ -142,11 +226,10 @@ export function skills(s: State): Skill[] {
 			.join(" · ");
 		return {
 			...node,
-			owned: !missing.length,
-			available,
-			affordable: available && s.wallet >= node.price,
+			...next,
+			effect,
 			path: missing,
-			preview: preview || node.effect,
+			preview: preview || effect,
 		};
 	});
 }
@@ -161,6 +244,7 @@ export function reset(s: State): boolean {
 	s.packages += reward;
 	s.lastShift = { manual: s.manualEarned, auto: s.autoEarned };
 	s.stamps = s.wallet = s.manualEarned = s.autoEarned = 0;
+	s.extraLevels = {};
 	s.owned = s.owned.filter((id) => ["F4", "F5", "F6"].includes(id));
 	if (s.owned.includes("F4")) s.owned.push("S");
 	if (s.owned.includes("F5")) s.owned.push("M1", "A1");
@@ -177,10 +261,11 @@ export function model(s: State): Model {
 	const reward = payout(s);
 	const archive = {
 		length: s.seen,
-		at: (index: number) => certificate(index, s.caseSeed),
+		at: (index: number) => intakeFile(index, s.caseSeed),
 	};
 	return {
 		...rates(s),
+		stampRate: 0,
 		wallet: s.wallet,
 		gross: gross(s),
 		stamps: s.stamps,
@@ -188,7 +273,7 @@ export function model(s: State): Model {
 		sound: s.sound,
 		title: titles[s.highest],
 		nextGoal: goals.find((goal) => goal > gross(s)) ?? 250000 * 4 ** reward,
-		current: certificate(s.seen, s.caseSeed),
+		current: intakeFile(s.seen, s.caseSeed),
 		archive,
 		skills: skills(s),
 		packages: s.packages,

@@ -1,3 +1,4 @@
+import { StampRate } from "./stamp-rate";
 import { setupInstall } from "./install";
 import { play } from "./audio";
 import {
@@ -14,6 +15,7 @@ import { mount, surprise } from "./view";
 import type { Feedback } from "./contract";
 import { startVersionCheck } from "./version";
 
+const stampRate = new StampRate();
 const saveSlot = "department-of-death.intake.v1";
 let state = fresh(Date.now());
 let active = false,
@@ -40,7 +42,16 @@ function save(): void {
 	}
 }
 function draw(event?: Feedback): void {
-	render({ ...model(state), blocked: !active, repeat, offline }, event);
+	render(
+		{
+			...model(state),
+			stampRate: stampRate.perSecond(performance.now()),
+			blocked: !active,
+			repeat,
+			offline,
+		},
+		event,
+	);
 	offline = 0;
 	lastRender = Date.now();
 }
@@ -49,6 +60,7 @@ function hit(): void {
 	lastHit = performance.now();
 	settle(state, Date.now(), false);
 	const result = stamp(state);
+	stampRate.record(lastHit, result.amount);
 	if (state.sound) play(result.critical ? "critical" : "stamp");
 	draw({ type: "stamp", ...result });
 	save();
@@ -91,10 +103,17 @@ const render = mount({
 	},
 	reset() {
 		held = repeat = false;
-		change(() => reset(state), {
-			type: "notice",
-			text: "Position eliminated. Welcome back, intern.",
-		});
+		change(
+			() => {
+				if (!reset(state)) return false;
+				stampRate.clear();
+				return true;
+			},
+			{
+				type: "notice",
+				text: "Position eliminated. Welcome back, intern.",
+			},
+		);
 	},
 	unlock(d) {
 		change(() => unlock(state, d), {
@@ -147,6 +166,7 @@ function suspend(): void {
 	settle(state, Date.now(), false);
 	save();
 	active = false;
+	stampRate.clear();
 	releaseLock?.();
 	releaseLock = undefined;
 	draw();
@@ -166,7 +186,10 @@ setInterval(() => {
 	if (!active) return;
 	if ((held || repeat) && performance.now() - lastHit >= 500) hit();
 	const now = Date.now();
-	if (now - lastRender >= 200 && state.owned.includes("A1")) {
+	if (
+		now - lastRender >= 200 &&
+		(state.owned.includes("A1") || stampRate.pending)
+	) {
 		settle(state, now, false);
 		draw();
 		if (now - lastSave >= 2000) save();

@@ -156,3 +156,48 @@ Workman Wright Wyatt Wylie Yates York Young Yount Zabel Zane Zeller Ziegler Zinn
 `
 	.trim()
 	.split(/\s+/);
+
+// Keep the shuffled name pools above in their original order for archived cases.
+export const femaleNames = new Set(
+	`
+Ada Addie Adele Adela Adell Adina Adley Adria Agnes Aida Aileen Aimee Alana Albina
+Alecia Alexa Alexia Alice Alicia Alisa Alison Alita Aliza Alma Amanda Amber Amelia
+Amie Amira Amy Ana Anabel Anahi Andrea Angel Angela Angie Anita Anja Ann Anna Annabel
+Annette Annie Antonia April Arabella Arden Ardis Ariel Arlene Ashley Aspen Astrid
+Aubrey Aura Ava Avery Bailey Bambi Barbie Bea Beatrice Becca Becky Belinda Bella
+Berenice Berta Bertha Bess Beth Bethany Betsy Betty Beulah Beverly Bianca Billie
+Blanche Bonnie Brandy Briana Bridget Brina Brooke Buffy Camille Candace Candice Cara
+Carla Carmen Carol Carole Caroline Carolyn Carrie Casey Cassiee Celia Celine Chandra
+Charlot Chelsea Cheryl Chloe Chrisy Christy Cindy Claire Clara Claudia Cleo Cora
+Coral Cordelia Corinne Crystal Daisy Dakota Dana Danae Daniela Darlene Davina Dawn
+Deanna Debbie Debra Delia Delores Desiree Diana Diane Dianne Dina Dolores Donna Dora
+Doris Dorothy Edith Effie Eileen Elaine Elena Elisa Elise Elisha Ella Ellen Ellie
+Eloise Elsa Elsie Emery Emilia Emily Emma Emmy Erica Erin Esme Estelle Esther Eva Eve
+Evelyn Faith Fannie Faye Fern Fiona Flora Florence Frances Freda Freida Gail Gale
+Geneva Georgia Gertrude Gigi Gina Ginger Gladys Gloria Grace Gracie Greta Gretchen
+Gwen Gwyneth Hannah Harriet Hazel Heather Heidi Helen Helga Hilda Holly Hope Ida
+Ilene Imelda Imogen Ina Ingrid Irene Iris Irma Isabel Isadora Isla Ivy Jackie Jada
+Jade Jamie Janet Janice Jasmin Jean Jeanie Jenna Jenny Jessica Jessie Jill Joan
+Joanna Jocelyn Josie Joy Joyce Juanita Judith Judy Julia Julie June Kara Karen Karla
+Kate Katelyn Katya Kathleen Kathryn Katie Kay Kayla Kelly Kendall Keri Kerry Kiara
+Kim Kimberly Kitty Krista Kristen Kristy Kylie Lacey Lana Lara Laura Lauren Laurie
+Leah Leanne Leesa Lena Leslie Lila Lilian Lillian Lily Linda Lindsey Lindsay Lisa
+Lola Lois Lora Lori Lorraine Louise Lucy Lydia Lynn Mabel Maddie Madeline Madison Mae
+Maggie Mallory Mandy Marcy Margaret Margie Maria Marie Marietta Marilyn Marjorie
+Marla Marsha Mary Maude Maureen Maya Megan Meghan Melba Melanie Melinda Melissa
+Melody Meredith Meryl Mia Mila Mildred Mimi Mina Miranda Miriam Molly Mona Monica
+Morgan Muriel Myra Myrtle Nadia Nadine Nancy Naomi Natalie Natasha Nell Nelle Nettie
+Nicola Nicole Nina Nora Norma Octavia Olga Olive Olivia Opal Ophelia Ora Paige Pam
+Pamela Paris Patricia Patsy Paula Pauline Peggy Penny Petra Phoebe Phyllis Piper
+Polly Prissy Priya Prudence Quinn Rachel Raquel Ramona Raven Rebecca Regina Renee
+Reyna Riley Rita Roberta Robin Rosa Rosalie Rose Rosemary Roxanne Ruby Ruth Sabrina
+Sally Samantha Sandra Sandy Sara Sarah Sasha Savannah Selena Serena Shannon Sharon
+Sheila Shelby Sierra Simone Sonia Sophia Sophie Stacey Stacy Stella Steph Sue Susan
+Suzanne Susie Sylvia Tabitha Talia Tammy Tanya Tara Tasha Taylor Teresa Theresa Tia
+Tiffany Tina Tori Tracey Tracy Tricia Una Ursula Valerie Vanessa Vera Veronica Vicki
+Victoria Viola Violet Virginia Vivian Vivienne Wanda Wendy Whitney Wilma Winnie Yana
+Yetta Yolanda Yvette Yvonne Zelda Zella Zelma Zoe Zoey Zora Zsa Zuri Edna Anne
+`
+		.trim()
+		.split(/\s+/),
+);

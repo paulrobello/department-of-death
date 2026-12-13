@@ -1,3 +1,4 @@
+import { StampRate } from "../src/stamp-rate";
 import { expect, test } from "bun:test";
 import {
 	fresh,
@@ -13,7 +14,7 @@ import {
 } from "../src/game";
 import catalog from "../src/skills.json";
 
-test("only funded, reachable, unique filings can be purchased", () => {
+test("first levels require funds and prerequisites and retain their original payouts", () => {
 	const s = fresh(0);
 	expect(buy(s, "S")).toBe(false);
 	expect(model(s).current.name).toBe("Harold Jenkins");
@@ -22,7 +23,7 @@ test("only funded, reachable, unique filings can be purchased", () => {
 	expect(s.wallet).toBe(0);
 	expect(gross(s)).toBe(10);
 	s.wallet = 1000000;
-	expect(buy(s, "S")).toBe(false);
+	expect(buy(s, "missing")).toBe(false);
 	expect(buy(s, "B4")).toBe(false);
 	expect(skills(s).find((n) => n.id === "B4")?.path).toContain("B2");
 	for (const n of catalog.slice(1)) expect(buy(s, n.id)).toBe(true);
@@ -62,11 +63,14 @@ test("severance, permanent filings, archive and departments persist", () => {
 	expect(rates(s).auto).toBe(24);
 });
 const mixed = "S M1 A1 B1 M2 A2 M3 A3 B2 B3 A4 M4 A5 M5 B4 A6 B5 M6";
+const reinvest =
+	"S M1 A1 S B1 M1 A1 M2 A2 S M3 B1 A3 B2 B3 A4 M4 A2 M2 M1 A5 M5 B4 A6 B5 M6";
 for (const [route, hz, seconds] of [
 	["S M1 M2 M3 M4 M5 M6", 2, 1112],
 	["S A1 A2 A3 A4 A5 A6", 0, 1996],
 	[mixed, 1, 905],
 	[mixed, 2, 582.5],
+	[reinvest, 2, 352.5],
 ] as const)
 	test(`first restructuring at ${seconds} seconds`, () => {
 		const s = fresh(0);
@@ -81,3 +85,66 @@ for (const [route, hz, seconds] of [
 		expect(tick / 4).toBe(seconds);
 		expect(model(s).payout).toBe(1);
 	});
+
+test("every level spends the quoted amount and caps without blocking branches", () => {
+	const s = fresh(0);
+	s.wallet = 100000000;
+	for (const node of catalog) expect(buy(s, node.id)).toBe(true);
+	expect(skills(s).filter((n) => n.maxLevel > 1)).toHaveLength(18);
+	for (const node of catalog) {
+		const info = () => {
+			const item = skills(s).find((n) => n.id === node.id);
+			if (!item) throw Error(node.id);
+			return item;
+		};
+		for (let rank = 1; rank < info().maxLevel; rank++) {
+			const next = info();
+			expect(next.level).toBe(rank);
+			expect(next.path).toEqual([node.id]);
+			expect(next.price).toBe(node.price * 5 ** rank);
+			const before = rates(s);
+			const money = s.wallet;
+			expect(buy(s, node.id)).toBe(true);
+			expect(s.wallet).toBe(money - next.price);
+			expect(rates(s)).not.toEqual(before);
+		}
+		const balance = s.wallet;
+		expect(buy(s, node.id)).toBe(false);
+		expect(info().available).toBe(false);
+		expect(s.wallet).toBe(balance);
+	}
+	expect(s.owned.length).toBe(24);
+	const saved = JSON.parse(JSON.stringify(s));
+	expect(rates(saved)).toEqual(rates(s));
+	saved.manualEarned = 250000;
+	expect(reset(saved)).toBe(true);
+	expect(skills(saved).find((n) => n.id === "S")?.level).toBe(1);
+	expect(skills(saved).find((n) => n.id === "A3")?.level).toBe(0);
+});
+test("upgrading a prerequisite is optional and each additional rank needs funds", () => {
+	const s = fresh(0);
+	s.wallet = 59;
+	buy(s, "S");
+	expect(buy(s, "S")).toBe(false);
+	expect(skills(s).find((n) => n.id === "M1")?.affordable).toBe(true);
+	s.wallet++;
+	expect(buy(s, "S")).toBe(true);
+	expect(rates(s).manual).toBe(3);
+	expect(s.wallet).toBe(0);
+});
+
+test("the displayed stamp rate counts real payouts and expires without changing income", () => {
+	const s = fresh(0);
+	s.owned = ["S", "M1", "M2", "M3", "A1", "A2", "B2"];
+	const tracker = new StampRate();
+	for (let i = 0; i < 5; i++) tracker.record(i * 500, stamp(s).amount);
+	expect(tracker.perSecond(2500)).toBeCloseTo(72 / 5);
+	expect(tracker.perSecond(5000)).toBeCloseTo((72 - 10.4) / 5);
+	expect(tracker.perSecond(7000)).toBe(0);
+	expect(tracker.pending).toBe(false);
+	expect(settle(s, 5000, false)).toBe(20);
+	expect(s.wallet).toBeCloseTo(92);
+	tracker.record(7100, 1000);
+	tracker.clear();
+	expect(tracker.perSecond(7200)).toBe(0);
+});

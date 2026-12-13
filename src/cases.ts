@@ -119,19 +119,72 @@ function deck(seed: number) {
 	return { first, last, entries, seed };
 }
 let currentDeck: ReturnType<typeof deck> | undefined;
-export function certificate(index: number, seed?: number): Case {
-	// Older saves stored a count into the original 24 fixed files.
-	const prefix = seed === undefined ? files.length : 1;
-	if (index < prefix) {
-		const [name, cause, last] = files[index];
+export function certificate(index: number, seed: number): Case {
+	if (index === 0) {
+		const [name, cause, last] = files[0];
 		return { name, cause, last };
 	}
-	const n = index - prefix;
-	const id = seed ?? 1974;
-	if (currentDeck?.seed !== id) currentDeck = deck(id);
+	const n = index - 1;
+	if (currentDeck?.seed !== seed) currentDeck = deck(seed);
 	const d = currentDeck;
 	const a = n % d.first.length;
 	const b = (a + Math.floor(n / d.first.length)) % d.last.length;
 	const [cause, last] = d.entries[n % d.entries.length];
 	return { name: `${d.first[a]} ${d.last[b]}`, cause, last };
+}
+
+const visitors: Case[] = [
+	{
+		animal: "raccoon",
+		name: "Jimothy the Raccoon",
+		cause: "Dumpster compaction",
+		last: "Hang on. There's a perfectly good bagel in here.",
+	},
+	{
+		animal: "goose",
+		name: "Agnes the Goose",
+		cause: "Picked on a jet",
+		last: "I said this was MY runway.",
+	},
+	{
+		animal: "possum",
+		name: "Earl the Possum",
+		cause: "Method acting",
+		last: "Usually they leave before the autopsy.",
+	},
+	{
+		animal: "frog",
+		name: "Doris the Frog",
+		cause: "Royal kiss",
+		last: "You're supposed to turn ME into a prince.",
+	},
+	{
+		animal: "cat",
+		name: "Mavis the Cat",
+		cause: "Accounting error",
+		last: "That was eight. Count them again.",
+	},
+	{
+		animal: "pigeon",
+		name: "Bert the Pigeon",
+		cause: "Statue fought back",
+		last: "Since when does the general move?",
+	},
+];
+const interval = 36;
+// One guest per packet. Human files advance only on the other 35 stamps.
+export function intakeFile(index: number, seed: number): Case {
+	const packet = Math.floor(index / interval);
+	const offset = index % interval;
+	const roll =
+		Math.imul(seed ^ Math.imul(packet, 0x9e3779b1), 0x85ebca6b) >>> 0;
+	const slot = 7 + ((roll >>> 12) % 22);
+	if (offset === slot) {
+		const order = shuffle(
+			visitors.slice(1),
+			seed ^ Math.floor(packet / visitors.length),
+		);
+		return [visitors[0], ...order][packet % visitors.length];
+	}
+	return certificate(index - packet - Number(offset > slot), seed);
 }
