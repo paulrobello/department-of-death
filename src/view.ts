@@ -637,6 +637,12 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 	}
 	function updateNumbers(): void {
 		const wallet = Math.floor(model.wallet);
+		if (page === "mailroom") {
+			const apply = get<HTMLButtonElement>("apply-mail");
+			const missing = Number(apply.dataset.cost) - wallet;
+			apply.disabled = apply.dataset.ready !== "true" || missing > 0;
+			text("mail-short", missing > 0 ? ` · Short ${fmt(missing)} souls` : "");
+		}
 		const batch = document.getElementById(
 			"file-path",
 		) as HTMLButtonElement | null;

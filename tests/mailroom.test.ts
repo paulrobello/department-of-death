@@ -10,7 +10,7 @@ import {
 	reset,
 } from "../src/game";
 import { expect, test } from "bun:test";
-import { editMail, inspect, newMailroom } from "../src/mailroom";
+import { editMail, inspect, quoteParts, newMailroom } from "../src/mailroom";
 
 test("starter mailroom validates a gold route when the gap is filled", () => {
 	const mail = newMailroom();
@@ -120,4 +120,55 @@ test("one station bonus per bin, staff cross-training and a rotating bypass", ()
 	expect(inspect(m.draft, []).message).toContain("loops");
 	expect(applyMail(s)).toBe(false);
 	expect(settle(s, 2000, false)).toBe(70);
+});
+
+test("only an affordable, valid Apply buys parts, and removed stock survives restructuring", () => {
+	const s = fresh(0);
+	s.highest = 2;
+	const m = s.mail;
+	editMail(m, 8, "belt");
+	expect(quoteParts(m).cost).toBe(0);
+	expect(applyMail(s)).toBe(true);
+	const original = structuredClone(m.live);
+	s.wallet = 249.99;
+	editMail(m, 7, "tube");
+	editMail(m, 9, "station");
+	expect(quoteParts(m).cost).toBe(250);
+	expect(applyMail(s)).toBe(false);
+	expect(m.live).toEqual(original);
+	expect(s.wallet).toBe(249.99);
+	s.wallet = 251;
+	editMail(m, 9, "rotate");
+	expect(applyMail(s)).toBe(false);
+	expect(s.wallet).toBe(251);
+	editMail(m, 0, "undo");
+	expect(applyMail(s)).toBe(true);
+	expect(s.wallet).toBe(1);
+	expect(gross(s)).toBe(0);
+	expect(quoteParts(m).cost).toBe(0);
+	editMail(m, 7, "belt");
+	editMail(m, 9, "belt");
+	expect(applyMail(s)).toBe(true);
+	expect(s.wallet).toBe(1);
+	s.manualEarned = 250000;
+	reset(s);
+	const restored = JSON.parse(JSON.stringify(s));
+	editMail(restored.mail, 7, "tube");
+	editMail(restored.mail, 9, "station");
+	expect(quoteParts(restored.mail).cost).toBe(0);
+	expect(applyMail(restored)).toBe(true);
+	expect(restored.wallet).toBe(0);
+});
+test("legacy saves keep live components, not unpurchased draft parts", () => {
+	const s = fresh(0);
+	s.highest = 2;
+	editMail(s.mail, 8, "station");
+	s.mail.live = structuredClone(s.mail.draft);
+	expect(quoteParts(s.mail).cost).toBe(0);
+	editMail(s.mail, 9, "station");
+	expect(quoteParts(s.mail).cost).toBe(150);
+	expect(applyMail(s)).toBe(false);
+	editMail(s.mail, 8, "belt");
+	expect(applyMail(s)).toBe(true);
+	expect(s.mail.stock).toEqual({ belt: 4, station: 1, tube: 0, splitter: 0 });
 });

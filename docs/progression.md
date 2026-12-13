@@ -107,6 +107,8 @@ Junior Reaper opens the private office and awards the golden stamp. Reach Senior
 
 Senior Reaper opens B1 at 10,000 gross souls. Fill the missing belt between the chute and Gold, test, then apply the route for free. Only an applied layout earns souls or opens purchases. Tap a tool and a square to place a part. Rotate turns it clockwise. Tubes jump one square. A splitter sends the straight branch to Gold and the clockwise branch to Teal. Draft edits, undo and tests leave the last applied layout running.
 
+Four reusable belts come with the starter kit. Additional belts cost 25 souls each, tubes 100, sorting stations 150 and splitters 250. The draft shows the cost of parts beyond your inventory. Apply charges that amount from the shared wallet only when the entire route is valid and affordable. Removed parts return to inventory without a refund. Purchased parts survive restructuring. Existing saves keep all parts from their last applied layout.
+
 Each destination pays 10 souls per second, plus 5 if the route passes a sorting station. Extra stations on the same path never stack. One station before a split can serve both bins. No payout is issued for a preview, loop, missing connection or duplicate destination.
 
 | Skill | Requires | Souls | Effect this shift |

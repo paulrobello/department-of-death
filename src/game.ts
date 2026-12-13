@@ -31,7 +31,13 @@ import {
 	type Poster,
 } from "./posters";
 import type { Uniform } from "./uniform";
-import { dispatch, inspect, newMailroom, type Mailroom } from "./mailroom";
+import {
+	dispatch,
+	inspect,
+	quoteParts,
+	newMailroom,
+	type Mailroom,
+} from "./mailroom";
 export interface State {
 	funding: Record<Fund, number>;
 	mail: Mailroom;
@@ -148,7 +154,11 @@ export function holdRate(s: State): number {
 }
 export function applyMail(s: State): boolean {
 	if (s.highest < 2 || !inspect(s.mail.draft, s.owned).valid) return false;
+	const { cost, purchased } = quoteParts(s.mail);
+	if (s.wallet < cost) return false;
 	s.mail.live = structuredClone(s.mail.draft);
+	s.wallet -= cost;
+	s.mail.stock = purchased;
 	return true;
 }
 function production(s: State) {

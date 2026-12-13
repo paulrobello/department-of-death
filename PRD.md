@@ -169,7 +169,7 @@ After the central investigation, hold a hearing on the department's future. Let 
 
 Place belts, splitters, pneumatic tubes and sorting stations on a small grid. Route letters by destination, test a layout with visible envelopes and inspect the first bottleneck. A correct route starts persistent automatic production. Upgrade capacity, routing rules or available space.
 
-Supply a working starter kit, undo, rotation and a tap-to-place alternative to dragging. Let the player experiment in a draft while the last valid layout keeps running. Validate before applying. A loop or disconnected route cannot pay repeatedly for the same letter.
+Supply four starter belts, undo, rotation and tap-to-place controls. Show component prices and the total for new parts before applying. Deduct the cost from the shared wallet on a valid, affordable submission. Purchased parts can be reused across layouts and shifts. Let the player experiment in a draft while the last valid layout keeps running. Validate before applying. A loop or disconnected route cannot pay repeatedly for the same letter.
 
 ### B2 · Maintenance
 

@@ -3,7 +3,41 @@ export type Tool = "belt" | "splitter" | "tube" | "station";
 export type Tile = { tool: Tool; dir: number };
 export type Edit = Tool | "erase" | "rotate" | "undo" | "restore";
 export type Grid = (Tile | null)[];
-export type Mailroom = { draft: Grid; live: Grid | null; undo: Grid[] };
+type Stock = Record<Tool, number>;
+export type Mailroom = {
+	draft: Grid;
+	live: Grid | null;
+	undo: Grid[];
+	stock?: Stock;
+};
+export const partPrices: Stock = {
+	belt: 25,
+	splitter: 250,
+	tube: 100,
+	station: 150,
+};
+const parts = Object.keys(partPrices) as Tool[];
+function counts(grid: Grid | null): Stock {
+	const result = { belt: 0, splitter: 0, tube: 0, station: 0 };
+	for (const tile of grid ?? []) if (tile) result[tile.tool]++;
+	return result;
+}
+export function quoteParts(mail: Mailroom) {
+	// Older saves already own every component in the live route.
+	const stock = mail.stock ?? counts(mail.live);
+	const needed = counts(mail.draft);
+	const purchased = { ...stock };
+	const extras: { tool: Tool; count: number }[] = [];
+	let cost = 0;
+	for (const tool of parts) {
+		const owned = Math.max(stock[tool], tool === "belt" ? 4 : 0);
+		const count = Math.max(0, needed[tool] - owned);
+		purchased[tool] = owned + count;
+		if (count) extras.push({ tool, count });
+		cost += count * partPrices[tool];
+	}
+	return { cost, purchased, extras };
+}
 
 const WIDTH = 6;
 const HEIGHT = 4;

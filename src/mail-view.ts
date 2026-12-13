@@ -1,5 +1,5 @@
 import type { Actions, Model } from "./contract";
-import { dispatch, type Tile } from "./mailroom";
+import { dispatch, quoteParts, partPrices, type Tile } from "./mailroom";
 import "./mail.css";
 
 const tools = {
@@ -58,6 +58,10 @@ export function mailView(actions: Actions) {
 		const { draft, live, undo } = model.mail;
 		const owned = model.skills.filter((s) => s.owned).map((s) => s.id);
 		const result = dispatch(draft, owned, model.staff.posts);
+		const { cost, extras } = quoteParts(model.mail);
+		const bill = extras
+			.map(({ tool, count }) => `${count} × ${tools[tool][0]}`)
+			.join(" + ");
 		const current = JSON.stringify(draft) === JSON.stringify(live);
 		const valid = tested && result.valid;
 		const running = current || valid;
@@ -75,7 +79,7 @@ export function mailView(actions: Actions) {
 		const choices = (Object.keys(tools) as Choice[])
 			.map(
 				(id) =>
-					`<button data-tool="${id}" aria-pressed="${id === tool}">${glyph(id)}${tools[id][0]}</button>`,
+					`<button data-tool="${id}" aria-pressed="${id === tool}">${glyph(id)}${tools[id][0]}<small>${id === "rotate" || id === "erase" ? "Free" : `${partPrices[id]} souls`}</small></button>`,
 			)
 			.join("");
 		const courses = model.skills
@@ -93,13 +97,14 @@ export function mailView(actions: Actions) {
  <p role="status">${status}</p></div>
  <div class="mail-tools">${choices}</div>
  <p class="tool-hint">${tool === "station" && owned.includes("L1") ? "Add 10 souls/sec to each destination on this route, once per bin." : tools[tool][1]}</p>
+ <p class="mail-quote">${cost ? `${bill} · ${cost} souls` : "No new parts needed"}<span id="mail-short"></span></p>
  <div class="buttons mail-actions">
  <button id="undo-mail" ${undo.length ? "" : "disabled"}>Undo</button>
  <button id="restore-mail" ${live && !current ? "" : "disabled"}>Restore</button>
  <button id="test-mail">Test route</button>
- <button id="apply-mail" ${valid && !current ? "" : "disabled"}>Apply</button>
+ <button id="apply-mail" data-cost="${cost}" data-ready="${valid && !current}" ${valid && !current && cost <= model.wallet ? "" : "disabled"}>${cost ? `Apply · ${cost}` : "Apply free"}</button>
  </div>
- <p class="tool-hint">${live ? "Your last applied route keeps earning while you edit." : "Each connected bin earns 10 souls/sec. Apply a valid route to open upgrades."}${model.cover ? " Mabel is covering both bins." : ""}</p>
+ <p class="tool-hint">${live ? "Your live route keeps earning. Pay only for new parts on Apply. Reuse them free." : "Four belts included. Pay for extra parts only on Apply. Each bin earns 10 souls/sec."}${model.cover ? " Mabel is covering both bins." : ""}</p>
  <section class="appeal-skills">${courses}</section></section>`;
 	}
 	function click(button: HTMLButtonElement): boolean {

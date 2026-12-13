@@ -20,6 +20,9 @@
 .mail-tools button {color:var(--ink);background:#fef5d7;border:2px solid var(--ink);padding:.18em; font-size:.84em;}
 .mail-tools button[aria-pressed=true] {background:var(--gold);box-shadow:2px 2px var(--red);}
 .mail-tools svg {max-width:2em;}
+.mail-tools small { display:block; font-size:.9em; text-transform:none; }
+.mail-quote { margin-top:.4em; color:var(--green); }
+#mail-short { color:var(--red); }
 .mail-actions {margin:.6em 0; flex-wrap:wrap;}
 .mail-actions button {min-height:44px; flex:auto;}
 #apply-mail:enabled {background:var(--green);color:white;}

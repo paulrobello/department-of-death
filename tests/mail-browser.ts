@@ -42,7 +42,7 @@ try {
 					autoEarned: 0,
 					highest: 2,
 					manualEarned: 10000,
-					wallet: 5000,
+					wallet: 690,
 				},
 			},
 		);
@@ -64,6 +64,9 @@ try {
 			}
 		};
 
+		const now = Date.now();
+		await page.clock.install({ time: now - 2000 });
+		await page.clock.pauseAt(now);
 		await page.goto(origin);
 		await page.waitForSelector("#blocked", { state: "hidden" });
 		await page.click("#elevator");
@@ -97,6 +100,7 @@ try {
 
 		await page.click("#apply-mail");
 		assert.ok(await levelOne.isEnabled());
+		assert.equal((await read()).wallet, 690);
 		assert.equal(await page.textContent("#rate"), "+10 / sec");
 		await levelOne.click();
 		assert.ok((await read()).owned.includes("L1"));
@@ -126,8 +130,20 @@ try {
 		await page.click('[data-cell="15"]');
 		await page.click("#test-mail");
 		assert.equal(await page.locator(".mail-letter").count(), 2);
+		assert.equal((await read()).wallet, 290);
+		assert.match(
+			await page.innerText(".mail-quote"),
+			/300 souls.*Short 10 souls/i,
+		);
+		assert.ok(await page.isDisabled("#apply-mail"));
+		await page.screenshot({ path: `.local/parts-${width}.png` });
+		await page.clock.runFor(1000);
+		assert.ok(await page.isEnabled("#apply-mail"));
 		await page.click("#apply-mail");
 		assert.equal(await page.textContent("#rate"), "+20 / sec");
+		assert.equal((await read()).wallet, 0);
+		assert.equal((await read()).mail.stock.belt, 6);
+		assert.equal((await read()).mail.stock.splitter, 1);
 		await page.screenshot({ path: `.local/split-${width}.png` });
 		assert.equal(
 			await page.evaluate(
