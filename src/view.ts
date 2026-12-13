@@ -1,7 +1,7 @@
-import { installEntry } from "./install";
 import { bindChart } from "./chart";
 import type { Actions, Feedback, Model, Skill } from "./contract";
 import { icon, portrait, surprise } from "./illustrations";
+import { installEntry } from "./install";
 import "./desk.css";
 
 export { surprise };
@@ -232,6 +232,7 @@ export function mount(
 ): (model: Model, event?: Feedback) => void {
 	let model: Model;
 	let archiveEnd = 0;
+	let manualMusicCue: "automatic" | import("./music").MusicCue = "automatic";
 	let selected = "S",
 		centered = false,
 		preview = "",
@@ -242,6 +243,7 @@ export function mount(
 		lastCase = "",
 		noticeTimer = 0;
 	const dialog = get<HTMLDialogElement>("file");
+
 	const skill = (id: string): Skill => {
 		const s = model.skills.find((item) => item.id === id);
 		if (!s) throw new Error(`Invalid filing ${id}`);
@@ -384,7 +386,24 @@ export function mount(
       <p class="other-losses">You also lose gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
 			return `<div class="report">${offer}<div class="buttons"><button id="cancel">Keep playing</button><button class="danger" id="confirm">Confirm restructuring</button></div></div>`;
-		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p>${installEntry()}
+		const musicOptions = [
+			["automatic", "Automatic"],
+			["records", "04 · Records"],
+			["chart", "05 · Org chart"],
+			["elevator", "08 · Elevator"],
+			["appeals", "09 · Appeals"],
+			["personnel", "10 · Personnel"],
+			["private-office", "11 · Private Office"],
+			["mailroom", "12 · Mailroom"],
+			["reincarnation", "13 · Reincarnation"],
+			["field-operations", "14 · Field Operations"],
+			["maintenance", "15 · Maintenance"],
+			["hell", "16 · Hell"],
+			["unlisted", "17 · Unlisted Floor"],
+			["divine-audit", "18 · Divine Audit"],
+			["executive-suite", "19 · Executive Suite"],
+		] as const;
+		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><label>Music <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>${installEntry()}
     ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic</p>` : ""}
     ${
 			model.gross >= 50000 || packages || departments.length
@@ -414,6 +433,10 @@ export function mount(
 		preview = "";
 		goalChoice = "";
 		page = name;
+		if (manualMusicCue === "automatic")
+			actions.musicCue(
+				name === "archive" ? "records" : name === "chart" ? "chart" : "desk",
+			);
 		dialog.className = name;
 		text(
 			"heading",
@@ -460,8 +483,10 @@ export function mount(
 			notify(
 				`While you were away, the interns filed ${price(model.offline)} souls.`,
 			);
-		if (!acquiredDesk && previousTitle && previousTitle !== model.title)
+		if (!acquiredDesk && previousTitle && previousTitle !== model.title) {
+			actions.musicCue("promotion");
 			notify(`Promotion granted · ${model.title}`);
+		}
 		get("blocked").hidden = !model.blocked;
 		updateNumbers();
 		const current = model.current;
@@ -498,6 +523,8 @@ export function mount(
 			model.payout ? `Restructure · ${model.payout}` : `${model.title} · Shift`,
 		);
 		text("sound", model.sound ? "Sound on" : "Sound off");
+		text("music", model.music ? "Music on" : "Music off");
+		get("music").setAttribute("aria-pressed", String(model.music));
 		const repeat = get("repeat");
 		const repeatOpen = skill("A2").owned;
 		text(
@@ -564,6 +591,9 @@ export function mount(
 	bindStamp(actions);
 	dialog.onclose = () => {
 		if (!dialog.open) {
+			actions.musicCue(
+				manualMusicCue === "automatic" ? "desk" : manualMusicCue,
+			);
 			if (dialog.classList.contains("chart")) get("contents").replaceChildren();
 			page = "";
 			preview = "";
@@ -685,6 +715,9 @@ export function mount(
 			case "sound":
 				actions.toggleSound();
 				break;
+			case "music":
+				actions.toggleMusic();
+				break;
 			case "repeat":
 				actions.toggleRepeat();
 				break;
@@ -698,9 +731,19 @@ export function mount(
 				centered = false;
 				pinned = "";
 				signature = "";
+
 				actions.reset();
 				break;
 		}
+	});
+	get("app").addEventListener("change", (event) => {
+		if (
+			!(event.target instanceof HTMLSelectElement) ||
+			event.target.id !== "music-room"
+		)
+			return;
+		manualMusicCue = event.target.value as typeof manualMusicCue;
+		actions.musicCue(manualMusicCue === "automatic" ? "desk" : manualMusicCue);
 	});
 	return render;
 }

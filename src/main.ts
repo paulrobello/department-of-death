@@ -1,23 +1,25 @@
-import { StampRate } from "./stamp-rate";
-import { setupInstall } from "./install";
 import { play } from "./audio";
+import type { Feedback } from "./contract";
 import {
 	buy,
 	fresh,
 	model,
 	reset,
+	type State,
 	settle,
 	stamp,
 	unlock,
-	type State,
 } from "./game";
-import { mount, surprise } from "./view";
-import type { Feedback } from "./contract";
+import { setupInstall } from "./install";
+import { MusicPlayer } from "./music";
+import { StampRate } from "./stamp-rate";
 import { startVersionCheck } from "./version";
+import { mount, surprise } from "./view";
 
 const stampRate = new StampRate();
 const saveSlot = "department-of-death.intake.v1";
 let state = fresh(Date.now());
+const music = new MusicPlayer(false);
 let active = false,
 	held = false,
 	repeat = false,
@@ -94,10 +96,26 @@ const render = mount({
 	toggleSound() {
 		if (!active) return;
 		state.sound = !state.sound;
-		if (state.sound) play("ui");
+		music.setEnabled(state.sound && state.music);
+		if (state.sound) {
+			music.gesture();
+			play("ui");
+		}
 		draw();
 		save();
 	},
+	toggleMusic() {
+		if (!active) return;
+		state.music = !state.music;
+		music.setEnabled(state.music && state.sound);
+		music.gesture();
+		draw();
+		save();
+	},
+	musicCue(cue) {
+		music.setCue(cue);
+	},
+
 	buy(id) {
 		change(() => buy(state, id), { type: "buy", id });
 	},
@@ -107,6 +125,7 @@ const render = mount({
 			() => {
 				if (!reset(state)) return false;
 				stampRate.clear();
+				music.setCue("restructuring");
 				return true;
 			},
 			{
@@ -140,11 +159,13 @@ function start(): void {
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
 					state = restored;
+					if (typeof restored.music !== "boolean") restored.music = true;
 				}
 			} catch {
 				writable = false;
 			}
 			active = true;
+			music.setEnabled(state.music && state.sound);
 			offline = settle(state, Date.now(), true);
 			save();
 			draw(
@@ -171,18 +192,32 @@ function suspend(): void {
 	settle(state, Date.now(), false);
 	save();
 	active = false;
+	music.setEnabled(false);
 	stampRate.clear();
 	releaseLock?.();
 	releaseLock = undefined;
 	draw();
 }
+function unlockAudio(): void {
+	if (active) music.gesture();
+}
+window.addEventListener("pointerdown", unlockAudio, true);
+window.addEventListener("keydown", unlockAudio, true);
 window.addEventListener("blur", () => {
 	held = repeat = false;
+	music.setFocused(false);
 	if (active) draw();
 });
-document.addEventListener("visibilitychange", () =>
-	document.hidden ? suspend() : start(),
-);
+window.addEventListener("focus", () => music.setFocused(true));
+document.addEventListener("visibilitychange", () => {
+	if (document.hidden) {
+		music.setVisible(false);
+		suspend();
+	} else {
+		music.setVisible(true);
+		start();
+	}
+});
 window.addEventListener("pagehide", suspend);
 window.addEventListener("pageshow", start);
 draw();

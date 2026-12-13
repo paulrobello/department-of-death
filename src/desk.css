@@ -329,3 +329,5 @@ dialog h2 { font: 400 clamp(22px,3vw,38px)/1.1 var(--display); }
 }
 #update button { padding: 10px; min-height: 44px; }
 #update button:first-of-type { background: var(--gold); color: var(--ink); }
+
+#music-room { max-width: 100%; font: inherit; padding: .3em; background: var(--paper); color: var(--ink); border: 2px solid currentColor; }

@@ -61,6 +61,8 @@ See the [progression guide](https://raw.githubusercontent.com/paulrobello/depart
 | Plan an upgrade path | Open the full org chart and choose Pin goal |
 | Return to the desk | Choose Back to desk or press Escape |
 
+**Music** toggles the soundtrack. **Sound** mutes everything. Use **Shift → Music** to choose a room theme for this session or return to Automatic. See the [soundtrack credits](docs/music.md).
+
 ## Installation and Updates
 
 Choose **Install** on your first visit or open **Shift → Install app** later. The game uses the browser’s install prompt when available and shows instructions otherwise. **Not now** dismisses the invitation for this browser profile. Launching from the app icon still requires a network connection.

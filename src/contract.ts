@@ -1,4 +1,5 @@
 import type { Animal } from "./animals";
+import type { MusicCue } from "./music";
 export interface Case {
 	animal?: Animal;
 	name: string;
@@ -30,6 +31,7 @@ export interface Model {
 	fifth: number; // fifth stamp payout
 	repeat: boolean;
 	sound: boolean;
+	music: boolean;
 	title: string;
 	nextGoal: number;
 	current: Case;
@@ -49,6 +51,8 @@ export interface Actions {
 	release(): void;
 	toggleRepeat(): void;
 	toggleSound(): void;
+	toggleMusic(): void;
+	musicCue(cue: MusicCue): void;
 	buy(id: string): void;
 	reset(): void; // view confirms first
 	unlock(department: Department): void;

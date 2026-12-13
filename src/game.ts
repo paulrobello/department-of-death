@@ -13,6 +13,7 @@ export interface State {
 	departments: Department[];
 	highest: number;
 	sound: boolean;
+	music: boolean;
 	lastShift: Model["lastShift"];
 	seen: number;
 	caseSeed: number;
@@ -29,6 +30,7 @@ export function fresh(time: number): State {
 		departments: [],
 		highest: 0,
 		sound: true,
+		music: true,
 		lastShift: null,
 		seen: 0,
 		caseSeed: crypto.getRandomValues(new Uint32Array(1))[0],
@@ -271,6 +273,7 @@ export function model(s: State): Model {
 		stamps: s.stamps,
 		repeat: false,
 		sound: s.sound,
+		music: s.music,
 		title: titles[s.highest],
 		nextGoal: goals.find((goal) => goal > gross(s)) ?? 250000 * 4 ** reward,
 		current: intakeFile(s.seen, s.caseSeed),
