@@ -239,6 +239,88 @@ try {
 		await funded.locator("#confirm").click();
 		assert.ok(await funded.locator("#repeat").isDisabled());
 		await funded.close();
+		const report = await browser.newPage({
+			viewport: { width: 1200, height: 900 },
+		});
+		report.setDefaultTimeout(6000);
+		report.on("pageerror", (err) => errors.push(err.message));
+		const now = Date.now();
+		await report.clock.install({ time: now - 2000 });
+		await report.clock.pauseAt(now);
+		await report.addInitScript(
+			({ saveSlot, state }) =>
+				localStorage.setItem(saveSlot, JSON.stringify(state)),
+			{
+				saveSlot,
+				state: {
+					...fresh(now),
+					owned: ["S", "A1"],
+					manualEarned: 310000,
+					wallet: 9999,
+					highest: 3,
+					packages: 3,
+				},
+			},
+		);
+		await report.goto(url);
+		await report.locator("#blocked").waitFor({ state: "hidden" });
+		await report.evaluate(() => document.fonts.ready);
+		await report.click("#shift");
+		const lossRow = () =>
+			report
+				.locator(".other-losses")
+				.evaluate((el) => el.getBoundingClientRect().top);
+		const y = await lossRow();
+		assert.equal(await report.innerText("#loss"), "9,999");
+		await report.clock.runFor(1250);
+		assert.equal(await report.innerText("#loss"), "10,000");
+		assert.equal(await lossRow(), y);
+		const records = report.locator("[data-unlock=Records]");
+		const personnel = report.locator("[data-unlock=Personnel]");
+		await records.hover();
+		assert.match(
+			await report.innerText(".department-help:visible"),
+			/Spend one package.*Records/,
+		);
+		await records.click();
+		await report.mouse.move(0, 0);
+		await personnel.focus();
+		assert.match(
+			await report.innerText(".department-help:visible"),
+			/Personnel.*4×/,
+		);
+		await personnel.click();
+		await report.mouse.move(0, 0);
+		await report.locator("#close").focus();
+		assert.match(await report.innerText(".department-help:visible"), /banked/);
+		await records.hover();
+		assert.match(
+			await report.innerText(".department-help:visible"),
+			/already open/,
+		);
+		await records.press("Enter");
+		assert.equal(
+			await report.evaluate(
+				(k) => JSON.parse(localStorage.getItem(k) ?? "{}").packages,
+				saveSlot,
+			),
+			1,
+		);
+		await report.screenshot({ path: ".local/report.png" });
+		await report.setViewportSize({ width: 360, height: 800 });
+		await personnel.hover();
+		await report.screenshot({ path: ".local/report-mobile.png" });
+		assert.ok(
+			await report
+				.locator("#contents")
+				.evaluate((el) => el.scrollWidth <= el.clientWidth),
+		);
+		await report.click("#reset");
+		const confirmed = await lossRow();
+		await report.clock.runFor(1300);
+		assert.equal(await lossRow(), confirmed);
+		await report.close();
+
 		const late = await browser.newPage();
 		late.setDefaultTimeout(5000);
 		late.on("pageerror", (err) => errors.push(err.message));
@@ -289,6 +371,11 @@ try {
 		);
 		await late.locator("#close").click();
 		await late.locator("#shift").click();
+		await late.locator("[data-unlock=Records]").hover();
+		assert.match(
+			await late.innerText(".department-help:visible"),
+			/Earn one package/,
+		);
 		await late.locator("#reset").click();
 		await late.locator("#cancel").click();
 		await late.locator("#reset").click();

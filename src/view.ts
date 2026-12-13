@@ -332,6 +332,25 @@ export function mount(
 			}
 		}
 	}
+	function departmentOptions(): string {
+		const { departments, packages } = model;
+		const summary =
+			departments.length === 2
+				? "Both departments are open. Manual and automatic rates are 4×. Extra packages stay banked."
+				: "Each department costs one package and permanently doubles manual and automatic rates. Open both for 4×.";
+		const options = (["Records", "Personnel"] as const).map((name) => {
+			const open = departments.includes(name);
+			const help = open
+				? `${name} is already open. ${departments.length === 2 ? "Both bonuses stay active at 4× manual and automatic rates. Extra packages stay banked." : "Its permanent 2× bonus to manual and automatic rates survives restructuring. No package will be spent."}`
+				: !packages
+					? `Earn one package by restructuring to open ${name} and permanently double manual and automatic rates.`
+					: `Spend one package to open ${name} and permanently double manual and automatic rates now${departments.length ? " to 4×" : ""}. Your shift continues without a reset.`;
+			return `<button data-unlock="${name}" aria-disabled="${open || !packages}" aria-describedby="help-${name}">${open ? `${name} open` : `Open ${name}`}</button>
+				<p class="department-help" id="help-${name}">${help}</p>`;
+		});
+		return `<h3>Departments · ${fmt(packages)} package${packages === 1 ? "" : "s"}</h3>
+			<div class="buttons departments">${options.join("")}<p class="department-help" id="help-departments">${summary}</p></div>`;
+	}
 	function shift(): string {
 		const { title, packages, payout, departments, skills, lastShift } = model;
 		const permanent = skills.filter(
@@ -355,7 +374,8 @@ export function mount(
 		}
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
       <p>Keep your archive, title, settings, packages and departments. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
-      <p>Lose your entire wallet (<span id="loss"></span> souls), gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
+      <p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
+      <p class="other-losses">You also lose gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
 			return `<div class="report">${offer}<div class="buttons"><button id="cancel">Keep playing</button><button class="danger" id="confirm">Confirm restructuring</button></div></div>`;
 		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p>${installEntry()}
@@ -363,8 +383,7 @@ export function mount(
     ${
 			model.gross >= 50000 || packages || departments.length
 				? `${offer}${payout ? '<button id="reset">Review restructuring</button>' : ""}
-    <h3>Departments · ${packages} unopened</h3><p>Each department costs one package and permanently doubles both rates.</p>
-    <div class="buttons">${(["Records", "Personnel"] as const).map((d) => `<button data-unlock="${d}" ${!packages || departments.includes(d) ? "disabled" : ""}>${departments.includes(d) ? `${d} open` : `Open ${d}`}</button>`).join("")}</div>`
+    ${departmentOptions()}`
 				: ""
 		}
     </div>`;
@@ -372,7 +391,17 @@ export function mount(
 	function refresh(): void {
 		if (!page) return;
 		if (page === "chart") chart();
-		else get("contents").innerHTML = shift();
+		else {
+			const department =
+				document.activeElement instanceof HTMLElement
+					? document.activeElement.dataset.unlock
+					: undefined;
+			get("contents").innerHTML = shift();
+			if (department)
+				get("contents")
+					.querySelector<HTMLButtonElement>(`[data-unlock="${department}"]`)
+					?.focus({ preventScroll: true });
+		}
 		updateNumbers();
 	}
 	function open(name: string): void {
