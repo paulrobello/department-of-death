@@ -28,7 +28,7 @@ export interface Model {
 	title: string;
 	nextGoal: number;
 	current: Case;
-	archive: Case[];
+	archive: { length: number; at(index: number): Case };
 	skills: Skill[];
 	packages: number;
 	payout: number; // 0 until 250k

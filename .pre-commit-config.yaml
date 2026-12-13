@@ -12,3 +12,17 @@ repos:
       - id: mixed-line-ending
       - id: trailing-whitespace
       - id: check-yaml
+      - id: check-json
+  - repo: local
+    hooks:
+      - id: project-checks
+        name: Check game sources and tests
+        entry: make checkall
+        language: system
+        pass_filenames: false
+        files: '^(src/|tests/|public/|index\.html|Makefile|vite\.config\.ts|tsconfig\.json|package\.json|bun\.lock)'
+      - id: actionlint
+        name: Validate GitHub Actions
+        entry: actionlint
+        language: system
+        files: '^\.github/workflows/.*\.ya?ml$'

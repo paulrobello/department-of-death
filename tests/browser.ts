@@ -40,12 +40,15 @@ try {
 	await page.screenshot({ path: ".local/desk.png" });
 	if (process.argv.includes("--shot")) console.log(await read());
 	else {
+		const price = page.locator("#mini [data-skill=S] .cost");
+		assert.match(await price.innerText(), /short\s*10/i);
 		const stamp = page.getByTestId("stamp");
 		await stamp.click();
 		assert.equal((await read()).stamps, 1);
 		await page.waitForTimeout(300);
 		await page.keyboard.press("Space");
 		assert.equal((await read()).stamps, 2);
+		assert.match(await price.innerText(), /short\s*8/i);
 		await page.waitForTimeout(350);
 		await page.screenshot({ path: ".local/second.png" });
 		assert.equal(await page.locator("#repeat").isDisabled(), true);
@@ -56,6 +59,7 @@ try {
 			{ timeout: 8000 },
 		);
 		await page.keyboard.up("Space");
+		assert.ok(await page.locator("#mini .ready[data-skill=S]").isVisible());
 		const mini = page.locator("#mini");
 		const locked = mini.locator("[data-skill=M2]");
 		await locked.hover();
@@ -86,6 +90,10 @@ try {
 		assert.deepEqual((await read()).owned, ["S"]);
 		await page.locator("#chart").click();
 		assert.equal(await page.locator(".map [data-skill]").count(), 24);
+		assert.match(
+			await page.locator(".map [data-skill=A1] .cost").innerText(),
+			/short/i,
+		);
 		await page.locator(".map [data-skill=B4]").hover();
 		assert.equal(
 			await page.locator("#review h3").textContent(),
@@ -159,7 +167,38 @@ try {
 				saveSlot,
 			);
 		assert.equal(await funds(), 2000);
+		const center = async () =>
+			manual.evaluate((el) => {
+				const b = el.getBoundingClientRect();
+				return { x: b.x + b.width / 2, y: b.y + b.height / 2, width: b.width };
+			});
+		const initial = await center();
+		await funded.mouse.move(initial.x, initial.y);
+		await funded.mouse.wheel(0, -200);
+		await funded.waitForFunction(
+			() => document.querySelector("[data-zoom=reset]")?.textContent !== "100%",
+			null,
+			{ timeout: 2500 },
+		);
+		const zoomed = await center();
+		assert.ok(
+			zoomed.width > initial.width &&
+				Math.abs(zoomed.x - initial.x) < 4 &&
+				Math.abs(zoomed.y - initial.y) < 4,
+		);
+		await funded.mouse.down();
+		await funded.mouse.move(initial.x + 90, initial.y + 55, { steps: 8 });
+		await funded.mouse.up();
+		const panned = await center();
+		assert.ok(
+			Math.abs(panned.x - zoomed.x - 90) < 4 &&
+				Math.abs(panned.y - zoomed.y - 55) < 4,
+		);
+		assert.equal(await funds(), 2000);
 		await manual.click();
+		assert.ok(Math.abs((await center()).width - zoomed.width) < 2);
+		await funded.locator("[data-zoom=fit]").click();
+		await funded.locator("[data-zoom=reset]").click();
 		assert.equal(await funds(), 1970);
 		await manual.click();
 		assert.equal(await funds(), 1970);
@@ -207,6 +246,9 @@ try {
 				state: {
 					...fresh(Date.now() - 3600000),
 					manualEarned: 250000,
+					seen: 51,
+					stamps: 51,
+					caseSeed: 743,
 					wallet: 300000,
 					owned: catalog.map((n) => n.id),
 					highest: 3,
@@ -219,6 +261,20 @@ try {
 			(k) => JSON.parse(localStorage.getItem(k) ?? "{}").autoEarned > 1600000,
 			saveSlot,
 		);
+		const name = await late.locator("#name").textContent();
+		await late.getByTestId("stamp").click();
+		await late.locator("#archive").click();
+		assert.equal(
+			await late.locator(".records article h3").first().textContent(),
+			name,
+		);
+		await late.locator("#older").click();
+		await late.locator("#older").click();
+		assert.equal(
+			await late.locator(".records article h3").last().textContent(),
+			"Harold Jenkins",
+		);
+		await late.locator("#close").click();
 		await late.locator("#shift").click();
 		await late.locator("#reset").click();
 		await late.locator("#cancel").click();

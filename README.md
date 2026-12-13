@@ -1,41 +1,96 @@
 # Department of Death
 
-**Death is a team effort.**
+**Death is a team effort.** Stamp death certificates, collect souls and automate the afterlife in a darkly comic 2D incremental game for desktop and mobile browsers.
 
-Gary hands you a rubber stamp and an unpaid internship. The queue stretches through a giant mouth and disappears into the dark. Your first case is Harold Jenkins. He replied all.
+**[Play Department of Death](https://death.pardev.net/)**
 
-![Gary presents Harold’s death certificate beside the automation tree](docs/department-of-death.png)
+[![Gary at the Intake desk with a death certificate and the first seven upgrades](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/intake.png)](https://death.pardev.net/)
 
-## The game
+[![CI and Pages](https://github.com/paulrobello/department-of-death/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/paulrobello/department-of-death/actions/workflows/pages.yml)
+[![Play online](https://img.shields.io/badge/play-death.pardev.net-006239)](https://death.pardev.net/)
+![Platform](https://img.shields.io/badge/platform-desktop%20%7C%20mobile-blue)
+![Built with](https://img.shields.io/badge/built%20with-TypeScript%20%7C%20Vite%20%7C%20Bun-orange)
+[![License MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/paulrobello/department-of-death/blob/main/LICENSE)
 
-A 2D incremental browser clicker. Stamp certificates, earn souls and spend them on a massive branching skill tree. The main desk shows the branch you’re working on. Open the full organizational chart to plan a route across departments.
+## Table of Contents
 
-The player can specialize in stronger manual stamps, automatic processing or a mix. An early auto-stamp keeps the queue moving between clicks. Later, entire departments run unattended. Active clicks should still feel worthwhile. Hiring an intern is an upgrade, never the start of a staffing spreadsheet.
+* [About](#about)
+* [Features](#features)
+* [How to Play](#how-to-play)
+* [Controls](#controls)
+* [Saving Progress](#saving-progress)
+* [Development](#development)
+* [Deployment](#deployment)
+* [License](#license)
 
-See the [organizational chart and progression economy](docs/progression.md) for the opening 24 upgrades, payouts, reset rules and simulated routes.
+## About
 
-## Art and writing
+Gary hands you a rubber stamp and an unpaid internship. Your first case is Harold Jenkins. He replied all.
 
-Follow the 1960s government safety poster above. Keep the heavy black outlines, turquoise office, yellow paperwork and big red stamp. Reserve halftone wear for illustrations and backgrounds so names, prices and rates stay legible. Gary stays cheerful as the consequences get worse.
+The Department has a backlog that stretches through a giant mouth and disappears into the dark. Your job is to clear it. Gary would also appreciate it if people stopped dying twice. It affects the figures.
 
-Write adult dark comedy in the calm voice of a civil servant. Use profanity sparingly. Let the player discover jokes in certificates, office notices and upgrade descriptions.
+[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/probello3)
 
-> Please stop dying twice. It affects our figures.
+## Features
 
-## Sound
+* **24 Intake upgrades** across manual stamping, automation, combined bonuses and permanent filings.
+* **An interactive org chart** that highlights the prerequisites for a pinned goal.
+* **977,628 name combinations and 2,456 causes of death** after Harold’s opening case. Look up last words in the paged archive at 1,000 gross souls.
+* **Corporate restructuring** with permanent bonuses from Records and Personnel.
+* **An animated office** inspired by 1960s safety posters. Keep an eye on the coffee.
 
-Use ElevenLabs for effects. Prioritize the stamp before any other sound. Pair a short wooden knock with rubber compression, paper movement and a quieter release. Vary takes and keep the impact immediate. Give menu actions their own lighter clicks. Keep automation quiet enough to hear each manual hit.
+## How to Play
 
-Listen to single clicks, rapid bursts and sustained play with automation running. The stamp should stay distinct without overlapping tails, shrill repetition or a jump in volume.
+Stamp ten certificates to afford **Probationary Ink**. Then choose between **Rubber of Authority** for stronger stamps and an **Unpaid Intern** who works independently. You can eventually buy both.
 
-Use Suno for cheerful instructional-film music with pizzicato strings, dry brass and an occasional unsettling turn. Leave space for the stamp.
+Once you have an intern, spend 250 souls on **Auto-Stamp** to unlock hands-free Repeat and add three souls per second. At 250,000 gross souls, open your shift report to review an optional reset. Spending souls on upgrades never reduces your gross earnings.
 
-## Play Intake locally
+See the [progression guide](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/progression.md) for the complete chart and reset rules.
 
-Install Bun, Git, ImageMagick and pre-commit. Run `bun install --frozen-lockfile`, then `make dev` and open [the desk](http://127.0.0.1:4319/). Use the same browser and origin to keep the save. For an independent shift, use a separate browser profile. The planned public destination is GitHub Pages at `death.pardev.net`.
+## Controls
 
-Click the stamp or hold Space. Buying Auto-Stamp unlocks Repeat, which keeps stamping while focused. Hover or focus a skill to preview its effect and price. Click or tap an eligible skill to buy it immediately. File Probationary Ink for 10 souls, then choose a stronger stamp or an intern. The full chart shows which forms to file for each goal. Open the shift report to check progress toward 250,000 gross souls. Restructuring is optional.
+| Action | Control |
+| --- | --- |
+| Stamp a certificate | Click or tap the stamp, or press Space |
+| Keep stamping | Hold the stamp or Space |
+| Preview an upgrade | Hover over it or focus it with Tab |
+| Buy an eligible upgrade | Click, tap or press Enter on the node |
+| Explore the chart | Drag to pan, scroll to zoom and choose Fit to see every branch |
+| Check affordability | Red shows how many more souls you need. Green means you can buy now. |
+| Plan an upgrade path | Open the full org chart and choose Pin goal |
+| Return to the desk | Choose Back to desk or press Escape |
 
-The first desk includes 24 upgrades, local saves, capped offline income, two permanent department bonuses and [ElevenLabs sounds](docs/audio.md). The [Suno music prompts](docs/suno.md) are ready for owner generation. Music and the rest of the departments are pending.
+## Saving Progress
 
-Run `make checkall` for source checks, type checking and economy tests. `make checkall-ci` also builds the static game in `dist/` and runs pre-commit scans. With the server running and Playwright Chromium installed, `make browser` exercises an isolated shift and saves screenshots in `.local/`. Use `make dev-stop` to stop this checkout's server.
+Progress saves in your browser. Use the same browser profile and site address to resume. Local development and the public site have separate saves. Only one tab can run a shift at a time. Away from the desk, automatic production initially pays half rate for up to four hours. Upgrades can raise that to full rate for eight hours.
+
+## Development
+
+Install Bun 1.4.5, Node.js 24.18.0, Git, Make, ImageMagick, pre-commit and actionlint.
+
+```sh
+git clone https://github.com/paulrobello/department-of-death.git
+cd department-of-death
+bun install --frozen-lockfile
+pre-commit install
+make dev
+```
+
+Open [the local desk](http://127.0.0.1:4319/). Use `make dev-stop` to stop the server or `make dev-restart` to restart it.
+
+| Command | What it checks |
+| --- | --- |
+| `make checkall` | Formatting, lint, types, images and unit tests |
+| `make checkall-ci` | Fast checks, production build and all pre-commit hooks, including secret scans |
+| `make browser` | An isolated playthrough in Chromium with the dev server running |
+| `make build` | Creates the static site in `dist/` |
+
+Run `bunx playwright install chromium` before the first local browser test. Screenshots go to `.local/`.
+
+## Deployment
+
+[GitHub Actions](https://github.com/paulrobello/department-of-death/actions/workflows/pages.yml) runs lint, type checking, tests and a production build for pull requests and pushes to `main`. After all checks pass on `main`, GitHub Pages publishes that build to [death.pardev.net](https://death.pardev.net/).
+
+## License
+
+The game source code uses the [MIT License](https://raw.githubusercontent.com/paulrobello/department-of-death/main/LICENSE). [Anton](https://raw.githubusercontent.com/paulrobello/department-of-death/main/public/licenses/Anton.txt) and [Barlow Condensed](https://raw.githubusercontent.com/paulrobello/department-of-death/main/public/licenses/Barlow-Condensed.txt) use the SIL Open Font License. See the [audio notes](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/audio.md) for the origin of the sound effects.

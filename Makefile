@@ -8,18 +8,18 @@ lint:
 	git diff --check
 	git diff --cached --check
 	pre-commit validate-config
-	bunx biome format src/*.ts tests/*.ts src/skills.json tsconfig.json
-	bunx biome lint src/*.ts tests/*.ts
+	bunx biome format vite.config.ts src/*.ts tests/*.ts src/skills.json tsconfig.json
+	bunx biome lint vite.config.ts src/*.ts tests/*.ts
 
 fmt:
-	bunx biome format --write src/*.ts tests/*.ts src/skills.json tsconfig.json
+	bunx biome format --write vite.config.ts src/*.ts tests/*.ts src/skills.json tsconfig.json
 
 typecheck:
 	bunx tsc --noEmit
 
 test:
-	grep -Fq '(docs/department-of-death.png)' README.md
-	magick docs/department-of-death.png null:
+	grep -Fq "main/docs/intake.png)" README.md
+	identify docs/department-of-death.png docs/intake.png
 	bun test tests
 
 build:
@@ -41,8 +41,9 @@ dev-stop:
 
 dev-restart: dev-stop dev
 
-browser:
+browser: build
 	bun tests/browser.ts
+	bun tests/version-browser.ts
 
 pre-commit:
 	pre-commit run --all-files

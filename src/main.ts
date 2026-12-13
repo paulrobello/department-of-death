@@ -11,6 +11,7 @@ import {
 } from "./game";
 import { mount, surprise } from "./view";
 import type { Feedback } from "./contract";
+import { startVersionCheck } from "./version";
 
 const saveSlot = "department-of-death.intake.v1";
 let state = fresh(Date.now());
@@ -184,3 +185,4 @@ function cameo(): void {
 	setTimeout(cameo, 25000 + Math.random() * 45000);
 }
 setTimeout(cameo, 12000 + Math.random() * 10000);
+startVersionCheck();

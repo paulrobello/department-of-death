@@ -1,5 +1,5 @@
-import { cases, certificate } from "./cases";
-import type { Case, Department, Model, Skill } from "./contract";
+import { certificate } from "./cases";
+import type { Department, Model, Skill } from "./contract";
 import catalog from "./skills.json";
 
 export interface State {
@@ -14,6 +14,7 @@ export interface State {
 	sound: boolean;
 	lastShift: Model["lastShift"];
 	seen: number;
+	caseSeed?: number;
 	time: number;
 }
 export function fresh(time: number): State {
@@ -29,6 +30,7 @@ export function fresh(time: number): State {
 		sound: true,
 		lastShift: null,
 		seen: 0,
+		caseSeed: crypto.getRandomValues(new Uint32Array(1))[0],
 		time,
 	};
 }
@@ -90,7 +92,7 @@ export function settle(s: State, now: number, away: boolean): number {
 export function stamp(s: State) {
 	const { manual, fifth } = rates(s);
 	s.stamps++;
-	s.seen = Math.min(cases.length, Math.max(s.seen, s.stamps));
+	s.seen++;
 	const critical = s.stamps % 5 === 0 && fifth > manual;
 	const amount = critical ? fifth : manual;
 	credit(s, amount, "manualEarned");
@@ -173,7 +175,10 @@ export function unlock(s: State, d: Department): boolean {
 }
 export function model(s: State): Model {
 	const reward = payout(s);
-	const archive: Case[] = cases.slice(0, s.seen);
+	const archive = {
+		length: s.seen,
+		at: (index: number) => certificate(index, s.caseSeed),
+	};
 	return {
 		...rates(s),
 		wallet: s.wallet,
@@ -183,7 +188,7 @@ export function model(s: State): Model {
 		sound: s.sound,
 		title: titles[s.highest],
 		nextGoal: goals.find((goal) => goal > gross(s)) ?? 250000 * 4 ** reward,
-		current: certificate(s.stamps),
+		current: certificate(s.seen, s.caseSeed),
 		archive,
 		skills: skills(s),
 		packages: s.packages,

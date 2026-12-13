@@ -1,3 +1,4 @@
+import { bindChart } from "./chart";
 import type { Actions, Feedback, Model, Skill } from "./contract";
 import { icon, portrait, surprise } from "./illustrations";
 import "./desk.css";
@@ -111,12 +112,12 @@ function tree(skills: Skill[], selected: string, path: string[]): string {
 			}),
 		)
 		.join("");
-	return `<div class="map"><svg viewBox="0 0 700 500" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">${edges}</svg>${skills
+	return `<svg viewBox="0 0 700 500" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">${edges}</svg>${skills
 		.map((s) => {
 			const [x, y] = plot(s.id);
 			return `<div style="grid-area:${y + 1}/${x + 1}">${tile(s, selected, path, true)}</div>`;
 		})
-		.join("")}</div>`;
+		.join("")}`;
 }
 function bindStamp(actions: Actions, dialog: HTMLDialogElement): void {
 	const stamp = get<HTMLButtonElement>("stamp");
@@ -212,6 +213,7 @@ export function mount(
 	actions: Actions,
 ): (model: Model, event?: Feedback) => void {
 	let model: Model;
+	let archiveEnd = 0;
 	let selected = "S",
 		preview = "",
 		goalChoice = "",
@@ -279,12 +281,28 @@ export function mount(
 		const target = pinned ? skill(pinned) : null;
 		const route = target?.path || [];
 		const pane = get("contents");
-		const scroll = document.querySelector(".scroll")?.scrollLeft || 0;
-		pane.innerHTML = `<div id="review">${order(skill(preview || selected), true)}</div>
-      ${target ? `<p class="route-list">To file ${target.name} · ${route.map((id) => `<button data-skill="${id}">${skill(id).name}</button>`).join(" › ")}</p>` : ""}
-      <div class="scroll">${tree(model.skills, preview || selected, route)}</div>`;
-		const scroller = pane.querySelector(".scroll");
-		if (scroller) scroller.scrollLeft = scroll;
+		if (!pane.querySelector(".scroll")) bindChart(pane, get);
+		get("review").innerHTML = order(skill(preview || selected), true);
+		const list = get("chart-route");
+		list.hidden = !target;
+		list.innerHTML = target
+			? `To file ${target.name} · ${route.map((id) => `<button data-skill="${id}">${skill(id).name}</button>`).join(" › ")}`
+			: "";
+		const map = get("chart-map");
+		map.innerHTML = tree(model.skills, preview || selected, route);
+		updateShortfalls();
+	}
+	function updateShortfalls(): void {
+		for (const node of document.querySelectorAll<HTMLButtonElement>(
+			".node.open",
+		)) {
+			const cost = node.querySelector<HTMLElement>(".cost");
+			if (!cost || !node.dataset.skill) continue;
+			const deficit =
+				skill(node.dataset.skill).price - Math.floor(model.wallet);
+			const label = `Short ${fmt(deficit)}`;
+			if (cost.textContent !== label) cost.textContent = label;
+		}
 	}
 	function shift(): string {
 		const { title, packages, payout, departments, skills, lastShift } = model;
@@ -296,11 +314,17 @@ export function mount(
 			: [];
 		const preserved = permanent.map((s) => s.id).concat(inherited);
 		const lost = skills.filter((s) => s.owned && !preserved.includes(s.id));
-		const archiveOpen =
-			model.gross >= 1000 ||
-			(title !== "Unpaid Intern" && model.archive.length > 0);
-		if (page === "archive")
-			return `<div class="records">${archiveOpen ? model.archive.map((c) => `<article><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.cause)}</p><q>${escapeHtml(c.last)}</q></article>`).join("") || "No forms filed yet." : "The archive opens at 1,000 gross souls."}</div>`;
+		if (page === "archive") {
+			if (title === "Unpaid Intern" && model.gross < 1000)
+				return '<div class="records">The archive opens at 1,000 gross souls.</div>';
+			if (!archiveEnd) return '<div class="records">No forms filed yet.</div>';
+			const from = Math.max(0, archiveEnd - 25);
+			const entries = Array.from({ length: archiveEnd - from }, (_, offset) => {
+				const c = model.archive.at(archiveEnd - offset - 1);
+				return `<article><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.cause)}</p><q>${escapeHtml(c.last)}</q></article>`;
+			});
+			return `<div class="records"><div class="buttons"><button id="newer" ${archiveEnd >= model.archive.length ? "disabled" : ""}>Newer</button><button id="older" ${from ? "" : "disabled"}>Older</button></div><p>Files ${fmt(from + 1)}–${fmt(archiveEnd)}</p>${entries.join("")}</div>`;
+		}
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
       <p>Keep your archive, title, settings, packages and departments. ${preserved.length ? `Start with ${names(preserved)}.` : ""}</p>
       <p>Lose your entire wallet (<span id="loss"></span> souls), gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
@@ -363,6 +387,7 @@ export function mount(
 	}
 	function render(modelNow: Model, event?: Feedback): void {
 		const previousTitle = model?.title;
+		const previousWallet = Math.floor(model?.wallet);
 		const acquiredDesk = model?.blocked && !modelNow.blocked;
 		if (acquiredDesk) signature = "";
 		model = modelNow;
@@ -456,15 +481,17 @@ export function mount(
 					: undefined;
 			renderMini();
 			refresh();
+			if (page !== "chart") updateShortfalls();
 			if (focus)
 				(dialog.open ? dialog : get("mini"))
 					.querySelector<HTMLButtonElement>(`.node[data-skill="${focus}"]`)
 					?.focus({ preventScroll: true });
-		}
+		} else if (previousWallet !== Math.floor(model.wallet)) updateShortfalls();
 	}
 	bindStamp(actions, dialog);
 	dialog.onclose = () => {
 		if (!dialog.open) {
+			if (dialog.classList.contains("chart")) get("contents").replaceChildren();
 			page = "";
 			preview = "";
 		}
@@ -527,6 +554,9 @@ export function mount(
 			preview = "";
 			selected = id;
 			chart();
+			dialog
+				.querySelector<HTMLButtonElement>(`.node[data-skill="${id}"]`)
+				?.focus({ preventScroll: true });
 			return;
 		}
 		if (pin) {
@@ -542,7 +572,18 @@ export function mount(
 			return;
 		}
 		switch (button.id) {
+			case "newer":
+			case "older":
+				archiveEnd =
+					button.id === "older"
+						? archiveEnd - 25
+						: Math.min(model.archive.length, archiveEnd + 25);
+				open("archive");
+				break;
 			case "archive":
+				archiveEnd = model.archive.length;
+				open("archive");
+				break;
 			case "chart":
 			case "shift":
 				open(button.id);

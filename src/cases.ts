@@ -1,4 +1,6 @@
 import type { Case } from "./contract";
+import { firstNames, surnames } from "./names";
+import { oddities } from "./oddities";
 
 const files: [string, string, string][] = [
 	["Harold Jenkins", "Replied All", "Please remove me from this thread."],
@@ -26,15 +28,110 @@ const files: [string, string, string][] = [
 	["Anne Other", "Correction issued", "That's my sister."],
 	["Gary", "Filed in advance", "Put that back. I'm on lunch."],
 ];
-export const cases: Case[] = files.map(([name, cause, last]) => ({
-	name,
-	cause,
-	last,
-}));
-
-// After the introductory pile, rotate through permutations without repeating a file in a pile.
-export function certificate(index: number): Case {
-	const pile = Math.floor(index / cases.length);
-	const steps = [1, 7, 11, 13, 17, 19, 23, 5];
-	return cases[(index * steps[pile % steps.length] + 5 * pile) % cases.length];
+const animals =
+	`Squirrel|Goose|Pigeon|Ferret|Wombat|Raccoon|Llama|Goldfish|Possum|Hamster|Penguin|Moth|Marmot|Gopher|Gerbil|Eel|Duck|Poodle|Seal|Cricket|Badger|Lobster|Peacock|Rooster|Sloth|Frog|Snail|Shrimp|Crab|Turkey|Yak|Pelican|Puffin|Rat|Moose|Goat|Donkey|Octopus|Walrus|Mongoose|Wasp|Camel|Parrot|Beaver|Ostrich|Skunk|Weasel|Clam|Newt|Mule`.split(
+		"|",
+	);
+const objects =
+	`Plunger|Stapler|Toaster|Bidet|Kettle|Fax|Fondue|Tuba|Waffle|Ladder|Doormat|Coffin|Air fryer|Beanbag|Toilet|Gazebo|Bow tie|Egg timer|Pogo stick|Mop|Lawn chair|Treadmill|Fridge|Accordion|Turnstile|Monocle|Doorbell|Hat rack|Birdbath|Typewriter|Copier|Printer|Bagel|Curtain|Belt|Wind chime|Umbrella|Teapot|Iron|Sofa|Trombone|Dustpan|Wallpaper|Keychain|Wig|Zipper|Candelabra|Shoehorn|Bean dip|Baguette|Mailbox|Lampshade|Gong|Mannequin|Snow globe|Ashtray|Lunchbox|Bath mat|Footstool|Taco|Wheelie bin|Yo-yo|Hot tub|Tinsel|Hand dryer|Fondant|Bubble wrap|Hula hoop|Dog leash|Teacup`.split(
+		"|",
+	);
+const animalIncidents: [string, string][] = [
+	["ambush", "I count six. Where's the seventh?"],
+	["uprising", "They've got the keys to the city."],
+	["stampede", "They usually go single file."],
+	["revenge", "It was ONE bad review."],
+	["custody", "I thought we agreed on weekends."],
+	["mutiny", "Who taught them to vote?"],
+	["duel", "Best two out of three?"],
+	["interview", "The résumé said domesticated."],
+	["wedding", "I'm on the groom's side. I think."],
+	["protest", "It says I'm the problem."],
+	["summoning", "I may have got the Latin wrong."],
+	["blackmail", "Those pictures were private."],
+	["rodeo", "Someone hold my teeth."],
+	["heist", "Forget the money. They took my heart."],
+	["trial", "I'd like a jury of my own species."],
+	["takeover", "They're keeping my parking spot."],
+	["disguise", "Apparently it's mating season."],
+	["parade", "I was told to bring up the rear."],
+	["cult", "I thought I was the guest of honor."],
+	["feud", "It's about the fence again."],
+];
+const objectIncidents: [string, string][] = [
+	["mishap", "There should be a little diagram."],
+	["recoil", "I didn't know it did that twice."],
+	["avalanche", "The bottom one's mine."],
+	["recall", "That's my serial number."],
+	["implosion", "Does anyone else feel a draft?"],
+	["rebellion", "I never should've given it a name."],
+	["curse", "The estate sale lady did warn me."],
+	["overload", "It said family size."],
+	["ordeal", "Day nine. Spirits remain high."],
+	["accident", "Leave that part out of the obituary."],
+	["incident", "Tell the papers it was a shark."],
+	["malice", "It's been waiting for us to be alone."],
+	["trick", "Now for the hard part."],
+	["testing", "Why are you behind glass?"],
+	["sabotage", "My ex installed it."],
+	["roulette", "What are the odds?"],
+	["theft", "I nearly got it through customs."],
+	["upgrade", "The old one never growled."],
+	["allergy", "I keep forgetting that's a thing."],
+	["worship", "It demands a second offering."],
+];
+const causes = new Map<string, string>(oddities);
+for (const [, cause, last] of files.slice(1))
+	if (!causes.has(cause)) causes.set(cause, last);
+for (const [subjects, endings] of [
+	[animals, animalIncidents],
+	[objects, objectIncidents],
+] as const) {
+	for (const subject of subjects)
+		for (const [ending, last] of endings) {
+			const cause = `${subject} ${ending}`;
+			if (cause.length <= 21 && !causes.has(cause)) causes.set(cause, last);
+		}
+}
+export const nameCount = firstNames.length * surnames.length;
+export const causeCount = causes.size;
+function shuffle<T>(items: T[], seed: number): T[] {
+	let n = seed;
+	for (let i = items.length - 1; i > 0; i--) {
+		n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
+		const j = Math.floor((n / 4294967296) * (i + 1));
+		[items[i], items[j]] = [items[j], items[i]];
+	}
+	return items;
+}
+function deck(seed: number) {
+	const first = shuffle([...firstNames], seed);
+	const last = shuffle([...surnames], seed ^ 0xf00d);
+	const entries = shuffle([...causes], seed ^ 0xbadc0de);
+	// Put a few handwritten cases near the front without duplicating their entries.
+	for (const [i, [cause]] of shuffle([...oddities], seed ^ 444)
+		.slice(0, 24)
+		.entries()) {
+		const j = entries.findIndex((row) => row[0] === cause);
+		const slot = i * 3;
+		[entries[j], entries[slot]] = [entries[slot], entries[j]];
+	}
+	return { first, last, entries, seed };
+}
+let currentDeck: ReturnType<typeof deck> | undefined;
+export function certificate(index: number, seed?: number): Case {
+	// Older saves stored a count into the original 24 fixed files.
+	const prefix = seed === undefined ? files.length : 1;
+	if (index < prefix) {
+		const [name, cause, last] = files[index];
+		return { name, cause, last };
+	}
+	const n = index - prefix;
+	const id = seed ?? 1974;
+	if (currentDeck?.seed !== id) currentDeck = deck(id);
+	const d = currentDeck;
+	const a = n % d.first.length;
+	const b = (a + Math.floor(n / d.first.length)) % d.last.length;
+	const [cause, last] = d.entries[n % d.entries.length];
+	return { name: `${d.first[a]} ${d.last[b]}`, cause, last };
 }
