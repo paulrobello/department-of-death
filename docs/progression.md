@@ -1,0 +1,112 @@
+# The organizational chart
+
+> Gary says the last intern automated his own job in fifteen seconds. He's still here. Someone has to sign for the machine.
+
+Design proposal for **Department of Death**. The first 24 purchases below form a playable-sized balance specification. The larger chart is a roadmap. No runtime or audio assets are included.
+
+## First shift
+
+Harold Jenkins goes on top of the pile. His last words were “Please remove me from this thread.” One press stamps his form, rolls the counter up by one and slides the next certificate under the same point. Never move the target. Hold the button, toggle repeat or hold Space for two stamps a second while focused. Tapping replaces repeat input and can reach four per second. No stacking input sources.
+
+The tenth soul lights up **Probationary Ink**. Gary points out two requisitions. Buy a better stamp and get five souls a hit, or hire an intern and watch a second, smaller stamp start working on its own. The intern handles a separate pile so the player can stop to read a joke. When the stack gets busy, animate batches and keep the manual impact audible over the machinery.
+
+Keep the desk focused on the next few purchases. Show price, prerequisite and actual change to earnings before confirming. The chart button unfolds a wall-sized org chart with a route back to the current desk. A pinned target highlights missing prerequisites in order. Buying never pauses income. No mandatory popups, random failures or employee chores.
+
+## Opening chart
+
+Read each row left to right. The bridge at each column needs the matching manual and automatic nodes. B4 also needs B2. The two outside paths are optional.
+
+```text
+             F4 ───────── F5 ───── F6 (also B3)
+              │            │
+       M1 ── M2 ── M3 ─── M4 ─── M5 ── M6
+      ╱ │     │     │      │      │
+     S  B1    B2    B3     B4     B5
+      ╲ │     │     │      │      │
+       A1 ── A2 ── A3 ─── A4 ─── A5 ── A6
+              │            │      │
+             F1 ───────── F2 ─── F3
+```
+
+All prices are in souls. Buy once per run except F4–F6, which are permanent. Each + in the prerequisite column means AND. IDs remain stable if the jokes change.
+
+ID | Requisition | Requires | Souls | Effect
+---|---|---|---:|---
+S | Probationary Ink | Start | 10 | +1 base per stamp
+M1 | Rubber of Authority | S | 30 | +3 base per stamp
+M2 | Carbon Copies | M1 | 150 | ×2 manual
+M3 | Cause of Death by Committee | M2 | 750 | Every fifth stamp pays triple
+M4 | Two-Handed Denial | M3 | 3200 | ×2 manual
+M5 | Final Final Notice | M4 | 14000 | ×4 manual
+M6 | The Last Word | M5 | 60000 | Every fifth stamp pays ninefold instead of triple
+A1 | Unpaid Intern | S | 40 | +1 base per second
+A2 | Auto-Stamp | A1 | 250 | +3 base per second
+A3 | Pneumatic Tubes | A2 | 800 | +8 base per second
+A4 | Night Shift | A3 | 2400 | ×2 automatic
+A5 | Graveyard Shift | A4 | 7200 | +36 base per second
+A6 | Mandatory Overtime | A5 | 28800 | ×3 automatic
+B1 | Duplicate Originals | M1 + A1 | 120 | +2 base per stamp and +2 base per second
+B2 | Supervisor Override | M2 + A2 | 900 | Each stamp also pays 0.1 seconds of automatic income
+B3 | Dead Letter Office | M3 + A3 | 3600 | ×1.25 manual and automatic
+B4 | Working Lunch | M4 + A4 + B2 | 18000 | Override pays 0.2 seconds instead
+B5 | Payroll Séance | M5 + A5 | 72000 | ×1.25 manual and automatic
+F1 | Bereavement Leave | A2 | 600 | Offline efficiency rises from 50% to 75%
+F2 | Out of Office Forever | F1 + A4 | 6000 | Offline cap rises from 4 to 8 hours
+F3 | Posthumous Attendance | F2 + A5 | 30000 | Offline efficiency rises to 100%
+F4 | Advance Directive | M2 | 500 | Start each future run with S owned
+F5 | Pre-Existing Condition | F4 + M4 | 8000 | Also start future runs with M1 and A1
+F6 | Hereditary Position | F5 + B3 | 25000 | Also start future runs with B1 and A2
+
+## Payroll rules
+
+Start with zero banked souls, one per stamp and zero per second. Add each award to both the wallet and gross run earnings. Spending reduces only the wallet. Promotions use gross earnings. Keep fractions internally and round the displayed wallet down. Never round each tick.
+
+1. Sum base additions separately for manual and automatic production. Multiply each by all applicable factors, including both applicable bridges. Call the results M and A.
+2. Credit A times elapsed seconds. A manual hit earns M plus the override fraction of A. On every fifth manual hit since the run began, multiply only M by the unlocked bonus. Automatic stamps never advance this counter. Show four ink dots and an oversized seal for the fifth. No streak timer.
+3. While away, credit the saved A times capped elapsed time times offline efficiency once. No repeat presses, override, purchases or resets while absent. Use a single settlement timestamp across tabs and ignore negative elapsed time.
+4. With every production node owned, M = 7 × 2 × 2 × 4 × 1.25² = 175. A = 50 × 2 × 3 × 1.25² = 468.75. A normal press pays 268.75, a fifth pays 1,668.75. Five presses over 2.5 seconds average 1,566.25 souls per second including automation.
+
+## Promotion and restructuring
+
+Gross souls | Desk change | Gary's notice
+---:|---|---
+1,000 | Junior Reaper. Open the case archive to reread past forms. | Your probation has been extended to include death.
+10,000 | Senior Reaper. Show the last shift's manual and automatic earnings separately. | Your replacement has requested an assistant.
+50,000 | Acting Supervisor. Preview the next department and reset payout. | Congratulations. Your desk now faces the other way.
+250,000 | Offer voluntary Corporate Restructuring. Keep playing indefinitely if declined. | We can finally afford to let you go.
+
+The first reset awards one **Severance Package** at 250,000 gross. Award one more at each fourfold threshold within that run (1 million, 4 million, 16 million…). Preview the next threshold, permanent unlocks and exact losses. Require confirmation. Reset wallet, gross, manual count and run nodes. Preserve archive, settings, permanent filings, highest title and unopened packages. Apply inherited nodes in prerequisite order without counting their prices as earnings.
+
+Spend one package to open **Records** or **Personnel** permanently. Either also grants ×2 to both rates on future shifts, applied after the chart and before override. Owning both gives ×4 total. Records leads toward batching. Personnel leads toward independent desks. The other remains available next reset. Further packages can be banked. Later spending and thresholds beyond these two departments need playtesting.
+
+## Timing checks
+
+Simulated from zero in quarter-second intervals. Credit automatic income, then any scheduled stamp, then buy the next listed affordable nodes immediately. First stamp after one interval of the stated input cadence. No permanent bonuses or offline time. Times rounded to the nearest second. These scripted routes still need player testing.
+
+Route | 1,000 | 10,000 | 50,000 | Reset available
+---|---:|---:|---:|---:
+Manual at 2/s | 1:08 | 4:45 | 9:33 | 18:32
+Automation after 30 stamps | 7:20 | 15:36 | 21:42 | 33:16
+Mixed at 1/s | 1:43 | 5:52 | 9:55 | 15:05
+Mixed at 2/s | 0:57 | 3:30 | 6:14 | 9:43
+
+- Manual buys S then M1 through M6. The repeat control avoids requiring 2,224 individual presses.
+- Automation buys S then A1 through A6. Stop stamping at 15 seconds when A1 is hired. Purchases still require attention. Walking away right then for one hour instead earns 1,800 souls at baseline offline efficiency.
+- Mixed buys S, M1, A1, B1, M2, A2, M3, A3, B2, B3, A4, M4, A5, M5, B4, A6, B5, M6. At two per second, the intern starts at 16.5 seconds and Auto-Stamp at 44.5 seconds.
+
+The mixed route wins on speed. Automation wins on low input. Manual has the fewest decisions while actively stamping. Watch the four-minute wait between A1 and A2 if the player stops immediately. Test whether players discover B1 unaided and whether they choose to keep stamping after A4. If every active player buys the same sequence, revisit bridge prices before expanding.
+
+## How the chart grows
+
+Budget 16 departments of roughly 50 nodes each for an eventual 800-node chart. The opening 24 count toward Intake. Expand in connected neighborhoods. Each new region should change what a stamp does, what happens between stamps or what survives a reset.
+
+Region | Departments | Example rule change
+---|---|---
+Municipal | Intake, Records, Personnel, Appeals | **Return to Sender** lets a rejected case come back worth more each time.
+National | Accounting, Legal, IT, Public Relations | **Class Action** lets one manual seal settle every waiting case with the same cause of death.
+Afterlife | Hell, Heaven, Reincarnation, Divine Audit | **Previously Owned Souls** lets a reincarnated clerk keep training from a past life.
+Universal | Temporal Affairs, Parallel Offices, Entropy, Executive | **Yesterday's Deadline** lets a stamp collect the previous minute of automated output once per shift.
+
+Make distant branches meet. Records plus Reincarnation unlocks **Carbon Reincarnation**. A copied certificate returns as its own next of kin. IT plus Hell unlocks **Your Call Is Important to Us**. Every minute on hold increases the next manual payout. Cap both effects and forbid self-triggering copies.
+
+Keep the first playtest to Intake through one restructuring and the first permanent multiplier. Verify the payoff of a manual hit, the intern's independent pile, the first bridge, offline credit and the inherited start before authoring the next region.

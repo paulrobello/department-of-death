@@ -12,6 +12,8 @@ A 2D incremental browser clicker. Stamp certificates, earn souls and spend them 
 
 The player can specialize in stronger manual stamps, automatic processing or a mix. An early auto-stamp keeps the queue moving between clicks. Later, entire departments run unattended. Active clicks should still feel worthwhile. Hiring an intern is an upgrade, never the start of a staffing spreadsheet.
 
+See the [organizational chart and progression economy](docs/progression.md) for the opening 24 upgrades, payouts, reset rules and simulated routes.
+
 ## Art and writing
 
 Follow the 1960s government safety poster above. Keep the heavy black outlines, turquoise office, yellow paperwork and big red stamp. Reserve halftone wear for illustrations and backgrounds so names, prices and rates stay legible. Gary stays cheerful as the consequences get worse.
