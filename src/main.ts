@@ -1,3 +1,4 @@
+import { setupInstall } from "./install";
 import { play } from "./audio";
 import {
 	buy,
@@ -185,4 +186,8 @@ function cameo(): void {
 	setTimeout(cameo, 25000 + Math.random() * 45000);
 }
 setTimeout(cameo, 12000 + Math.random() * 10000);
-startVersionCheck();
+setupInstall();
+startVersionCheck(() => {
+	save();
+	return writable;
+});

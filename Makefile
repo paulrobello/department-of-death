@@ -8,11 +8,11 @@ lint:
 	git diff --check
 	git diff --cached --check
 	pre-commit validate-config
-	bunx biome format vite.config.ts src/*.ts tests/*.ts src/skills.json tsconfig.json
-	bunx biome lint vite.config.ts src/*.ts tests/*.ts
+	bunx biome format vite.config.ts scripts/*.ts src/*.ts tests/*.ts src/skills.json tsconfig.json
+	bunx biome lint vite.config.ts scripts/*.ts src/*.ts tests/*.ts
 
 fmt:
-	bunx biome format --write vite.config.ts src/*.ts tests/*.ts src/skills.json tsconfig.json
+	bunx biome format --write vite.config.ts scripts/*.ts src/*.ts tests/*.ts src/skills.json tsconfig.json
 
 typecheck:
 	bunx tsc --noEmit
@@ -41,9 +41,18 @@ dev-stop:
 
 dev-restart: dev-stop dev
 
+.PHONY: icons social
+icons:
+	bun scripts/icons.ts
+
+social:
+	bun scripts/social.ts
+
 browser: build
 	bun tests/browser.ts
 	bun tests/version-browser.ts
+	bun tests/install-browser.ts
+	bun tests/manifest-browser.ts
 
 pre-commit:
 	pre-commit run --all-files

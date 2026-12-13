@@ -1,0 +1,16 @@
+#install-dialog {
+  --margin: clamp(16px, 4vw, 24px);
+  width: min(92vw, 480px);
+  font-size: clamp(18px, 4.5vw, 22px);
+}
+#install-dialog header { padding-block: .65em; }
+#install-title { font-size: clamp(19px, 5.8vw, 32px); text-wrap: balance; }
+.install-copy {
+  display: flex; gap: .8em; align-items: center; padding: var(--margin);
+}
+.install-copy img { width: clamp(52px, 16vw, 76px); height: auto; flex: none; }
+#install-dialog .buttons {
+  justify-content: flex-end; gap: 14px; margin: 0 var(--margin) var(--margin);
+}
+#install-dialog .buttons button, #install-entry { min-height: 44px; min-width: 5em; }
+#install-dismiss:has(+ button:not([hidden])) { background: transparent; }

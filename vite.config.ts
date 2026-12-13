@@ -9,7 +9,7 @@ function buildId(): string {
 			encoding: "utf8",
 		}).trim();
 	} catch {
-		return "";
+		return Date.now().toString(16);
 	}
 }
 

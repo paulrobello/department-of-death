@@ -1,26 +1,50 @@
 declare const __APP_BUILD__: string;
 
-function showNotice(): void {
-	if (document.getElementById("update")) return;
+function navigate(id: string): void {
+	const url = new URL(location.href);
+	url.searchParams.set("v", id);
+	try {
+		sessionStorage.setItem("department-of-death.reloaded", id);
+	} catch {}
+	location.replace(url);
+}
+
+function showNotice(id: string, beforeReload: () => boolean): void {
+	const existing = document.getElementById("update");
+	if (existing) {
+		existing.dataset.build = id;
+		return;
+	}
 	const notice = document.createElement("div");
 	notice.id = "update";
+	notice.dataset.build = id;
 	notice.popover = "manual";
 	notice.setAttribute("role", "status");
-	notice.style.cssText =
-		"inset:1rem 0 auto;margin:0 auto;max-width:95vw;background:#151512;color:#ffebbe;border:3px solid #ffdf60;padding:.6rem;gap:1rem;align-items:center;font-size:1.15rem";
 	notice.innerHTML =
-		"<span>A new shift is available.</span><button>Reload</button><button>Later</button>";
+		"<span>New version available</span><button>Reload</button><button>Later</button>";
 	const [reload, later] = notice.querySelectorAll("button");
-	reload.onclick = () => location.reload();
-	const dialog = document.querySelector("dialog");
-	function present(): void {
-		// Outside a modal, even a top-layer popover is inert.
-		const parent = dialog?.open ? dialog : document.body;
-		parent.append(notice);
-		notice.showPopover();
-	}
+	const message = notice.querySelector("span");
+	let warned = false;
+	reload.onclick = () => {
+		if (!beforeReload() && !warned) {
+			warned = true;
+			if (message) message.textContent = "Progress could not be saved.";
+			reload.textContent = "Reload anyway";
+			return;
+		}
+		navigate(notice.dataset.build ?? id);
+	};
+	const present = () => {
+		// Controls outside an open modal are inert, even in the top layer.
+		const parent =
+			document.querySelector("#install-dialog[open]") ??
+			document.querySelector("#file[open]") ??
+			document.body;
+		if (parent !== notice.parentElement) parent.append(notice);
+		if (!notice.matches(":popover-open")) notice.showPopover();
+	};
 	const observer = new MutationObserver(present);
-	if (dialog)
+	for (const dialog of document.querySelectorAll("dialog"))
 		observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
 	later.onclick = () => {
 		observer.disconnect();
@@ -28,12 +52,10 @@ function showNotice(): void {
 	};
 	notice.addEventListener("keydown", (event) => event.stopPropagation());
 	present();
-	notice.style.display = "flex";
 }
-
 export function versionPoll(
 	current: string,
-	report: () => void,
+	report: (id: string) => void,
 	request: (url: string, init: RequestInit) => Promise<Response> = fetch,
 	now = Date.now,
 ) {
@@ -48,6 +70,7 @@ export function versionPoll(
 		try {
 			const response = await request(`/version.json?t=${last}`, {
 				cache: "no-store",
+				signal: AbortSignal.timeout(8000),
 			});
 			if (!response.ok) return;
 			const { id } = await response.json();
@@ -58,7 +81,7 @@ export function versionPoll(
 			)
 				return;
 			reported.add(id);
-			report();
+			report(id);
 		} catch {
 			// Offline and transient failures should never interrupt a shift.
 		} finally {
@@ -67,13 +90,50 @@ export function versionPoll(
 	};
 }
 
-export function startVersionCheck(): void {
+export function startVersionCheck(beforeReload: () => boolean): void {
 	if (!__APP_BUILD__) return;
 	Object.assign(window, { __APP_BUILD: __APP_BUILD__ });
-	const check = versionPoll(__APP_BUILD__, showNotice);
-	const seconds = Number(
-		new URLSearchParams(location.search).get("version-poll"),
-	);
+	const url = new URL(location.href);
+	const requested = url.searchParams.get("v");
+	if (requested && /^[0-9a-f]+$/i.test(requested)) {
+		url.searchParams.delete("v");
+		history.replaceState(history.state, "", url);
+	}
+	let startup = true;
+	const stopStartup = () => {
+		startup = false;
+	};
+	const events = new AbortController();
+	for (const type of ["pointerdown", "keydown", "touchstart"])
+		window.addEventListener(type, stopStartup, {
+			capture: true,
+			signal: events.signal,
+		});
+	const started = performance.now();
+	const check = versionPoll(__APP_BUILD__, (id) => {
+		if (
+			startup &&
+			performance.now() - started < 2000 &&
+			id !== requested &&
+			!document.querySelector("dialog[open]")
+		) {
+			try {
+				if (
+					sessionStorage.getItem("department-of-death.reloaded") !== id &&
+					beforeReload()
+				) {
+					navigate(id);
+					return;
+				}
+			} catch {}
+		}
+		showNotice(id, beforeReload);
+	});
+	void check(false, navigator.onLine).finally(() => {
+		stopStartup();
+		events.abort();
+	});
+	const seconds = Number(url.searchParams.get("version-poll"));
 	setInterval(
 		() => void check(false, navigator.onLine),
 		seconds >= 1 && seconds <= 180 ? seconds * 1000 : 180000,

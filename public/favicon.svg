@@ -1,7 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="31" fill="#151512" stroke="#ffe8ae" stroke-width="2"/>
-  <path fill="#ffe8ae" d="M19 42C1 35 9 8 32 8s31 27 13 34l-2 11h-4v-8h-3v9h-3v-9h-3v9h-3v-9h-3v8h-4z"/>
-  <g fill="#151512">
-    <circle cx="23" cy="30" r="7"/><circle cx="41" cy="30" r="7"/><path d="m32 34-4 8 4-2 4 2Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="#161512">
+  <title>Gary in his green visor</title>
+  <style>@media (max-width: 32px) { .detail { display: none } }</style>
+  <rect width="512" height="512" rx="96"/>
+  <rect x="14" y="14" width="484" height="484" rx="83" fill="#ffda57"/>
+  <g id="mark">
+    <g class="detail" fill="#dd3923">
+      <path d="M36 149l43 25-32-53zM85 77l20 36 1-50zM36 223l32-1-30-17z"/>
+      <path d="M476 346l-85-32 73 61zM427 428l-28-62 49 46zM478 267l-63 8 64 13z"/>
+    </g>
+    <g id="gary" transform="translate(-126 -33) scale(1.27)">
+      <path d="M162 205Q145 135 231 86L246 61Q285 39 343 46L357 99Q409 105 456 131L395 181L414 223L380 253L405 398L340 413L278 377L239 301L195 284L144 245Z"/>
+      <path fill="#ffedbf" d="M190 209L373 139L398 219L373 243L350 237L369 252L389 388L345 397L291 366L251 285L267 285L309 355Q336 383 376 363L365 264Q330 290 277 280L294 256L271 272L212 274Z"/>
+      <path fill="#ffedbf" d="M176 187Q195 138 236 116L252 70L272 62L248 106Q310 59 349 99Q265 104 176 187Z"/>
+      <path d="M241 256C219 182 281 158 307 233Q269 205 241 256ZM326 225C313 155 364 134 385 209Q352 176 326 225ZM311 266L319 222L349 254L329 251Z"/>
+      <path fill="#fff5d8" d="M280 283Q321 292 363 269L365 298Q334 318 301 311ZM315 342Q345 348 369 330L373 361Q339 383 315 342Z"/>
+      <path class="detail" fill="none" stroke="#161512" stroke-width="4" d="M295 285l12 33M314 285l8 32M333 281l6 30M350 274l5 34M329 341l9 27M346 340l7 30M359 335l7 31"/>
+      <path fill="#32b459" stroke="#fff5d8" stroke-width="5" d="M177 207Q265 51 444 133Q317 148 177 207Z"/>
+      <path fill="#00633e" d="M355 112L389 138L433 132Z"/>
+      <path class="detail" fill="#fff5d8" d="M268 168L289 122L303 117L283 163ZM296 160L314 115L328 112L311 156Z"/>
+    </g>
   </g>
 </svg>

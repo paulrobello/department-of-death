@@ -1,3 +1,4 @@
+import { installEntry } from "./install";
 import { bindChart } from "./chart";
 import type { Actions, Feedback, Model, Skill } from "./contract";
 import { icon, portrait, surprise } from "./illustrations";
@@ -119,7 +120,7 @@ function tree(skills: Skill[], selected: string, path: string[]): string {
 		})
 		.join("")}`;
 }
-function bindStamp(actions: Actions, dialog: HTMLDialogElement): void {
+function bindStamp(actions: Actions): void {
 	const stamp = get<HTMLButtonElement>("stamp");
 	let held: string | number | null = null;
 	function release(): void {
@@ -144,7 +145,13 @@ function bindStamp(actions: Actions, dialog: HTMLDialogElement): void {
 		}
 	};
 	window.addEventListener("keydown", (e) => {
-		if (e.code !== "Space" || dialog.open || e.ctrlKey || e.altKey || e.metaKey)
+		if (
+			e.code !== "Space" ||
+			document.querySelector("dialog[open]") ||
+			e.ctrlKey ||
+			e.altKey ||
+			e.metaKey
+		)
 			return;
 		if (
 			e.target instanceof HTMLButtonElement &&
@@ -330,7 +337,7 @@ export function mount(
       <p>Lose your entire wallet (<span id="loss"></span> souls), gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
 			return `<div class="report">${offer}<div class="buttons"><button id="cancel">Keep playing</button><button class="danger" id="confirm">Confirm restructuring</button></div></div>`;
-		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p>
+		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p>${installEntry()}
     ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic</p>` : ""}
     ${
 			model.gross >= 50000 || packages || departments.length
@@ -488,7 +495,7 @@ export function mount(
 					?.focus({ preventScroll: true });
 		} else if (previousWallet !== Math.floor(model.wallet)) updateShortfalls();
 	}
-	bindStamp(actions, dialog);
+	bindStamp(actions);
 	dialog.onclose = () => {
 		if (!dialog.open) {
 			if (dialog.classList.contains("chart")) get("contents").replaceChildren();

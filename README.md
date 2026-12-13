@@ -18,6 +18,7 @@
 * [Features](#features)
 * [How to Play](#how-to-play)
 * [Controls](#controls)
+* [Installation and Updates](#installation-and-updates)
 * [Saving Progress](#saving-progress)
 * [Development](#development)
 * [Deployment](#deployment)
@@ -60,6 +61,12 @@ See the [progression guide](https://raw.githubusercontent.com/paulrobello/depart
 | Plan an upgrade path | Open the full org chart and choose Pin goal |
 | Return to the desk | Choose Back to desk or press Escape |
 
+## Installation and Updates
+
+Choose **Install** on your first visit or open **Shift → Install app** later. The game uses the browser’s install prompt when available and shows instructions otherwise. **Not now** dismisses the invitation for this browser profile. Launching from the app icon still requires a network connection.
+
+When a new build arrives during a shift, choose **Reload** to save and switch builds or **Later** to keep playing. On startup, a stale page can refresh once before you begin playing.
+
 ## Saving Progress
 
 Progress saves in your browser. Use the same browser profile and site address to resume. Local development and the public site have separate saves. Only one tab can run a shift at a time. Away from the desk, automatic production initially pays half rate for up to four hours. Upgrades can raise that to full rate for eight hours.
@@ -86,6 +93,8 @@ Open [the local desk](http://127.0.0.1:4319/). Use `make dev-stop` to stop the s
 | `make build` | Creates the static site in `dist/` |
 
 Run `bunx playwright install chromium` before the first local browser test. Screenshots go to `.local/`.
+
+Run `make icons` with librsvg and ImageMagick 7 to regenerate the browser and app icons from `public/favicon.svg`. Run `make social` with Playwright Chromium and ImageMagick 7 to rebuild both sharing cards from the game artwork and bundled fonts. The production build serves the checked-in files.
 
 ## Deployment
 

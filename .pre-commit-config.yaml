@@ -20,7 +20,7 @@ repos:
         entry: make checkall
         language: system
         pass_filenames: false
-        files: '^(src/|tests/|public/|index\.html|Makefile|vite\.config\.ts|tsconfig\.json|package\.json|bun\.lock)'
+        files: '^(src/|tests/|scripts/|public/|index\.html|Makefile|vite\.config\.ts|tsconfig\.json|package\.json|bun\.lock)'
       - id: actionlint
         name: Validate GitHub Actions
         entry: actionlint
