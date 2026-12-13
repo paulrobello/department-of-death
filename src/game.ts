@@ -1,3 +1,11 @@
+import {
+	type Docket,
+	newDocket,
+	petitionAt,
+	followup,
+	precedent,
+	amendment,
+} from "./appeals";
 import { intakeFile } from "./cases";
 import type { Department, Model, Skill } from "./contract";
 import catalog from "./skills.json";
@@ -6,6 +14,8 @@ export interface State {
 	wallet: number;
 	manualEarned: number;
 	autoEarned: number;
+	appealEarned: number;
+	appeals: Docket;
 	stamps: number;
 	owned: string[];
 	extraLevels?: Record<string, number>;
@@ -24,6 +34,8 @@ export function fresh(time: number): State {
 		wallet: 0,
 		manualEarned: 0,
 		autoEarned: 0,
+		appealEarned: 0,
+		appeals: newDocket(),
 		stamps: 0,
 		owned: [],
 		packages: 0,
@@ -37,7 +49,8 @@ export function fresh(time: number): State {
 		time,
 	};
 }
-export const gross = (s: State): number => s.manualEarned + s.autoEarned;
+export const gross = (s: State): number =>
+	s.manualEarned + s.autoEarned + s.appealEarned;
 const titles = [
 	"Unpaid Intern",
 	"Junior Reaper",
@@ -128,7 +141,7 @@ export function rates(s: State) {
 function credit(
 	s: State,
 	amount: number,
-	kind: "manualEarned" | "autoEarned",
+	kind: "manualEarned" | "autoEarned" | "appealEarned",
 ): void {
 	s[kind] += amount;
 	s.wallet += amount;
@@ -151,17 +164,50 @@ export function stamp(s: State) {
 	s.stamps++;
 	s.seen++;
 	const critical = s.stamps % 5 === 0 && fifth > manual;
-	const amount = critical ? fifth : manual;
+	let amount = critical ? fifth : manual;
+	const d = s.appeals;
+	if (d.pending?.ready) {
+		amount += manual;
+		d.amendments.push({ position: s.seen - 1, index: d.pending.index });
+		d.pending = undefined;
+	} else if (d.pending) d.pending.ready = true;
 	credit(s, amount, "manualEarned");
 	return { amount, critical };
 }
-const nodes = new Map(catalog.map((n) => [n.id, n]));
+const appealSkills = [
+	{
+		id: "C1",
+		name: "Right of Reply",
+		requires: [],
+		price: 200,
+		effect: "Ask a witness one follow-up question per case.",
+	},
+	{
+		id: "C2",
+		name: "Precedent Binder",
+		requires: [],
+		price: 200,
+		effect: "Apply the last ruling on a matching routine case.",
+	},
+	{
+		id: "J1",
+		name: "Return to Sender",
+		requires: ["M2", "C1"],
+		price: 500,
+		effect: "Refer each closed case once for an extra ordinary stamp payout.",
+	},
+];
+const allSkills = [...catalog, ...appealSkills];
+const nodes = new Map(allSkills.map((n) => [n.id, n]));
 function offer(s: State, node: (typeof catalog)[number]) {
 	const owned = level(s, node.id);
 	const maxLevel = upgrades[node.id]?.[0] ?? 1;
 	const price = node.price * 5 ** Math.min(owned, maxLevel - 1);
 	const available =
-		owned < maxLevel && node.requires.every((req) => s.owned.includes(req));
+		(!appealSkills.includes(node) ||
+			(s.highest >= 1 && s.appeals.history.length > 0)) &&
+		owned < maxLevel &&
+		node.requires.every((req) => s.owned.includes(req));
 	return {
 		level: owned,
 		maxLevel,
@@ -196,7 +242,7 @@ function path(s: State, id: string, result: string[] = []): string[] {
 }
 export function skills(s: State): Skill[] {
 	const before = rates(s);
-	return catalog.map((node) => {
+	return (s.highest >= 1 ? allSkills : catalog).map((node) => {
 		const next = offer(s, node);
 		const missing = next.available ? [node.id] : path(s, node.id);
 		const future = {
@@ -235,6 +281,48 @@ export function skills(s: State): Skill[] {
 		};
 	});
 }
+export function issueRuling(s: State, outcome: string): boolean {
+	const d = s.appeals;
+	if (!d || !s.highest) return false;
+	const p = petitionAt(d.next);
+	const o = p.outcomes.find((item) => item.id === outcome);
+	if (!o) return false;
+	d.history.push({ caseId: p.id, index: d.next, outcome, award: o.award });
+	credit(s, o.award, "appealEarned");
+	d.next = d.held ?? d.history.length;
+	d.held = undefined;
+	return true;
+}
+export function questionAppeal(s: State): boolean {
+	const d = s.appeals;
+	if (!d || !s.owned.includes("C1") || d.questions.includes(d.next))
+		return false;
+	d.questions.push(d.next);
+	return true;
+}
+export function reuseRuling(s: State): boolean {
+	const o = s.appeals && precedent(s.appeals);
+	return !!o && s.owned.includes("C2") && issueRuling(s, o.id);
+}
+export function setAsideAppeal(s: State): boolean {
+	const d = s.appeals;
+	if (!s.highest || !d) return false;
+	const previous = d.next;
+	d.next = d.held ?? d.history.length + 1;
+	d.held = previous;
+	return true;
+}
+export function returnAppeal(s: State, caseId?: string): boolean {
+	const d = s.appeals;
+	if (!d || !s.owned.includes("J1") || d.pending) return false;
+	const r = d.history.find(
+		(r) => !r.returned && (!caseId || caseId === r.caseId),
+	);
+	if (!r) return false;
+	r.returned = true;
+	d.pending = { index: r.index, ready: false };
+	return true;
+}
 function payout(s: State): number {
 	let count = 0;
 	for (let goal = 250000; gross(s) >= goal; goal *= 4) count++;
@@ -244,8 +332,12 @@ export function reset(s: State): boolean {
 	const reward = payout(s);
 	if (!reward) return false;
 	s.packages += reward;
-	s.lastShift = { manual: s.manualEarned, auto: s.autoEarned };
-	s.stamps = s.wallet = s.manualEarned = s.autoEarned = 0;
+	s.lastShift = {
+		manual: s.manualEarned,
+		auto: s.autoEarned,
+		...(s.appealEarned ? { appeals: s.appealEarned } : {}),
+	};
+	s.stamps = s.wallet = s.manualEarned = s.autoEarned = s.appealEarned = 0;
 	s.extraLevels = {};
 	s.owned = s.owned.filter((id) => ["F4", "F5", "F6"].includes(id));
 	if (s.owned.includes("F4")) s.owned.push("S");
@@ -261,9 +353,20 @@ export function unlock(s: State, d: Department): boolean {
 }
 export function model(s: State): Model {
 	const reward = payout(s);
+	const d = s.appeals;
+	const p = petitionAt(d.next);
+	const prior = s.owned.includes("C2") ? precedent(d) : undefined;
 	const archive = {
 		length: s.seen,
-		at: (index: number) => intakeFile(index, s.caseSeed),
+		at: (index: number) => {
+			let original = index;
+			for (const entry of d.amendments) {
+				if (entry.position > index) break;
+				if (entry.position === index) return amendment(entry.index);
+				original--;
+			}
+			return intakeFile(original, s.caseSeed);
+		},
 	};
 	return {
 		...rates(s),
@@ -276,7 +379,23 @@ export function model(s: State): Model {
 		music: s.music,
 		title: titles[s.highest],
 		nextGoal: goals.find((goal) => goal > gross(s)) ?? 250000 * 4 ** reward,
-		current: intakeFile(s.seen, s.caseSeed),
+		current: d.pending?.ready
+			? amendment(d.pending.index)
+			: intakeFile(s.seen - d.amendments.length, s.caseSeed),
+		appealEarned: s.appealEarned,
+		appeals: {
+			unlocked: s.highest >= 1,
+			active: p,
+			history: d.history,
+			rightOfReply: s.owned.includes("C1"),
+			precedentBinder: s.owned.includes("C2"),
+			returnToSender: s.owned.includes("J1"),
+			pending: !!d.pending,
+			amended: !!d.pending?.ready,
+			answer: d.questions.includes(d.next) ? p.reply : undefined,
+			precedent: prior ? `${prior.label} · ${prior.consequence}` : undefined,
+			callback: followup(d),
+		},
 		archive,
 		skills: skills(s),
 		packages: s.packages,

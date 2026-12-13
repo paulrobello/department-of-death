@@ -6,7 +6,7 @@ You start with a rubber stamp and a dead man who replied all. By the end, you ru
 
 [Current game](#1-current-game) · [Player journey](#2-player-journey) · [Economy](#3-one-wallet-for-the-entire-building) · [Skills](#4-the-org-chart) · [Floors](#5-the-building) · [Mystery](#6-the-office-and-the-mystery) · [Restructuring](#7-restructuring-and-continuity) · [Experience](#8-presentation-and-controls) · [Delivery](#9-release-plan) · [Verification](#10-acceptance-and-playtesting)
 
-Section 1 describes the playable baseline. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
+Section 1 describes the original Intake baseline. The first playable expansion now includes the elevator, Appeals, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
 
 ## 1. Current game
 

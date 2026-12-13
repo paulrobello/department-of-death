@@ -1,5 +1,6 @@
 import type { Animal } from "./animals";
 import type { MusicCue } from "./music";
+import type { Petition, Ruling } from "./appeals";
 export interface Case {
 	animal?: Animal;
 	name: string;
@@ -42,9 +43,23 @@ export interface Model {
 	departments: Department[];
 	manualEarned: number;
 	autoEarned: number;
-	lastShift: { manual: number; auto: number } | null;
+	appealEarned: number;
+	lastShift: { manual: number; auto: number; appeals?: number } | null;
 	offline: number; // awarded on resume
 	blocked: boolean; // another tab owns save
+	appeals: {
+		unlocked: boolean;
+		active: Petition;
+		history: Ruling[];
+		rightOfReply: boolean;
+		precedentBinder: boolean;
+		returnToSender: boolean;
+		amended: boolean;
+		pending: boolean;
+		answer?: string;
+		precedent?: string;
+		callback?: string;
+	};
 }
 export interface Actions {
 	press(): void; // immediate + hold
@@ -56,6 +71,11 @@ export interface Actions {
 	buy(id: string): void;
 	reset(): void; // view confirms first
 	unlock(department: Department): void;
+	issueRuling(outcome: string): void;
+	setAsideAppeal(): void;
+	returnAppeal(caseId?: string): void;
+	questionAppeal(): void;
+	reuseRuling(): void;
 	ui(): void; // UI sound
 }
 export type Feedback =

@@ -13,10 +13,10 @@ try {
 	const errors: string[] = [];
 	page.on("pageerror", (e) => errors.push(e.message));
 	const origin = "https://death.pardev.net";
-	await page.route(origin + "/**", (route) => {
+	await page.route(`${origin}/**`, (route) => {
 		const path = new URL(route.request().url()).pathname;
 		return route.fulfill({
-			path: "dist" + (path === "/" ? "/index.html" : path),
+			path: `dist${path === "/" ? "/index.html" : path}`,
 		});
 	});
 	await page.addInitScript(
@@ -43,14 +43,18 @@ try {
 	const playing = async (cue: string) => {
 		await page.waitForFunction((id) => {
 			const a = document.querySelector<HTMLAudioElement>("#playing-music");
-			return (
-				a?.src.endsWith("/" + id + ".mp3") && !a.paused && a.currentTime > 0
-			);
+			return a?.src.endsWith(`/${id}.mp3`) && !a.paused && a.currentTime > 0;
 		}, cue);
 	};
 	assert.equal(await audio.evaluate((a: HTMLAudioElement) => a.paused), true);
 	await page.getByTestId("stamp").click();
 	await playing("06");
+	await playing("01");
+	await page.click("#elevator");
+	await playing("08");
+	await page.click("[data-floor=appeals]");
+	await playing("09");
+	await page.click("#close");
 	await playing("01");
 	await page.click("#chart");
 	await playing("05");

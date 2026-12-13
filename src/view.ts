@@ -29,6 +29,9 @@ const text = (id: string, value: string): void => {
 };
 
 const symbols: Record<string, string> = {
+	C1: "megaphone",
+	C2: "filing",
+	J1: "copies",
 	S: "stamp",
 	M1: "stamp",
 	M2: "copies",
@@ -94,6 +97,9 @@ function tile(
   </button>`;
 }
 function plot(id: string): [number, number] {
+	if (id === "C1") return [0, 0];
+	if (id === "C2") return [0, 1];
+	if (id === "J1") return [1, 0];
 	if (id === "S") return [0, 2];
 	const n = Number(id.slice(1));
 	if (id.startsWith("F"))
@@ -268,7 +274,7 @@ export function mount(
       <h3>${s.name}</h3>
       <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}</p>
       <p>${s.effect}${rates}</p>
-      <small>${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
+      <small>${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
     </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
@@ -294,6 +300,17 @@ export function mount(
 				`A${n}`,
 			]),
 		];
+		if (/^[CJ]/.test(selected))
+			ids.splice(
+				0,
+				7,
+				"S",
+				"M2",
+				selected,
+				"A2",
+				...["C1", "C2", "J1"].filter((id) => id !== selected),
+				"B1",
+			);
 		if (centered) {
 			// The seven-node desk grid has a single top node and two rows of three.
 			const index = ids.indexOf(selected);
@@ -316,7 +333,7 @@ export function mount(
 		const list = get("chart-route");
 		list.hidden = !target;
 		list.innerHTML = target
-			? `To file ${target.name} · ${route.map((id) => `<button data-skill="${id}">${skill(id).name}</button>`).join(" › ")}`
+			? `To file ${target.name} · ${fmt(route.reduce((sum, id) => sum + skill(id).price, 0))} souls · ${route.map((id) => `<button data-skill="${id}">${skill(id).name}</button>`).join(" › ")}`
 			: "";
 		const map = get("chart-map");
 		map.innerHTML = tree(model.skills, preview || selected, route);
@@ -404,7 +421,7 @@ export function mount(
 			["executive-suite", "19 · Executive Suite"],
 		] as const;
 		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><label>Music <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>${installEntry()}
-    ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic</p>` : ""}
+    ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic${lastShift.appeals ? ` · ${fmt(lastShift.appeals)} Appeals` : ""}</p>` : ""}
     ${
 			model.gross >= 50000 || packages || departments.length
 				? `${offer}${payout ? '<button id="reset">Review restructuring</button>' : ""}
@@ -413,9 +430,54 @@ export function mount(
 		}
     </div>`;
 	}
+	function elevatorPage(): string {
+		const a = model.appeals;
+		return `<div class="directory"><h3>Department directory</h3><p>Passenger lift · Capacity 8 souls</p>
+ <button data-floor="appeals" ${a.unlocked ? "" : "disabled"}><b>4</b><strong>Appeals</strong><small>${a.unlocked ? (a.history.length ? "Hear next case" : "Issue your first ruling") : "Junior Reaper · 1,000 gross"}</small></button>
+ <div><b>3</b><strong>Personnel</strong><small>Office under construction</small></div>
+ <div><b>2</b><strong>Records</strong><small>Office under construction</small></div>
+ <button data-floor="intake"><b>1</b><strong>Intake</strong><small>Return to desk</small></button>
+ <p>Gary · “Someone has appealed your decision. Apparently we have a process for that.”</p></div>`;
+	}
+	function appealsPage(): string {
+		const a = model.appeals,
+			p = a.active;
+		const files = a.history
+			.slice()
+			.reverse()
+			.map(
+				(
+					r,
+				) => `<article><div><h3>${escapeHtml(r.caseId.replaceAll("-", " "))}</h3><p>${escapeHtml(r.outcome.replaceAll("-", " "))} · +${fmt(r.award)} souls</p></div>
+ ${r.returned ? "Referred" : a.returnToSender && !a.pending ? `<div class="buttons"><button data-return="${escapeHtml(r.caseId)}" data-testid="return-to-sender">Return to Sender</button></div>` : ""}</article>`,
+			)
+			.join("");
+		return `<div class="appeals" data-testid="appeals-floor">
+ <div class="floor-banner"><button data-floor="elevator">↑ Elevator</button><span>Petition ${fmt(a.history.length + 1)}</span><button data-floor="chart">Org chart ↗</button></div>
+ ${a.callback ? `<p class="callback">${escapeHtml(a.callback)}</p>` : ""}
+ ${a.amended ? '<p class="callback">The amended certificate is ready at Intake.</p>' : a.pending ? '<p class="callback">Amendment pending. Stamp the current file, then the amended certificate for a bonus.</p>' : ""}
+ <article class="petition" data-testid="petition">
+ <div class="mugshot" aria-hidden="true">${portrait({ name: p.name, cause: p.cause, last: "" })}</div>
+ <h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.cause)}</p>
+ <ul>${p.evidence.map((e) => `<li>${escapeHtml(e)}</li>`).join("")}</ul>
+ ${a.answer ? `<p class="callback">${escapeHtml(a.answer)}</p>` : a.rightOfReply ? '<button data-appeal-action="question" data-testid="question">Question witness ↗</button>' : ""}
+ <div class="rulings">${p.outcomes.map((o) => `<button data-ruling="${o.id}" data-testid="ruling-${o.id}"><strong>${escapeHtml(o.label)}</strong><small>${escapeHtml(o.consequence)}</small><b>+${fmt(o.award)} souls</b></button>`).join("")}</div>
+ <div class="buttons"><button data-appeal-action="set-aside">Set aside</button>
+ ${a.precedentBinder && a.precedent ? `<button data-appeal-action="reuse" data-testid="reuse">Apply precedent · ${escapeHtml(a.precedent)}</button>` : ""}</div></article>
+ <section class="appeal-skills"><h3>Appeals requisitions · ${a.history.length ? "Shared soul balance" : "Issue a ruling to unlock"}</h3>
+ ${["C1", "C2", "J1"]
+		.map((id) => {
+			const s = skill(id);
+			return `<article><strong>${s.name}</strong><p>${s.effect}</p>${s.requires.length ? `<small>Requires ${names(s.requires)}</small>` : ""}<div class="buttons"><button data-appeal-buy="${id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : s.affordable ? `Buy · ${fmt(s.price)}` : `${fmt(s.price)} souls`}</button></div></article>`;
+		})
+		.join("")}
+ </section>${files ? `<section class="records"><h3>Case history</h3>${files}</section>` : ""}</div>`;
+	}
 	function refresh(): void {
 		if (!page) return;
-		if (page === "chart") chart();
+		if (page === "elevator") get("contents").innerHTML = elevatorPage();
+		else if (page === "chart") chart();
+		else if (page === "appeals") get("contents").innerHTML = appealsPage();
 		else {
 			const department =
 				document.activeElement instanceof HTMLElement
@@ -432,19 +494,32 @@ export function mount(
 	function open(name: string): void {
 		preview = "";
 		goalChoice = "";
+		actions.release();
 		page = name;
 		if (manualMusicCue === "automatic")
 			actions.musicCue(
-				name === "archive" ? "records" : name === "chart" ? "chart" : "desk",
+				name === "appeals" || name === "elevator"
+					? name
+					: name === "archive"
+						? "records"
+						: name === "chart"
+							? "chart"
+							: "desk",
 			);
 		dialog.className = name;
 		text(
 			"heading",
 			name === "chart"
-				? "Intake · Org chart"
+				? model.appeals.unlocked
+					? "Department · Org chart"
+					: "Intake · Org chart"
 				: name === "archive"
 					? "Case archive"
-					: "Shift report",
+					: name === "appeals"
+						? "Appeals · Floor 4"
+						: name === "elevator"
+							? "Elevator"
+							: "Shift report",
 		);
 		refresh();
 		if (!dialog.open) dialog.showModal();
@@ -469,7 +544,7 @@ export function mount(
 			);
 			text(
 				"income",
-				`This shift · ${price(model.manualEarned)} manual and ${price(model.autoEarned)} automatic`,
+				`This shift · ${price(model.manualEarned)} manual and ${price(model.autoEarned)} automatic${model.appealEarned ? ` · ${price(model.appealEarned)} Appeals` : ""}`,
 			);
 		}
 	}
@@ -489,9 +564,13 @@ export function mount(
 		}
 		get("blocked").hidden = !model.blocked;
 		updateNumbers();
+		get("elevator").classList.toggle(
+			"invited",
+			model.appeals.unlocked && !model.appeals.history.length,
+		);
 		const current = model.current;
-		if (current.name !== lastCase) {
-			lastCase = current.name;
+		if (current.name + current.cause !== lastCase) {
+			lastCase = current.name + current.cause;
 			get("portrait").innerHTML = portrait(current);
 			text(
 				"name",
@@ -507,7 +586,9 @@ export function mount(
 			get("cause").style.fontSize =
 				`calc(${Math.min(53, 1010 / cause.length)} * var(--u))`;
 		}
-		const amount = model.stamps % 5 === 4 ? model.fifth : model.manual;
+		const amount =
+			(model.stamps % 5 === 4 ? model.fifth : model.manual) +
+			(model.appeals.amended ? model.manual : 0);
 		const label = `+${fmt(amount)} soul${amount === 1 ? "" : "s"}`;
 		text("earn", label);
 		get("earn").style.fontSize =
@@ -568,6 +649,17 @@ export function mount(
 			model.packages,
 			model.payout,
 			model.departments.join(),
+			model.appeals.unlocked,
+			model.appeals.active.id,
+			model.appeals.answer,
+			model.appeals.pending,
+			model.appeals.amended,
+			model.appeals.callback,
+			model.appeals.precedent,
+			model.appeals.history.length,
+			model.appeals.rightOfReply,
+			model.appeals.precedentBinder,
+			model.appeals.returnToSender,
 			model.gross >= 50000,
 			model.skills
 				.map((s) => `${s.level}${s.affordable ? "a" : s.available ? "o" : "l"}`)
@@ -701,6 +793,9 @@ export function mount(
 				archiveEnd = model.archive.length;
 				open("archive");
 				break;
+			case "elevator":
+				open("elevator");
+				break;
 			case "chart":
 			case "shift":
 				open(button.id);
@@ -735,6 +830,19 @@ export function mount(
 				actions.reset();
 				break;
 		}
+		const floor = button.dataset.floor;
+		if (floor === "intake") dialog.close();
+		else if (floor) open(floor);
+		if (button.dataset.return) actions.returnAppeal(button.dataset.return);
+		const ruling = button.dataset.ruling;
+		if (ruling) actions.issueRuling(ruling);
+		const appealAction = button.dataset.appealAction;
+		if (appealAction === "set-aside") actions.setAsideAppeal();
+
+		if (appealAction === "question") actions.questionAppeal();
+		if (appealAction === "reuse") actions.reuseRuling();
+		const appealBuy = button.dataset.appealBuy;
+		if (appealBuy) actions.buy(appealBuy);
 	});
 	get("app").addEventListener("change", (event) => {
 		if (

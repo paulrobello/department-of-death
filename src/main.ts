@@ -9,6 +9,11 @@ import {
 	settle,
 	stamp,
 	unlock,
+	issueRuling,
+	setAsideAppeal,
+	returnAppeal,
+	questionAppeal,
+	reuseRuling,
 } from "./game";
 import { setupInstall } from "./install";
 import { MusicPlayer } from "./music";
@@ -140,6 +145,36 @@ const render = mount({
 			text: `${d} opened. Both rates doubled.`,
 		});
 	},
+	issueRuling(outcome) {
+		change(() => issueRuling(state, outcome), {
+			type: "notice",
+			text: "Ruling filed. The department has opinions.",
+		});
+	},
+	setAsideAppeal() {
+		change(() => setAsideAppeal(state), {
+			type: "notice",
+			text: "Petition set aside. It will wait patiently.",
+		});
+	},
+	returnAppeal(caseId) {
+		change(() => returnAppeal(state, caseId), {
+			type: "notice",
+			text: "Amendment queued behind the current certificate.",
+		});
+	},
+	questionAppeal() {
+		change(() => questionAppeal(state), {
+			type: "notice",
+			text: "The witness answers one follow-up question. It is not helpful.",
+		});
+	},
+	reuseRuling() {
+		change(() => reuseRuling(state), {
+			type: "notice",
+			text: "Precedent reused after reviewing its consequences.",
+		});
+	},
 	ui() {
 		if (active && state.sound) play("ui");
 	},
@@ -158,6 +193,8 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.appeals ??= state.appeals;
+					restored.appealEarned ??= 0;
 					state = restored;
 					if (typeof restored.music !== "boolean") restored.music = true;
 				}

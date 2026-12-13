@@ -57,6 +57,18 @@ F4 | Advance Directive | M2 | 500 | Start each future run with S owned
 F5 | Pre-Existing Condition | F4 + M4 | 8000 | Also start future runs with M1 and A1
 F6 | Hereditary Position | F5 + B3 | 25000 | Also start future runs with B1 and A2
 
+## Appeals
+
+Junior Reaper unlocks the elevator. The first ruling opens Appeals purchases from Floor 4 and the chart. Rulings earn souls in the shared wallet and count toward gross shift earnings separately from stamps and automatic income. Set aside a case to hear another one first.
+
+| ID | Filing | Souls | Effect |
+| --- | --- | ---: | --- |
+| C1 | Right of Reply | 200 | Ask a witness one question per case. |
+| C2 | Precedent Binder | 200 | Review and apply the prior ruling for the same kind of routine petition. |
+| J1 | Return to Sender | 500 | Requires Carbon Copies and Right of Reply. Refer a closed case from history once. |
+
+A referral waits behind the current certificate. Stamping the amendment earns an additional ordinary award and advances the fifth-stamp cycle once. Restructuring clears the three purchases but keeps activity, case history, pending referrals and archived amendments.
+
 ## Payroll rules
 
 Start with zero banked souls, one per stamp and zero per second. Add each award to both the wallet and gross run earnings. Spending reduces only the wallet. Promotions use gross earnings. Keep fractions internally and round the displayed wallet down. Never round each tick.
@@ -72,7 +84,7 @@ The desk displays automatic souls per second plus the last five seconds of actua
 
 Gross souls | Desk change | Gary's notice
 ---:|---|---
-1,000 | Junior Reaper. Open the case archive to reread past forms. | Your probation has been extended to include death.
+1,000 | Junior Reaper. Open the archive and ride the elevator to Appeals. | Your probation has been extended to include death.
 10,000 | Senior Reaper. Show the last shift's manual and automatic earnings separately. | Your replacement has requested an assistant.
 50,000 | Acting Supervisor. Preview the next department and reset payout. | Congratulations. Your desk now faces the other way.
 250,000 | Offer voluntary Corporate Restructuring. Keep playing indefinitely if declined. | We can finally afford to let you go.
@@ -106,7 +118,7 @@ Budget 16 departments of roughly 50 nodes each for an eventual 800-node chart. T
 
 Region | Departments | Example rule change
 ---|---|---
-Municipal | Intake, Records, Personnel, Appeals | **Return to Sender** lets a rejected case come back worth more each time.
+Municipal | Intake, Records, Personnel, Appeals | **Return to Sender** brings a resolved appeal back to Intake once for a bonus.
 National | Accounting, Legal, IT, Public Relations | **Class Action** lets one manual seal settle every waiting case with the same cause of death.
 Afterlife | Hell, Heaven, Reincarnation, Divine Audit | **Previously Owned Souls** lets a reincarnated clerk keep training from a past life.
 Universal | Temporal Affairs, Parallel Offices, Entropy, Executive | **Yesterday's Deadline** lets a stamp collect the previous minute of automated output once per shift.

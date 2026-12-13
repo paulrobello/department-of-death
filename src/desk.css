@@ -331,3 +331,50 @@ dialog h2 { font: 400 clamp(22px,3vw,38px)/1.1 var(--display); }
 #update button:first-of-type { background: var(--gold); color: var(--ink); }
 
 #music-room { max-width: 100%; font: inherit; padding: .3em; background: var(--paper); color: var(--ink); border: 2px solid currentColor; }
+/* Appeals chamber */
+.appeals { padding: var(--margin); background: linear-gradient(135deg, #f7e6bb, #ead19d); min-height: 100%; color: var(--ink); }
+.floor-banner { display: flex; align-items: baseline; gap: .75em; border-bottom: 4px solid var(--ink); padding-bottom: .45em; text-transform: uppercase; }
+.floor-banner strong { font: 400 clamp(28px, 5vw, 56px)/1 var(--display); letter-spacing: .04em; }
+.floor-banner span { color: var(--red); font: 800 1.1em var(--type); }
+.floor-banner small { margin-left: auto; font-size: .75em; }
+.appeals-host, .callback { padding: .7em 1em; background: #fff1ce; border-left: 6px solid var(--red); }
+.callback { background: #d7ebd1; border-color: #356b42; font-weight: 800; }
+.petition { margin-top: 1em; padding: 1em; border: 3px solid var(--ink); background: #fff1ce; box-shadow: 6px 6px 0 #a58e63; }
+.petition h3 { margin: 0; font: 400 clamp(24px, 4vw, 42px) var(--display); }
+.petition li { margin: .3em 0; }
+.petition .buttons { flex-wrap: wrap; }
+.petition button small { display: block; font-size: .72em; margin-top: .3em; }
+.appeal-skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7em; margin-top: 1.2em; }
+.appeal-skills h3 { grid-column: 1 / -1; margin: 0; }
+.appeal-skills article { padding: .75em; border: 2px solid var(--ink); background: #edd8a8; }
+.appeal-skills p { min-height: 2.5em; margin: .35em 0; font-size: .9em; }
+@media (max-width: 650px) { .appeal-skills { grid-template-columns: 1fr; } .floor-banner { flex-wrap: wrap; } .floor-banner small { width: 100%; margin-left: 0; } .petition { box-shadow: 3px 3px 0 #a58e63; } }
+.directory { padding: var(--margin); color: var(--paper); background: #164c48; }
+.directory h3 { font: 400 1.8em var(--display); text-transform: uppercase; }
+.directory p { color: var(--gold); margin: .45em 0 1em; }
+.directory :is(button,div) { width: 100%; display: flex; align-items: center; gap: .8em; text-align: left; padding: .55em; border-top: 2px solid #f4dda980; text-transform: uppercase; }
+.directory b { display: grid; place-items: center; width: 2em; height: 2em; border: 2px solid currentColor; border-radius: 50%; }
+.directory :is(div,button:disabled) { color: #b9c8b8; }
+.directory small, .floor-banner button:last-child { margin-left: auto; text-align: right; }
+.directory button:enabled b, #elevator.invited { color: var(--ink); background: var(--gold); }
+.directory button:enabled:hover { background: #103b38; }
+.floor-banner button, .petition>button { color: var(--green); text-decoration: underline; min-height: 44px; }
+.petition .mugshot { float: right; width: 4.4em; height: 4.4em; }
+.rulings { clear: both; display: grid; gap: .45em; margin: .7em 0; }
+.rulings button { display: grid; grid-template-columns: 1fr auto; gap: .15em .5em; padding: .5em; text-align: left; background: var(--green); color: white; }
+.rulings small { grid-column: 1/-1; text-transform: none; }
+.rulings b { grid-area: 1/2; color: var(--gold); }
+.appeal-skills .buttons { margin-top: .55em; }
+.appeals .records { padding: 1em 0; text-transform: capitalize; }
+@media(max-width: 650px) {
+  nav button { padding: 0 .3em; min-width: 0; }
+  .floor-banner { gap: .45em; font-size: .9em; }
+  .directory small { max-width: 42%; }
+  .petition .mugshot { width: 3.2em; height: 3.2em; }
+}
+@media (max-width: 510px) {
+  nav { display: grid; grid-template-columns: 1.35fr 1fr 1fr; height: auto; font-size: 15px; }
+  nav button { min-height: 44px; border: 1px solid #ffebbe38; }
+  #elevator.invited { color: var(--paper); background: var(--green); }
+}
+.map:has([data-skill=J1])::before { display: none; }
