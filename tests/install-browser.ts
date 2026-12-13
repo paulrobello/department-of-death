@@ -30,6 +30,7 @@ try {
 	await page.evaluate(() => document.fonts.ready);
 	await page.screenshot({ path: ".local/install.png" });
 	await page.locator("#install-dismiss").click();
+	await page.click("#save-uniform");
 	await page.reload();
 	await page.waitForSelector("#blocked", { state: "hidden" });
 	assert.equal(await modal.isVisible(), false);

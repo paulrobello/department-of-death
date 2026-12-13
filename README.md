@@ -45,6 +45,10 @@ The Department has a backlog that stretches through a giant mouth and disappears
 
 ## How to Play
 
+Choose a visor and mug on arrival. **Shift → Visor & mug** lets you change them at any time. Watch the coffee for a tiny visitor.
+
+Click the Intake poster or open **Shift → Posters**. Buy a print with souls to hang it immediately. Only the displayed poster grants a bonus. Your prints survive restructuring and you can swap back to the original for free.
+
 Stamp ten certificates to afford **Probationary Ink**. Then choose between **Rubber of Authority** for stronger stamps and an **Unpaid Intern** who works independently. You can eventually buy both.
 
 Once you have an intern, spend 250 souls on **Auto-Stamp** to unlock hands-free Repeat and add three souls per second. At 250,000 gross souls, open your shift report to review an optional reset. Spending souls on upgrades never reduces your gross earnings.

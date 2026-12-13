@@ -1,8 +1,11 @@
+import { coffeeGhost } from "./illustrations";
+import { newCollection, posters } from "./posters";
 import { newStaff } from "./personnel";
 import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	choosePoster,
 	hire,
 	assign,
 	display,
@@ -126,12 +129,25 @@ const render = mount({
 		music.setCue(cue);
 	},
 
+	uniform(value) {
+		if (!active) return;
+		state.uniform = { ...value };
+		save();
+		draw();
+	},
+	poster(id) {
+		change(() => choosePoster(state, id), {
+			type: "notice",
+			text: posters[id].name,
+		});
+	},
 	buy(id) {
 		change(() => buy(state, id), { type: "buy", id });
 	},
 	newGame() {
 		if (!active) return false;
 		const next = fresh(Date.now());
+		next.uniform = state.uniform;
 		next.music = state.music;
 		next.sound = state.sound;
 		try {
@@ -224,6 +240,7 @@ const render = mount({
 });
 const focused = () => !document.hidden && document.hasFocus();
 let pausedAnimations: Animation[] = [];
+let nextGhost = 60000 + Math.random() * 90000;
 let nextCameo = 12000 + Math.random() * 10000;
 let lastTick = 0;
 function pauseScene(): void {
@@ -244,12 +261,16 @@ function start(): void {
 			if (signal.aborted) return;
 			pending = undefined;
 			if (!focused()) return;
+			let welcome = false;
 			try {
 				const raw = localStorage.getItem(saveSlot);
+				welcome = !raw;
 				if (raw) {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.uniform ??= state.uniform;
+					restored.posters ??= newCollection();
 					restored.staff ??= newStaff(
 						restored.departments.includes("Personnel"),
 					);
@@ -279,6 +300,14 @@ function start(): void {
 							text: "Storage unavailable. Progress is temporary.",
 						},
 			);
+			if (welcome) {
+				const install =
+					document.querySelector<HTMLDialogElement>("#install-dialog");
+				const show = () => draw({ type: "welcome" });
+				if (install?.open)
+					install.addEventListener("close", show, { once: true });
+				else show();
+			}
 			await new Promise<void>((resolve) => {
 				releaseLock = resolve;
 			});
@@ -325,6 +354,14 @@ setInterval(() => {
 		return;
 	}
 	const nowMs = performance.now();
+	if (!document.querySelector("dialog[open]")) {
+		nextGhost -= nowMs - lastTick;
+		if (nextGhost <= 0) {
+			coffeeGhost();
+			nextGhost = 90000 + Math.random() * 120000;
+			nextCameo = Math.max(nextCameo, 7000);
+		}
+	}
 	nextCameo -= nowMs - lastTick;
 	lastTick = nowMs;
 	if (nextCameo <= 0) cameo();
@@ -353,7 +390,7 @@ function cameo(): void {
 		document.hasFocus() &&
 		!matchMedia("(prefers-reduced-motion: reduce)").matches
 	) {
-		lastGag = (lastGag + 1 + Math.floor(Math.random() * 3)) % 4;
+		lastGag = (lastGag + 1 + Math.floor(Math.random() * 2)) % 3;
 		surprise(lastGag);
 	}
 	nextCameo = 25000 + Math.random() * 45000;

@@ -29,7 +29,7 @@ Keep the [current skill prices, formulas and inheritance rules](docs/progression
 
 Design for three ways to play in the same save. A player with a minute can buy an upgrade and read a funny case. A player staying longer can solve a routing problem or follow a lead. A returning player can collect passive earnings and resume exactly where they left off.
 
-**First shift.** Keep the opening desk uncluttered. After Probationary Ink, the player chooses a stronger stamp or an intern. At 1,000 gross souls a brass elevator bell rings once. Gary slides over a memo.
+**First shift.** Choose a visor color and mug emblem or keep the green visor and skull. Personal choices can be changed from Shift. Buy motivational posters with souls and hang one at a time at Intake. Only its effect applies. Poster ownership survives restructuring. Keep the opening desk uncluttered. After Probationary Ink, the player chooses a stronger stamp or an intern. At 1,000 gross souls a brass elevator bell rings once. Gary slides over a memo.
 
 > Someone has appealed your decision. Apparently we have a process for that.
 

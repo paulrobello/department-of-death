@@ -59,6 +59,17 @@ F4 | Advance Directive | M2 | 500 | Start each future run with S owned
 F5 | Pre-Existing Condition | F4 + M4 | 8000 | Also start future runs with M1 and A1
 F6 | Hereditary Position | F5 + B3 | 25000 | Also start future runs with B1 and A2
 
+## Motivational posters
+
+The original Death Is a Team Effort poster is free. Each new print is a permanent, one-time purchase. Select any owned poster from Shift or the Intake wall. Only the displayed print applies, and swapping never changes gross earnings.
+
+| Poster | Souls | Effect |
+| --- | ---: | --- |
+| Beat the Deadline | 250 | +25% to base stamp payouts, including the fifth |
+| That’s the Spirit | 500 | +25% to Intake automation before flat bonuses and staffing |
+| Rest in Pieces | 750 | Two additional base payouts every fifth stamp |
+| Give Death a Second Chance | 1,000 | +25 souls per Appeals ruling |
+
 ## Appeals
 
 Junior Reaper unlocks the elevator. The first ruling opens Appeals purchases from Floor 4 and the chart. Rulings earn souls in the shared wallet and count toward gross shift earnings separately from stamps and automatic income. Set aside a case to hear another one first.

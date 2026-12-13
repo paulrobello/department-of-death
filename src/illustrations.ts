@@ -14,14 +14,6 @@ const ghost =
 	'<path fill="#fff6ce" d="M14 91Q8 18 36 12Q79-1 83 51L88 89L73 80L61 93L49 81L32 92L27 82Z"/><ellipse cx="40" cy="42" rx="4" ry="9"/><ellipse cx="62" cy="42" rx="4" ry="9"/><ellipse cx="53" cy="61" rx="6" ry="7"/>';
 const cameos = [
 	{
-		name: "coffee",
-		left: 17,
-		bottom: 13,
-		width: 8,
-		art: `${ghost}<path fill="#ce2c1d" d="M36 69L49 74L64 69V83L50 78L36 83Z"/>`,
-		end: "translate(45%,-210%) rotate(16deg)",
-	},
-	{
 		name: "duck",
 		left: 45,
 		bottom: 43,
@@ -46,6 +38,39 @@ const cameos = [
 		end: "translate(-30%,180%) rotate(-80deg)",
 	},
 ];
+export function coffeeGhost(): void {
+	const steam = document.querySelector(".coffee .steam");
+	if (
+		!steam ||
+		steam.querySelector(".coffee-ghost") ||
+		matchMedia("(prefers-reduced-motion: reduce)").matches
+	)
+		return;
+	const guest = document.createElementNS("http://www.w3.org/2000/svg", "g");
+	guest.classList.add("coffee-ghost");
+	guest.innerHTML = `<g transform="translate(43 55) scale(.34)" fill="${ink}" stroke="${ink}" stroke-width="4" stroke-linejoin="round">${ghost}<path fill="#ce2c1d" d="M36 69L49 74L64 69V83L50 78L36 83Z"/></g>`;
+	steam.append(guest);
+	guest.animate(
+		[
+			{ opacity: 0, transform: "translateY(6px) scale(.15)" },
+			{
+				opacity: 0.95,
+				transform: "translate(-2px,0) scale(.8) rotate(-7deg)",
+				offset: 0.34,
+			},
+			{
+				opacity: 0.8,
+				transform: "translate(3px,-10px) scale(1) rotate(5deg)",
+				offset: 0.6,
+			},
+			{
+				opacity: 0,
+				transform: "translate(-3px,-27px) scale(.8) rotate(-5deg)",
+			},
+		],
+		{ duration: 2800, easing: "ease-in-out" },
+	).onfinish = () => guest.remove();
+}
 export function surprise(index: number): void {
 	const stage = document.querySelector(".illustration");
 	const gag = cameos[index];

@@ -30,6 +30,7 @@ try {
 		await page.evaluate(() => Reflect.get(window, "__APP_BUILD")),
 		manifest.id,
 	);
+	await page.click("#save-uniform");
 	await page.click("#stamp");
 	await page.click("#chart");
 	remote = "abcdef012345";

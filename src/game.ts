@@ -24,7 +24,16 @@ import {
 	postIds,
 	stationed,
 } from "./personnel";
+import {
+	newCollection,
+	posters,
+	type Collection,
+	type Poster,
+} from "./posters";
+import type { Uniform } from "./uniform";
 export interface State {
+	uniform: Uniform;
+	posters: Collection;
 	staff: Staff;
 	wallet: number;
 	manualEarned: number;
@@ -47,6 +56,8 @@ export interface State {
 export function fresh(time: number): State {
 	return {
 		staff: newStaff(),
+		uniform: { visor: "green", logo: "skull" },
+		posters: newCollection(),
 		wallet: 0,
 		manualEarned: 0,
 		autoEarned: 0,
@@ -136,13 +147,16 @@ export function rates(s: State) {
 		(1 + bonus("B3", 0.25, 0.125)) *
 		(1 + bonus("B5", 0.25, 0.125)) *
 		2 ** s.departments.length;
+	const hung = s.posters.hung;
 	const base =
+		(hung === "deadline" ? 1.25 : 1) *
 		(1 + rank("S") + 3 * rank("M1") + 2 * rank("B1")) *
 		(1 + bonus("M2", 1, 0.5)) *
 		(1 + bonus("M4", 1, 0.5)) *
 		(1 + bonus("M5", 3, 1)) *
 		multiplier;
 	const auto =
+		(hung === "spirit" ? 1.25 : 1) *
 		(rank("A1") +
 			3 * rank("A2") +
 			8 * rank("A3") +
@@ -157,7 +171,13 @@ export function rates(s: State) {
 	return {
 		manual: base + extra,
 		auto: auto + staff.auto + rank("F1") + 5 * rank("F2") + 20 * rank("F3"),
-		fifth: base * (1 + bonus("M3", 2, 1) + bonus("M6", 6, 2)) + extra,
+		fifth:
+			base *
+				(1 +
+					(hung === "break" ? 2 : 0) +
+					bonus("M3", 2, 1) +
+					bonus("M6", 6, 2)) +
+			extra,
 	};
 }
 function credit(
@@ -308,9 +328,22 @@ export function skills(s: State): Skill[] {
 		};
 	});
 }
+export function choosePoster(s: State, id: Poster): boolean {
+	if (!Object.hasOwn(posters, id) || s.posters.hung === id) return false;
+	if (!s.posters.owned.includes(id)) {
+		const price = posters[id].price;
+		if (s.wallet < price) return false;
+		s.wallet -= price;
+		s.posters.owned.push(id);
+	}
+	s.posters.hung = id;
+	return true;
+}
 function hearing(s: State) {
 	const petition = petitionAt(s.appeals.next);
-	const extra = bonuses(s.staff.posts, s.owned).appeal;
+	const extra =
+		bonuses(s.staff.posts, s.owned).appeal +
+		(s.posters.hung === "appeal" ? 25 : 0);
 	if (!extra) return petition;
 	return {
 		...petition,
@@ -458,6 +491,8 @@ export function model(s: State): Model {
 	return {
 		...rates(s),
 		staff: s.staff,
+		uniform: s.uniform,
+		posters: s.posters,
 		trophies: earned(s),
 		stampRate: 0,
 		holdRate: holdRate(s),

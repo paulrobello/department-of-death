@@ -1,0 +1,110 @@
+.uniform-form {
+	padding: 1rem clamp(12px, 3vw, 28px) 1.25rem;
+	display: grid;
+	gap: 1rem;
+}
+.uniform-intro {
+	border-left: 7px solid var(--red);
+	padding-left: 0.8rem;
+}
+.uniform-intro h3 {
+	font: 400 clamp(24px, 4vw, 38px) / 1 var(--display);
+	text-transform: uppercase;
+}
+.uniform-intro p {
+	margin-top: 0.35rem;
+	max-width: 40em;
+}
+.uniform-preview { display:grid; grid-template-columns: 3fr 2fr; border:4px solid var(--ink); background:var(--ink); gap:4px; }
+.visor-crop,.mug-crop { position:relative; aspect-ratio:360/232; background:var(--art) 14.482% 23.131% / 464.4444% auto; }
+.mug-crop { aspect-ratio:240/232; background-position:7.6816% 100%;background-size:696.6667% auto; }
+.uniform-form fieldset {
+	border: 3px solid var(--ink);
+	padding: 0.65rem;
+	min-width: 0;
+}
+.uniform-form legend {
+	padding: 0 0.35rem;
+	font: 400 1.15em var(--display);
+	text-transform: uppercase;
+}
+.uniform-choices {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 0.45rem;
+}
+.uniform-choices button {
+	min-width: 0;
+	min-height: 58px;
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 0.25rem;
+	border: 3px solid var(--ink);
+	background: var(--paper);
+	padding: 0.25rem;
+	font-size: clamp(11px, 1.4vw, 15px);
+	line-height: 1;
+}
+.uniform-choices button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
+	box-shadow: inset 0 0 0 3px var(--gold);
+}
+.uniform-swatch i {
+	width: 28px;
+	height: 18px;
+	border: 2px solid var(--ink);
+	background: #178447;
+	display: block;
+}
+.visor-red i {
+	background: #c63d2d;
+}
+.visor-blue i {
+	background: #2676a8;
+}
+.visor-gold i {
+	background: #e7b43d;
+}
+.visor-teal i {
+	background: #22918d;
+}
+.visor-purple i {
+	background: #76509b;
+}
+.logo-mark {
+	width: 30px;
+	height: 30px;
+	display: grid;
+	place-items: center;
+}
+.logo-mark svg {
+	width: 100%;
+	height: 100%;
+	fill: currentColor;
+}
+#save-uniform {
+	justify-self: end;
+	min-height: 48px;
+	padding: 0.5rem 1.2rem;
+	border: 3px solid var(--ink);
+	background: var(--red);
+	color: var(--paper);
+	font: 400 1.2em var(--display);
+	text-transform: uppercase;
+}
+
+.illustration #visor,.illustration #emblem { position:absolute; pointer-events:none; }
+.illustration #visor { left:calc(190 * var(--u)); top:calc(164 * var(--u)); width:calc(360 * var(--u));height:calc(232 * var(--u)); }
+.visor-tint { position:absolute;inset:0; background:var(--art) 14.482% 23.131% / 464.4444% auto; background-blend-mode:luminosity; clip-path:polygon(14.8% 79.5%,18.7% 70.1%,23% 61.6%,29% 54%,35% 48.3%,42% 44%,50% 40%,59% 37%,66% 37%,76% 41%,87% 49%,83% 51%,73% 53%,68% 54%,69% 58%,60% 60%,52% 64%,40% 69%,28% 75%,28% 73%); }
+.visor-tint[data-visor=green],.mug-mark[data-logo=skull] {display:none;}
+.visor-tint[data-visor=red]{background-color:#dc2c17}
+.visor-tint[data-visor=blue]{background-color:#185fdf}
+.visor-tint[data-visor=purple]{background-color:#8836c5}
+.visor-tint[data-visor=gold]{background-color:#fbbc18}
+.visor-tint[data-visor=teal]{background-color:#039797}
+.mug-mark {position:absolute;left:39.17%;top:49.57%;width:25%;height:30.17%;display:grid;place-items:center; background:var(--grain),linear-gradient(90deg,#fff0c5,#fae6ba);border-radius:36%;}
+.illustration #emblem {left:calc(204 * var(--u));top:calc(824 * var(--u));width:calc(60 * var(--u));height:calc(70 * var(--u));}
+.mug-mark svg {width:100%;fill:var(--ink)}
+@media(max-width:540px){.uniform-choices {grid-template-columns:repeat(3,1fr)} .uniform-form{gap:.55em;} .uniform-choices button {min-height:46px;font-size:13px;} .uniform-form fieldset{padding:.35rem;}}

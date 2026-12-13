@@ -2,6 +2,8 @@ import type { Animal } from "./animals";
 import type { MusicCue } from "./music";
 import type { Petition, Ruling } from "./appeals";
 import type { Clerk, Post, Staff, Shelf, Trophy } from "./personnel";
+import type { Collection, Poster } from "./posters";
+import type { Uniform } from "./uniform";
 export interface Case {
 	animal?: Animal;
 	name: string;
@@ -24,6 +26,8 @@ export interface Skill {
 }
 export type Department = "Records" | "Personnel";
 export interface Model {
+	uniform: Uniform;
+	posters: Collection;
 	staff: Staff;
 	trophies: Trophy[];
 	wallet: number;
@@ -71,6 +75,8 @@ export interface Actions {
 	toggleSound(): void;
 	toggleMusic(): void;
 	musicCue(cue: MusicCue): void;
+	uniform(value: Uniform): void;
+	poster(id: Poster): void;
 	buy(id: string): void;
 	newGame(): boolean;
 	reset(): void; // view confirms first
@@ -86,6 +92,7 @@ export interface Actions {
 	ui(): void; // UI sound
 }
 export type Feedback =
+	| { type: "welcome" }
 	| { type: "new-game" }
 	| { type: "stamp"; amount: number; critical: boolean }
 	| { type: "buy"; id: string }

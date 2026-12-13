@@ -56,6 +56,7 @@ try {
 	};
 	await page.goto(url);
 	await ready();
+	await page.click("#save-uniform");
 	await page.screenshot({ path: ".local/desk.png" });
 	if (process.argv.includes("--shot")) console.log(await read());
 	else {

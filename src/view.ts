@@ -1,6 +1,9 @@
 import { bindChart } from "./chart";
 import type { Actions, Feedback, Model, Skill } from "./contract";
 import { icon, portrait, surprise } from "./illustrations";
+import { gallery, hangPoster } from "./poster-view";
+import { posters, posterIds, type Poster } from "./posters";
+import { applyUniform, uniformForm, type Uniform } from "./uniform";
 import { peopleView } from "./people-view";
 import { candidates } from "./personnel";
 import { installEntry } from "./install";
@@ -252,6 +255,7 @@ export function mount(
 ): (model: Model, event?: Feedback) => void {
 	const people = peopleView(actions);
 	let model: Model;
+	let uniform: Uniform;
 	let archiveEnd = 0;
 	let manualMusicCue: "automatic" | import("./music").MusicCue = "automatic";
 	let selected = "S",
@@ -439,9 +443,9 @@ export function mount(
 			return `<div class="records"><div class="buttons"><button id="newer" ${archiveEnd >= model.archive.length ? "disabled" : ""}>Newer</button><button id="older" ${from ? "" : "disabled"}>Older</button></div><p>Files ${fmt(from + 1)}–${fmt(archiveEnd)}</p>${entries.join("")}</div>`;
 		}
 		if (page === "new-game")
-			return '<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff and office rewards.</p><p>Sound and music settings stay. This cannot be undone.</p><p id="restart-error" role="alert" hidden>Could not save a new game. Your current game is unchanged.</p><div class="buttons"><button id="cancel-new-game">Keep playing</button><button class="danger" id="confirm-new-game">Erase and start over</button></div></div>';
+			return '<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff, posters and office rewards.</p><p>Sound and music settings stay. This cannot be undone.</p><p id="restart-error" role="alert" hidden>Could not save a new game. Your current game is unchanged.</p><div class="buttons"><button id="cancel-new-game">Keep playing</button><button class="danger" id="confirm-new-game">Erase and start over</button></div></div>';
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
-      <p>Keep your archive, title, settings, packages, departments, staff and office. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
+      <p>Keep your archive, title, settings, packages, departments, staff, posters and office. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
       <p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
       <p class="other-losses">You also lose gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
@@ -463,7 +467,7 @@ export function mount(
 			["divine-audit", "18 · Divine Audit"],
 			["executive-suite", "19 · Executive Suite"],
 		] as const;
-		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><label>Music <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>${installEntry()}
+		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div class="buttons"><button id="uniform">Visor &amp; mug</button><button id="posters">Posters · ${posters[model.posters.hung].name}</button></div><label>Music <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>${installEntry()}
     ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic${lastShift.appeals ? ` · ${fmt(lastShift.appeals)} Appeals` : ""}</p>` : ""}
     ${
 			model.gross >= 50000 || packages || departments.length
@@ -519,7 +523,9 @@ export function mount(
 	}
 	function refresh(): void {
 		if (!page) return;
-		if (page === "elevator") get("contents").innerHTML = elevatorPage();
+		if (page === "uniform") get("contents").innerHTML = uniformForm(uniform);
+		else if (page === "posters") get("contents").innerHTML = gallery(model);
+		else if (page === "elevator") get("contents").innerHTML = elevatorPage();
 		else if (page === "personnel")
 			get("contents").innerHTML = people.roster(model);
 		else if (page === "private-office")
@@ -544,6 +550,7 @@ export function mount(
 		goalChoice = "";
 		actions.release();
 		page = name;
+		if (page === "uniform") uniform = { ...model.uniform };
 		if (page === "private-office" || page === "personnel") people.begin(model);
 		if (manualMusicCue === "automatic")
 			actions.musicCue(
@@ -561,23 +568,27 @@ export function mount(
 		dialog.className = name;
 		text(
 			"heading",
-			name === "new-game"
-				? "New game"
-				: name === "personnel"
-					? "Personnel · Floor 3"
-					: name === "private-office"
-						? "Private office"
-						: name === "chart"
-							? model.appeals.unlocked
-								? "Department · Org chart"
-								: "Intake · Org chart"
-							: name === "archive"
-								? "Case archive"
-								: name === "appeals"
-									? "Appeals · Floor 4"
-									: name === "elevator"
-										? "Elevator"
-										: "Shift report",
+			name === "uniform"
+				? "Visor & mug"
+				: name === "posters"
+					? "Motivational posters"
+					: name === "new-game"
+						? "New game"
+						: name === "personnel"
+							? "Personnel · Floor 3"
+							: name === "private-office"
+								? "Private office"
+								: name === "chart"
+									? model.appeals.unlocked
+										? "Department · Org chart"
+										: "Intake · Org chart"
+									: name === "archive"
+										? "Case archive"
+										: name === "appeals"
+											? "Appeals · Floor 4"
+											: name === "elevator"
+												? "Elevator"
+												: "Shift report",
 		);
 		refresh();
 		if (!dialog.open) dialog.showModal();
@@ -629,6 +640,9 @@ export function mount(
 		const acquiredDesk = model?.blocked && !modelNow.blocked;
 		if (acquiredDesk) signature = "";
 		model = modelNow;
+		applyUniform(model.uniform);
+		hangPoster(get("wall-poster"), model.posters.hung);
+		if (event?.type === "welcome") open("uniform");
 		if (
 			event?.type !== "new-game" &&
 			!acquiredDesk &&
@@ -738,6 +752,12 @@ export function mount(
 			model.packages,
 			model.payout,
 			model.departments.join(),
+			model.posters.hung,
+			page === "posters"
+				? posterIds
+						.map((id) => Number(model.wallet >= posters[id].price))
+						.join("")
+				: "",
 			model.staff.active,
 			model.staff.hired.join(),
 			Object.entries(model.staff.posts).join(),
@@ -848,6 +868,23 @@ export function mount(
 			focus?.focus({ preventScroll: true });
 			return;
 		}
+		if (button.dataset.visor || button.dataset.logo) {
+			if (button.dataset.visor) uniform.visor = button.dataset.visor;
+			if (button.dataset.logo) uniform.logo = button.dataset.logo;
+			refresh();
+			get("contents")
+				.querySelector<HTMLButtonElement>(
+					button.dataset.visor
+						? "[data-visor][aria-pressed=true]"
+						: "[data-logo][aria-pressed=true]",
+				)
+				?.focus({ preventScroll: true });
+			return;
+		}
+		if (button.dataset.poster) {
+			actions.poster(button.dataset.poster as Poster);
+			return;
+		}
 		const { skill: id, pin, unlock } = button.dataset;
 		if (id && button.closest(".map")) {
 			centered = true;
@@ -906,6 +943,18 @@ export function mount(
 			case "archive":
 				archiveEnd = model.archive.length;
 				open("archive");
+				break;
+			case "uniform":
+				open("uniform");
+				break;
+			case "save-uniform":
+				actions.uniform(uniform);
+				dialog.close();
+				break;
+			case "phone-poster":
+			case "wall-poster":
+			case "posters":
+				open("posters");
 				break;
 			case "elevator":
 				open("elevator");
