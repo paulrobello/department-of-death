@@ -1,0 +1,90 @@
+const ink = "#191816";
+const paper = "#f7edca";
+const red = "#c83a2b";
+const mustard = "#e4ae32";
+
+function reward(id: string): string {
+	const common = `stroke="${ink}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
+	switch (id) {
+		case "stamp":
+			return `<g ${common} class="reward reward-stamp"><path fill="${mustard}" d="M23 31V19C7 0 57-5 48 16l-7 7v8h17l4 12H7l5-12Z"/><path fill="${mustard}" d="M7 43h55v6H7Z"/><path d="M28 16q5-9 13-7M18 39h25" fill="none" stroke="${paper}"/></g>`;
+		case "cookie":
+			return `<g ${common} class="reward reward-cookie"><path fill="#d98638" d="M9 32q8-25 32-24 13 1 19 13-11 1-13 11 0 13 13 16-17 10-34 1Q7 43 9 32Z"/><path fill="#f7d98b" d="M19 31q8-13 27-11-7 6-7 14t9 11q-13 4-23-1-10-6-6-13Z"/><circle cx="23" cy="27" r="2" fill="${ink}"/><circle cx="35" cy="21" r="2" fill="${ink}"/><circle cx="29" cy="40" r="2" fill="${ink}"/></g>`;
+		case "ghost":
+			return `<g ${common} class="reward reward-ghost"><path fill="#fff8d8" d="M10 48V22Q11 5 29 5t19 17v26l-8-6-8 7-8-7-7 6Z"/><path fill="${red}" d="M20 8h24v6H20Z"/><path d="M24 25v5M36 25v5" fill="none"/><circle cx="24" cy="26" r="2.4" fill="${ink}" class="blink"/><circle cx="36" cy="26" r="2.4" fill="${ink}" class="blink"/><path d="M27 37q3 3 6 0" fill="none"/></g>`;
+		case "clock":
+			return `<g ${common} class="reward reward-clock"><circle cx="33" cy="28" r="22" fill="${mustard}"/><circle cx="33" cy="28" r="16" fill="${paper}"/><path d="M33 28V17M33 28l9 5M33 5v-4M6 28H1M60 28h5" fill="none"/><path d="M18 52h30" fill="none"/></g>`;
+		case "cup":
+			return `<g ${common} class="reward reward-cup"><path fill="#e7dfc0" d="M13 18h39v25q-2 10-19 10T14 43Z"/><path fill="${red}" d="M13 18h39v8H13Z"/><path d="M52 25q20-3 15 12-2 7-15 5" fill="none"/><path d="M22 10q-5-7 1-10M34 10q-5-7 1-10" fill="none"/></g>`;
+		default:
+			return "";
+	}
+}
+
+/** Render the private office and its earned reward shelf as responsive inline SVG. */
+export function officeArt(slots: readonly (string | null)[]): string {
+	const rewards = slots
+		.slice(0, 3)
+		.map(
+			(id, index) =>
+				`<g transform="translate(${[137, 399, 661][index]} 177)">${id ? `<g transform="scale(1.48) translate(-33 0)">${reward(id)}</g>` : `<text x="0" y="53" text-anchor="middle" font-size="20" font-weight="900">VACANT</text>`}</g>`,
+		)
+		.join("");
+	return `<svg class="office-art" viewBox="0 0 800 370" role="img" aria-label="A private civil service office with a shelf for earned rewards" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <pattern id="office-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="${ink}" opacity=".14"/></pattern>
+ <style>
+  .office-art{display:block;width:100%;height:auto;background:${paper};color:${ink}}
+  .office-art text{font-family:Anton,sans-serif}
+  .reward{transform-box:fill-box;transform-origin:center bottom}
+  .reward-ghost{animation:office-float 2.8s ease-in-out infinite}
+  .blink{animation:office-blink 3.4s steps(1,end) infinite}
+  @keyframes office-float{50%{transform:translateY(-5px) rotate(-2deg)}}
+  @keyframes office-blink{0%,46%,50%,100%{opacity:1}48%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.reward-ghost,.blink{animation:none}}
+ </style>
+</defs>
+<rect width="800" height="370" fill="#177672"/>
+<path fill="#115651" d="M0 0h800v24H0zM0 0l138 370H0zM267 0l190 370H320L160 0"/>
+<path fill="#fece65" opacity=".22" d="M622 62h161L520 370H145Z"/>
+<g stroke="${ink}" stroke-width="4" stroke-linejoin="round">
+ <path d="M236 0v23M524 0v23" fill="none"/>
+ <path d="M178 21h410l-17 27H194Z" fill="#f3be53"/><path d="M195 32h375l-9 16H204Z" fill="#fff9cd"/>
+ <path stroke="#f7e68d" stroke-width="6" d="M214 54h337"/>
+ <g transform="translate(604 20)">
+  <rect x="6" y="6" width="162" height="127" fill="#143d3d"/>
+  <rect width="162" height="127" fill="#ffe4a1"/>
+  <rect x="8" y="8" width="146" height="111" fill="#de5b36"/>
+  <circle cx="100" cy="55" r="35" fill="#ffdc63" stroke="none"/>
+  <path fill="#612c34" d="M8 119V86h17V60h19v24h8V48h13V34h8v15h7v47h12V72h18v-9h9v7h8V47h10v-7h6v21h11v58Z"/>
+  <path stroke="#fcd571" stroke-width="5" d="M31 70h5m-5 10h5m24-21h3m6 0h3m-12 12h3m6 0h3m-12 12h3m42 3h4m6 0h4m15-17h3m-3 10h3"/>
+  <path d="M8 110h146M84 8v111M8 21h146M8 29h146M8 37h146" stroke-width="5"/>
+ </g>
+ <g transform="translate(31 18) rotate(-4 64 60)">
+  <path fill="#153f3c" d="M6 6h126v139H6Z"/><path fill="#ffdf60" d="M0 0h126v139H0Z"/>
+  <path fill="#c93b25" d="M7 7h112v77H7Z"/>
+  <path d="M46 72V59C15 44 31 12 62 13s46 32 17 46v13Z" fill="#ffe9b6"/>
+  <path d="M49 41h1m23 0h1" stroke-width="15" stroke-linecap="round"/><path d="m60 54 3-4 3 4m-10 9v9m10-9v9"/>
+  <text text-anchor="middle" x="63" y="109" font-size="23" stroke="none">DIE ONCE.</text><text text-anchor="middle" x="63" y="131" font-size="21" stroke="none">FILE TWICE.</text>
+ </g>
+ <path fill="#103d3c" d="M163 170h446V97H163Z"/>
+ <rect x="181" y="80" width="402" height="66" fill="#ffe7ab"/>
+ <path d="M194 91h376v44H194Z" fill="#113f3c"/>
+ <text x="382" y="125" fill="#ffe3a1" text-anchor="middle" font-size="32" letter-spacing="4" stroke="none">OFFICE OF THE REAPER</text>
+ <path d="M0 230h800v140H0Z" fill="#93472f"/>
+ <path d="M0 300h800v70H0Z" fill="#5c3329"/>
+ <path d="M0 150h800v139H0Z" fill="#6a3328"/>
+ ${[0, 1, 2].map((i) => `<g transform="translate(${12 + i * 262} 159)"><rect width="250" height="120" fill="#f7ca78"/><path d="M0 0h250v119l-12-15V14H12v90L0 119Z" fill="#b36238"/><path d="M12 14h226v90H12Z" fill="#f7d791"/><path d="M14 16h221v11L14 62Z" fill="#d99e58" stroke="none"/><ellipse cx="125" cy="99" rx="62" ry="5" fill="#8d5639" stroke="none"/></g>`).join("")}
+ <rect x="0" y="282" width="800" height="15" fill="#f5b74c"/>
+ <path d="M0 302h800" stroke-width="8"/>
+ <path d="M0 312h800v58H0Z" fill="#7c3c2b"/>
+ <path d="M210 370v-47h370v47" fill="#291f1c"/>
+ <path d="M261 370v-24q0-21 21-21h228q21 0 21 21v24" fill="#c43722"/>
+ <path d="M277 367v-21q0-7 9-7h220q10 0 10 7v21" fill="none" stroke="#ff9050"/>
+ <path d="M12 322h183v43H12ZM598 322h190v43H598Z" fill="#aa5831"/>
+ <path d="M66 336h66v11H66ZM660 336h66v11h-66Z" fill="#e8b452"/>
+</g>
+${rewards}
+<rect width="800" height="370" fill="url(#office-dots)" pointer-events="none"/>
+</svg>`;
+}

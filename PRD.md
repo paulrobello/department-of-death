@@ -6,7 +6,7 @@ You start with a rubber stamp and a dead man who replied all. By the end, you ru
 
 [Current game](#1-current-game) · [Player journey](#2-player-journey) · [Economy](#3-one-wallet-for-the-entire-building) · [Skills](#4-the-org-chart) · [Floors](#5-the-building) · [Mystery](#6-the-office-and-the-mystery) · [Restructuring](#7-restructuring-and-continuity) · [Experience](#8-presentation-and-controls) · [Delivery](#9-release-plan) · [Verification](#10-acceptance-and-playtesting)
 
-Section 1 describes the original Intake baseline. The first playable expansion now includes the elevator, Appeals, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
+Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
 
 ## 1. Current game
 
@@ -20,7 +20,7 @@ Section 1 describes the original Intake baseline. The first playable expansion n
 | Planning | Preview effects and prices, pan and zoom, fit the chart, pin a goal and see missing prerequisites. Buy an eligible node in one action. |
 | Earnings | Start at one soul per stamp. First upgrade costs ten. The desk rate combines automatic income with recent stamp payouts. Spending reduces the wallet only. |
 | Promotions | At 1,000 gross souls, Junior Reaper opens the archive. At 10,000, Senior Reaper gets a shift breakdown. At 50,000, Acting Supervisor previews restructuring. At 250,000, restructuring becomes available. |
-| Restructuring | Optional reset awards Severance Packages. Records and Personnel currently provide permanent production bonuses. Their playable rooms are future work. |
+| Restructuring | Optional reset awards Severance Packages. Records and Personnel provide permanent Intake bonuses. Personnel also opens Floor 3. The Records investigation room is planned for P4. |
 | Persistence | Browser-local save, single active tab, install prompt and guarded update reload. Launch requires a network connection. Automatic away earnings start at 50% for four hours and can reach 100% for eight. |
 
 Keep the [current skill prices, formulas and inheritance rules](docs/progression.md) as the Intake reference. See [player controls](README.md#controls), [economy and reset logic](src/game.ts) and [save ownership](src/main.ts). The earlier four-region chart in the progression guide is a long-range concept. This PRD establishes the order of playable rooms.
@@ -133,7 +133,7 @@ A starter investigation presents two certificates for one death, signed by clerk
 
 Recruit employees with a strength, a comic limitation and a personal ambition. Compare assignments before confirming them. A clerk occupies one post at a time. Reassignment is free and immediately updates the affected departments. A vacant post returns to its baseline productivity.
 
-Brenda doubles a qualifying accounting bonus but takes extravagant lunches. Kevin can operate a distant machine but rearranges the furniture. Dave is alive and would appreciate discretion. Limitations create assignment choices, never lost collectibles or penalties tied to the player's real schedule. Develop training, independent desks and team combinations. Retain hires and personal stories through restructuring.
+Brenda finds extra souls in Appeals settlements but takes extravagant lunches. Kevin can operate a distant machine but rearranges the furniture. Dave is alive and would appreciate discretion. Limitations create assignment choices, never lost collectibles or penalties tied to the player's real schedule. Develop training, independent desks and team combinations. Retain hires and personal stories through restructuring.
 
 ### 4 · Appeals
 
@@ -193,7 +193,7 @@ Later, **Temporal Affairs** can revisit a bounded slice of a shift, **Parallel O
 
 ## 6. The office and the mystery
 
-**Personal office.** Start with a folding chair, a cardboard box and a faulty fluorescent light. Place desks, animated pets, investigation trophies, cursed artifacts, paintings and windows overlooking the afterlife. Let the player preview, move, store and restore objects without loss. Gary has strong opinions about the executive bathroom. Decorations survive restructuring. They confer no required production benefit.
+**Personal office.** The first version has a furnished office and three display spaces for five collectibles. Longer-term plans include upgrading the furniture and lighting. Place desks, animated pets, investigation trophies, cursed artifacts, paintings and windows overlooking the afterlife. Let the player preview, move, store and restore objects without loss. Gary has strong opinions about the executive bathroom. Decorations survive restructuring. They confer no required production benefit.
 
 **Recurring cast.** Gary handles onboarding and increasingly implausible denials. Give each floor a recognizable host, a different comic voice and reactions to earlier decisions. Let dialogue be skipped and reread. Reuse the same person's identity across a certificate, hearing, assignment and later cameo.
 

@@ -1,6 +1,7 @@
 import type { Animal } from "./animals";
 import type { MusicCue } from "./music";
 import type { Petition, Ruling } from "./appeals";
+import type { Clerk, Post, Staff, Shelf, Trophy } from "./personnel";
 export interface Case {
 	animal?: Animal;
 	name: string;
@@ -23,6 +24,8 @@ export interface Skill {
 }
 export type Department = "Records" | "Personnel";
 export interface Model {
+	staff: Staff;
+	trophies: Trophy[];
 	wallet: number;
 	gross: number;
 	manual: number; // normal payout including override
@@ -72,6 +75,9 @@ export interface Actions {
 	buy(id: string): void;
 	reset(): void; // view confirms first
 	unlock(department: Department): void;
+	hire(clerk: Clerk): void;
+	assign(clerk: Clerk, post: Post | null): void;
+	display(shelf: Shelf): void;
 	issueRuling(outcome: string): void;
 	setAsideAppeal(): void;
 	returnAppeal(caseId?: string): void;

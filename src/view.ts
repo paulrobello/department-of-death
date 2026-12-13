@@ -1,6 +1,8 @@
 import { bindChart } from "./chart";
 import type { Actions, Feedback, Model, Skill } from "./contract";
 import { icon, portrait, surprise } from "./illustrations";
+import { peopleView } from "./people-view";
+import { candidates } from "./personnel";
 import { installEntry } from "./install";
 import "./desk.css";
 
@@ -29,6 +31,9 @@ const text = (id: string, value: string): void => {
 };
 
 const symbols: Record<string, string> = {
+	P1: "stamp",
+	P2: "ghosts",
+	P3: "office",
 	H1: "stamp",
 	H2: "gears",
 	C1: "megaphone",
@@ -99,6 +104,9 @@ function tile(
   </button>`;
 }
 function plot(id: string): [number, number] {
+	if (id === "P1") return [7, 1];
+	if (id === "P2") return [7, 3];
+	if (id === "P3") return [7, 2];
 	if (id === "H1") return [0, 3];
 	if (id === "H2") return [0, 4];
 	if (id === "C1") return [0, 0];
@@ -125,16 +133,18 @@ function tree(skills: Skill[], selected: string, path: string[]): string {
 					[x, y] = plot(skill.id);
 				const highlight = path.includes(skill.id) && path.includes(id);
 				const d =
-					id === "B2" || (id === "B3" && skill.id === "F6")
-						? id === "B2"
-							? "M250 250v-46h200v46"
-							: "M350 250h20V86h180V50"
-						: `M${a * 100 + 50} ${b * 100 + 50} L${x * 100 + 50} ${y * 100 + 50}`;
+					id === "A2" && skill.id === "P3"
+						? "M250 350V302H690V250H750"
+						: id === "B2" || (id === "B3" && skill.id === "F6")
+							? id === "B2"
+								? "M250 250v-46h200v46"
+								: "M350 250h20V86h180V50"
+							: `M${a * 100 + 50} ${b * 100 + 50} L${x * 100 + 50} ${y * 100 + 50}`;
 				return `<path d="${d}" stroke="${highlight ? "#bd3021" : "#151512"}"/>`;
 			}),
 		)
 		.join("");
-	return `<svg viewBox="0 0 700 500" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">${edges}</svg>${skills
+	return `<svg viewBox="0 0 ${skills.some((s) => s.id === "P1") ? 800 : 700} 500" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">${edges}</svg>${skills
 		.map((s) => {
 			const [x, y] = plot(s.id);
 			return `<div style="grid-area:${y + 1}/${x + 1}">${tile(s, selected, path, true)}</div>`;
@@ -240,6 +250,7 @@ function impact(amount: number, critical: boolean): void {
 export function mount(
 	actions: Actions,
 ): (model: Model, event?: Feedback) => void {
+	const people = peopleView(actions);
 	let model: Model;
 	let archiveEnd = 0;
 	let manualMusicCue: "automatic" | import("./music").MusicCue = "automatic";
@@ -278,7 +289,7 @@ export function mount(
       <h3>${s.name}</h3>
       <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}</p>
       <p>${s.effect}${rates}</p>
-      <small>${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
+      <small>${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
     </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
@@ -327,6 +338,17 @@ export function mount(
 				selected,
 				"A2",
 				...["C1", "C2", "J1"].filter((id) => id !== selected),
+				"B1",
+			);
+		if (selected.startsWith("P"))
+			ids.splice(
+				0,
+				7,
+				"S",
+				"A1",
+				selected,
+				"A2",
+				...["P1", "P2", "P3"].filter((id) => id !== selected),
 				"B1",
 			);
 		if (centered) {
@@ -416,7 +438,7 @@ export function mount(
 			return `<div class="records"><div class="buttons"><button id="newer" ${archiveEnd >= model.archive.length ? "disabled" : ""}>Newer</button><button id="older" ${from ? "" : "disabled"}>Older</button></div><p>Files ${fmt(from + 1)}–${fmt(archiveEnd)}</p>${entries.join("")}</div>`;
 		}
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
-      <p>Keep your archive, title, settings, packages and departments. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
+      <p>Keep your archive, title, settings, packages, departments, staff and office. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
       <p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
       <p class="other-losses">You also lose gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
@@ -452,9 +474,10 @@ export function mount(
 		const a = model.appeals;
 		return `<div class="directory"><h3>Department directory</h3><p>Passenger lift · Capacity 8 souls</p>
  <button data-floor="appeals" ${a.unlocked ? "" : "disabled"}><b>4</b><strong>Appeals</strong><small>${a.unlocked ? (a.history.length ? "Hear next case" : "Issue your first ruling") : "Junior Reaper · 1,000 gross"}</small></button>
- <div><b>3</b><strong>Personnel</strong><small>Office under construction</small></div>
+ <button data-floor="${model.departments.includes("Personnel") ? "personnel" : "shift"}"><b>3</b><strong>Personnel</strong><small>${model.departments.includes("Personnel") ? (model.staff.active ? "Manage staff" : "Assign Mabel") : "Shift · 1 Severance Package"}</small></button>
  <div><b>2</b><strong>Records</strong><small>Office under construction</small></div>
  <button data-floor="intake"><b>1</b><strong>Intake</strong><small>Return to desk</small></button>
+ <button data-floor="private-office" ${a.unlocked ? "" : "disabled"}><b>★</b><strong>Private office</strong><small>${a.unlocked ? `${model.trophies.length} collectibles` : "Junior Reaper · 1,000 gross"}</small></button>
  <p>Gary · “Someone has appealed your decision. Apparently we have a process for that.”</p></div>`;
 	}
 	function appealsPage(): string {
@@ -494,6 +517,10 @@ export function mount(
 	function refresh(): void {
 		if (!page) return;
 		if (page === "elevator") get("contents").innerHTML = elevatorPage();
+		else if (page === "personnel")
+			get("contents").innerHTML = people.roster(model);
+		else if (page === "private-office")
+			get("contents").innerHTML = people.office(model);
 		else if (page === "chart") chart();
 		else if (page === "appeals") get("contents").innerHTML = appealsPage();
 		else {
@@ -514,9 +541,13 @@ export function mount(
 		goalChoice = "";
 		actions.release();
 		page = name;
+		if (page === "private-office" || page === "personnel") people.begin(model);
 		if (manualMusicCue === "automatic")
 			actions.musicCue(
-				name === "appeals" || name === "elevator"
+				name === "personnel" ||
+					name === "private-office" ||
+					name === "appeals" ||
+					name === "elevator"
 					? name
 					: name === "archive"
 						? "records"
@@ -527,17 +558,21 @@ export function mount(
 		dialog.className = name;
 		text(
 			"heading",
-			name === "chart"
-				? model.appeals.unlocked
-					? "Department · Org chart"
-					: "Intake · Org chart"
-				: name === "archive"
-					? "Case archive"
-					: name === "appeals"
-						? "Appeals · Floor 4"
-						: name === "elevator"
-							? "Elevator"
-							: "Shift report",
+			name === "personnel"
+				? "Personnel · Floor 3"
+				: name === "private-office"
+					? "Private office"
+					: name === "chart"
+						? model.appeals.unlocked
+							? "Department · Org chart"
+							: "Intake · Org chart"
+						: name === "archive"
+							? "Case archive"
+							: name === "appeals"
+								? "Appeals · Floor 4"
+								: name === "elevator"
+									? "Elevator"
+									: "Shift report",
 		);
 		refresh();
 		if (!dialog.open) dialog.showModal();
@@ -673,6 +708,16 @@ export function mount(
 			model.packages,
 			model.payout,
 			model.departments.join(),
+			model.staff.active,
+			model.staff.hired.join(),
+			Object.entries(model.staff.posts).join(),
+			model.staff.shelf.join(),
+			model.trophies.join(),
+			page === "personnel"
+				? Object.values(candidates)
+						.map((person) => Number(model.wallet >= person.price))
+						.join("")
+				: "",
 			model.appeals.unlocked,
 			model.appeals.active.id,
 			model.appeals.answer,
@@ -758,6 +803,21 @@ export function mount(
 			model.blocked
 		)
 			return;
+		if (
+			(page === "personnel" || page === "private-office") &&
+			people.click(button, model)
+		) {
+			actions.ui();
+			refresh();
+			const focus = Array.from(get("contents").querySelectorAll("button")).find(
+				(b) =>
+					button.id
+						? b.id === button.id
+						: JSON.stringify(b.dataset) === JSON.stringify(button.dataset),
+			);
+			focus?.focus({ preventScroll: true });
+			return;
+		}
 		const { skill: id, pin, unlock } = button.dataset;
 		if (id && button.closest(".map")) {
 			centered = true;

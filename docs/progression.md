@@ -71,6 +71,27 @@ Junior Reaper unlocks the elevator. The first ruling opens Appeals purchases fro
 
 A referral waits behind the current certificate. Stamping the amendment earns an additional ordinary award and advances the fifth-stamp cycle once. Restructuring clears the three purchases but keeps activity, case history, pending referrals and archived amendments.
 
+## Personnel and the private office
+
+Spend a Severance Package in Shift to open Floor 3. The existing ×2 Intake bonus applies immediately. Mabel is free. Give her a post to activate training, even at zero souls. Saves that owned Personnel before this update start with training active and no new assignments.
+
+| Clerk | Permanent hire | Stamp counter | Sorting desk | Appeals bench |
+| --- | ---: | ---: | ---: | ---: |
+| Mabel | Included | +3 | +2/sec | +8 per ruling |
+| Brenda | 450 | +2 | +4/sec | +30 per ruling |
+| Kevin | 650 | +1 | +12/sec | +5 per ruling |
+| Dave | 900 | +15 | +3/sec | +4 per ruling |
+
+One clerk per post, one post per clerk. Confirming a replacement puts the previous clerk on call. Reassignment costs nothing. Staff additions apply after Intake multipliers. The counter adds the same flat amount to normal and fifth stamps. Sorting contributes to automatic and offline earnings. Staff production does not feed Supervisor Override. The bench changes the displayed award before a ruling. Hiring and training spend the shared wallet without lowering gross earnings.
+
+| Skill | Requires | Souls | This shift |
+| --- | --- | ---: | --- |
+| P1 · On the Job | Active Personnel | 300 | Double the stamp clerk’s contribution |
+| P2 · Relief Pool | Active Personnel | 400 | Double the sorter’s contribution |
+| P3 · Union Contract | P1, P2 and Auto-Stamp | 1,000 | With all posts filled, add 10/sec and 20 per ruling |
+
+Junior Reaper opens the private office and awards the golden stamp. Reach Senior Reaper for the clock, rule on Bernard’s appeal for the cookie, fulfil a clerk’s ambition for the mug and hire Kevin for the ghost. Select an earned item and a spot to preview a move. Select an occupied spot alone to store its item. Save the display to retain it. Trophies are cosmetic. Hires, posts, fulfilled ambitions, training access and the saved display persist through restructuring.
+
 ## Payroll rules
 
 Start with zero banked souls, one per stamp and zero per second. Add each award to both the wallet and gross run earnings. Spending reduces only the wallet. Promotions use gross earnings. Keep fractions internally and round the displayed wallet down. Never round each tick.

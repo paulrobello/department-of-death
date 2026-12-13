@@ -1,0 +1,30 @@
+.people { padding: var(--margin); }
+.people .floor-banner { align-items: center; justify-content: space-between; }
+.people .floor-banner button:last-child { margin: 0; }
+.people .floor-banner button:disabled { color: #75654d; text-decoration: none; }
+.badges,.postings,.collection,.forecast { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .4em; margin: .7em 0; }
+.badges button,.postings button,.collection button { padding: .4em; border: 2px solid var(--ink); box-shadow: 2px 2px var(--ink); background: #fff5d7; line-height: 1.1; }
+.badges svg { display: block; width: 100%; max-width: 6.4em; margin: 0 auto .35em; }
+.people small { display: block; text-transform: none; margin-top: .2em; font-size: .82em; }
+.people [aria-pressed=true] { background: var(--gold); box-shadow: 3px 3px var(--red); }
+.people :is(.postings,.collection) button:disabled { background: #d8c6a3; color: #534835; box-shadow: none; }
+.folder { background: #fff4d3; padding: .8em; border: 3px solid var(--ink); border-top: .38em solid var(--red); margin-bottom: .65em; }
+.folder h3 { font: 400 1.25em var(--display); text-transform: uppercase; }
+.wish { color: var(--green); margin: .25em 0 .6em; }
+.postings,.forecast { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.forecast { background: #164c48; color: var(--paper); padding: .48em; text-align: center; }
+.forecast strong { display: block; color: var(--gold); font-variant-numeric: tabular-nums; }
+.people .buttons { flex-wrap: wrap; }
+.people .buttons:empty { display: none; }
+.office-scene svg { display: block; width: 100%; height: auto; }
+.collection { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.people button { min-height: 44px; }
+.office-room .postings { margin-top: 0; }
+@media (max-width: 580px) {
+ .people .floor-banner { gap: .25em; }
+ .people .floor-banner span { font-size: 1em; }
+ .collection { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .badges button,.postings button { padding: .2em; font-size: .92em; }
+ .forecast { font-size: .94em; }
+}
+.map:has([data-skill=P1]) { grid-template-columns: repeat(8,1fr); min-width: 1140px; }

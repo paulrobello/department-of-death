@@ -35,7 +35,14 @@ try {
 				}
 			};
 		},
-		{ ...fresh(Date.now()), manualEarned: 999, wallet: 999, music: undefined },
+		{
+			...fresh(Date.now()),
+			manualEarned: 999,
+			wallet: 999,
+			music: undefined,
+			staff: undefined,
+			departments: ["Personnel"],
+		},
 	);
 	await page.goto(origin);
 	await page.waitForSelector("#blocked", { state: "hidden" });
@@ -51,6 +58,13 @@ try {
 	await playing("06");
 	await playing("01");
 	await page.click("#elevator");
+	await playing("08");
+	await page.click("[data-floor=personnel]");
+	await playing("10");
+	assert.equal(await page.locator("[data-course=P1]").isEnabled(), true);
+	await page.click("[data-floor=private-office]");
+	await playing("11");
+	await page.click("[data-floor=elevator]");
 	await playing("08");
 	await page.click("[data-floor=appeals]");
 	await playing("09");

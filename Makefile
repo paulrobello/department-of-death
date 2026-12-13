@@ -52,6 +52,7 @@ browser: build
 	bun tests/browser.ts
 	bun tests/music-browser.ts
 	bun tests/appeals-browser.ts
+	bun tests/people-browser.ts
 	bun tests/version-browser.ts
 	bun tests/install-browser.ts
 	bun tests/manifest-browser.ts

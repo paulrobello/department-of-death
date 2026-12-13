@@ -1,7 +1,11 @@
+import { newStaff } from "./personnel";
 import { play } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	hire,
+	assign,
+	display,
 	fresh,
 	holdRate,
 	model,
@@ -149,6 +153,24 @@ const render = mount({
 			text: `${d} opened. Both rates doubled.`,
 		});
 	},
+	hire(clerk) {
+		change(() => hire(state, clerk), {
+			type: "notice",
+			text: "Hiring approved.",
+		});
+	},
+	assign(clerk, post) {
+		change(() => assign(state, clerk, post), {
+			type: "notice",
+			text: "Duty roster updated.",
+		});
+	},
+	display(shelf) {
+		change(() => display(state, shelf), {
+			type: "notice",
+			text: "Office arrangement saved.",
+		});
+	},
 	issueRuling(outcome) {
 		change(() => issueRuling(state, outcome), {
 			type: "notice",
@@ -197,6 +219,9 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.staff ??= newStaff(
+						restored.departments.includes("Personnel"),
+					);
 					restored.appeals ??= state.appeals;
 					restored.appealEarned ??= 0;
 					state = restored;
@@ -276,7 +301,7 @@ setInterval(() => {
 	const now = Date.now();
 	if (
 		now - lastRender >= 200 &&
-		(state.owned.includes("A1") || stampRate.pending)
+		(state.owned.includes("A1") || state.staff.posts.auto || stampRate.pending)
 	) {
 		settle(state, now, false);
 		draw();

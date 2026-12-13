@@ -38,6 +38,8 @@ The Department has a backlog that stretches through a giant mouth and disappears
 * **Appeals** opens at 1,000 gross souls. Ride the elevator to Floor 4 and rule on a free petition to unlock two local skills and one shared skill. Spend the same souls at either desk.
 * **An interactive org chart** that highlights the prerequisites for a pinned goal.
 * **977,628 name combinations and 2,496 causes of death** after Harold’s opening case. Occasional animal guests file their own paperwork. Look up portraits and last words in the paged archive at 1,000 gross souls.
+* **Personnel** opens on Floor 3 after spending a Severance Package in Shift. Assign Mabel for free, hire specialists and preview each move before confirming. The first assignment opens training.
+* **Private office** opens at Junior Reaper. Earn five collectibles, pick three to display and save the arrangement. Staff and trophies survive restructuring.
 * **Corporate restructuring** with permanent bonuses from Records and Personnel.
 * **An animated office** inspired by 1960s safety posters. Keep an eye on the coffee.
 

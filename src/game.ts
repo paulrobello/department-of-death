@@ -10,7 +10,22 @@ import { intakeFile } from "./cases";
 import type { Department, Model, Skill } from "./contract";
 import catalog from "./skills.json";
 
+import {
+	type Clerk,
+	type Post,
+	type Shelf,
+	type Staff,
+	type Trophy,
+	bonuses,
+	candidates,
+	move,
+	newStaff,
+	personnelSkills,
+	postIds,
+	stationed,
+} from "./personnel";
 export interface State {
+	staff: Staff;
 	wallet: number;
 	manualEarned: number;
 	autoEarned: number;
@@ -31,6 +46,7 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		staff: newStaff(),
 		wallet: 0,
 		manualEarned: 0,
 		autoEarned: 0,
@@ -135,10 +151,12 @@ export function rates(s: State) {
 		(1 + bonus("A4", 1, 0.5)) *
 		(1 + bonus("A6", 2, 1)) *
 		multiplier;
-	const extra = (auto * (bonus("B2", 2, 1) + bonus("B4", 2, 1))) / 20;
+	const staff = bonuses(s.staff.posts, s.owned);
+	const extra =
+		staff.stamp + (auto * (bonus("B2", 2, 1) + bonus("B4", 2, 1))) / 20;
 	return {
 		manual: base + extra,
-		auto,
+		auto: auto + staff.auto,
 		fifth: base * (1 + bonus("M3", 2, 1) + bonus("M6", 6, 2)) + extra,
 	};
 }
@@ -201,13 +219,16 @@ const appealSkills = [
 		effect: "Refer each closed case once for an extra ordinary stamp payout.",
 	},
 ];
-const allSkills = [...catalog, ...appealSkills];
+const juniorSkills = [...catalog, ...appealSkills];
+const allSkills = [...juniorSkills, ...personnelSkills];
 const nodes = new Map(allSkills.map((n) => [n.id, n]));
 function offer(s: State, node: (typeof catalog)[number]) {
 	const owned = level(s, node.id);
 	const maxLevel = upgrades[node.id]?.[0] ?? 1;
 	const price = node.price * 5 ** Math.min(owned, maxLevel - 1);
 	const available =
+		(!personnelSkills.includes(node) ||
+			(s.departments.includes("Personnel") && s.staff.active)) &&
 		(!appealSkills.includes(node) ||
 			(s.highest >= 1 && s.appeals.history.length > 0)) &&
 		owned < maxLevel &&
@@ -246,7 +267,12 @@ function path(s: State, id: string, result: string[] = []): string[] {
 }
 export function skills(s: State): Skill[] {
 	const before = rates(s);
-	return (s.highest >= 1 ? allSkills : catalog).map((node) => {
+	const visible = s.highest >= 1 ? juniorSkills : catalog;
+	return (
+		s.departments.includes("Personnel")
+			? [...visible, ...personnelSkills]
+			: visible
+	).map((node) => {
 		const next = offer(s, node);
 		const missing = next.available ? [node.id] : path(s, node.id);
 		const future = {
@@ -285,10 +311,70 @@ export function skills(s: State): Skill[] {
 		};
 	});
 }
+function hearing(s: State) {
+	const petition = petitionAt(s.appeals.next);
+	const extra = bonuses(s.staff.posts, s.owned).appeal;
+	if (!extra) return petition;
+	return {
+		...petition,
+		outcomes: petition.outcomes.map((o) => ({ ...o, award: o.award + extra })),
+	};
+}
+export function hire(s: State, clerk: Clerk): boolean {
+	const staff = s.staff;
+	if (
+		!s.departments.includes("Personnel") ||
+		!staff.active ||
+		!Object.hasOwn(candidates, clerk) ||
+		staff.hired.includes(clerk) ||
+		s.wallet < candidates[clerk].price
+	)
+		return false;
+	s.wallet -= candidates[clerk].price;
+	staff.hired.push(clerk);
+	return true;
+}
+export function assign(s: State, clerk: Clerk, post: Post | null): boolean {
+	const staff = s.staff;
+	if (
+		!s.departments.includes("Personnel") ||
+		!staff.hired.includes(clerk) ||
+		(post !== null && !postIds.includes(post)) ||
+		(stationed(staff, clerk) ?? null) === post
+	)
+		return false;
+	staff.posts = move(staff, clerk, post);
+	staff.active = true;
+	if (post === candidates[clerk].goal && !staff.fulfilled.includes(clerk))
+		staff.fulfilled.push(clerk);
+	return true;
+}
+function earned(s: State): Trophy[] {
+	const items: Trophy[] = [];
+	if (s.highest >= 1) items.push("stamp");
+	if (s.highest >= 2) items.push("clock");
+	if (s.appeals.history.some((r) => r.index === 0)) items.push("cookie");
+	if (s.staff.fulfilled.length) items.push("cup");
+	if (s.staff.hired.includes("kevin")) items.push("ghost");
+	return items;
+}
+export function display(s: State, shelf: Shelf): boolean {
+	const items = earned(s);
+	const placed = shelf.filter((t) => t !== null);
+	if (
+		!s.highest ||
+		shelf.length !== 3 ||
+		new Set(placed).size !== placed.length ||
+		placed.some((t) => !items.includes(t))
+	)
+		return false;
+	s.staff.shelf = [...shelf];
+	return true;
+}
 export function issueRuling(s: State, outcome: string): boolean {
 	const d = s.appeals;
 	if (!d || !s.highest) return false;
-	const p = petitionAt(d.next);
+	const p = hearing(s);
 	const o = p.outcomes.find((item) => item.id === outcome);
 	if (!o) return false;
 	d.history.push({ caseId: p.id, index: d.next, outcome, award: o.award });
@@ -358,7 +444,7 @@ export function unlock(s: State, d: Department): boolean {
 export function model(s: State): Model {
 	const reward = payout(s);
 	const d = s.appeals;
-	const p = petitionAt(d.next);
+	const p = hearing(s);
 	const prior = s.owned.includes("C2") ? precedent(d) : undefined;
 	const archive = {
 		length: s.seen,
@@ -374,6 +460,8 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		staff: s.staff,
+		trophies: earned(s),
 		stampRate: 0,
 		holdRate: holdRate(s),
 		wallet: s.wallet,
