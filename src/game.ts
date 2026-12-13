@@ -211,13 +211,20 @@ function credit(
 ): void {
 	s[kind] += amount;
 	s.wallet += amount;
+	promote(s);
+}
+function promote(s: State): void {
 	while (s.highest < goals.length && gross(s) >= goals[s.highest]) s.highest++;
 }
 export function settle(s: State, now: number, away: boolean): number {
+	if (away) {
+		s.time = now;
+		promote(s);
+		return 0;
+	}
 	if (now <= s.time) return 0;
 	const seconds = (now - s.time) / 1000;
 	s.time = now;
-	if (away) return 0;
 	const { mailRate } = production(s);
 	s.mailEarned += seconds * mailRate;
 	const amount = seconds * rates(s, mailRate).auto;

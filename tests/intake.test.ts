@@ -173,3 +173,20 @@ test("held stamping is a shift purchase independent of Repeat and payouts", () =
 	expect(reset(saved)).toBe(true);
 	expect(holdRate(saved)).toBe(0);
 });
+
+test("resume reconciles previously earned floor access before chart interaction without catch-up", () => {
+	const s = fresh(0);
+	s.manualEarned = 250010;
+	s.wallet = 2000;
+	s.owned = ["S"];
+	expect(settle(s, 10000, true)).toBe(0);
+	expect(s.highest).toBe(3);
+	expect(s.wallet).toBe(2000);
+	const visible = model(s).skills.map((n) => n.id);
+	expect(visible).toContain("L1");
+	expect(buy(s, "M1")).toBe(true);
+	expect(model(s).skills.map((n) => n.id)).toEqual(visible);
+	reset(s);
+	settle(s, 20000, true);
+	expect(s.highest).toBe(3);
+});
