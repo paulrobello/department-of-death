@@ -31,7 +31,10 @@ import {
 	type Poster,
 } from "./posters";
 import type { Uniform } from "./uniform";
+import { dispatch, inspect, newMailroom, type Mailroom } from "./mailroom";
 export interface State {
+	mail: Mailroom;
+	mailEarned: number;
 	uniform: Uniform;
 	posters: Collection;
 	staff: Staff;
@@ -55,6 +58,8 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		mail: newMailroom(),
+		mailEarned: 0,
 		staff: newStaff(),
 		uniform: { visor: "green", logo: "skull" },
 		posters: newCollection(),
@@ -139,7 +144,16 @@ function level(s: State, id: string): number {
 export function holdRate(s: State): number {
 	return s.owned.includes("H1") ? 2 + level(s, "H2") : 0;
 }
-export function rates(s: State) {
+export function applyMail(s: State): boolean {
+	if (s.highest < 2 || !inspect(s.mail.draft, s.owned).valid) return false;
+	s.mail.live = structuredClone(s.mail.draft);
+	return true;
+}
+function production(s: State) {
+	const route = s.mail.live && dispatch(s.mail.live, s.owned, s.staff.posts);
+	return { mailRate: route?.rate ?? 0, cover: route?.cover ?? false };
+}
+export function rates(s: State, mailRate = production(s).mailRate) {
 	const rank = (id: string) => level(s, id);
 	const bonus = (id: string, base: number, extra: number) =>
 		rank(id) ? base + (rank(id) - 1) * extra : 0;
@@ -170,7 +184,13 @@ export function rates(s: State) {
 		staff.stamp + (auto * (bonus("B2", 2, 1) + bonus("B4", 2, 1))) / 20;
 	return {
 		manual: base + extra,
-		auto: auto + staff.auto + rank("F1") + 5 * rank("F2") + 20 * rank("F3"),
+		auto:
+			auto +
+			mailRate +
+			staff.auto +
+			rank("F1") +
+			5 * rank("F2") +
+			20 * rank("F3"),
 		fifth:
 			base *
 				(1 +
@@ -194,7 +214,9 @@ export function settle(s: State, now: number, away: boolean): number {
 	const seconds = (now - s.time) / 1000;
 	s.time = now;
 	if (away) return 0;
-	const amount = seconds * rates(s).auto;
+	const { mailRate } = production(s);
+	s.mailEarned += seconds * mailRate;
+	const amount = seconds * rates(s, mailRate).auto;
 	credit(s, amount, "autoEarned");
 	return amount;
 }
@@ -237,13 +259,37 @@ const appealSkills = [
 	},
 ];
 const juniorSkills = [...catalog, ...appealSkills];
-const allSkills = [...juniorSkills, ...personnelSkills];
+const mailSkills = [
+	{
+		id: "L1",
+		name: "Sorting Station",
+		requires: [],
+		price: 400,
+		effect: "Station bonus rises from 5 to 10 souls/sec per served bin.",
+	},
+	{
+		id: "L2",
+		name: "Priority Mail",
+		requires: [],
+		price: 800,
+		effect: "Double each bin’s base rate to 20 souls/sec.",
+	},
+	{
+		id: "L3",
+		name: "Union Break",
+		requires: ["P2", "L1"],
+		price: 1200,
+		effect: "+10 souls/sec with both bins served and Mabel on call.",
+	},
+];
+const allSkills = [...juniorSkills, ...personnelSkills, ...mailSkills];
 const nodes = new Map(allSkills.map((n) => [n.id, n]));
 function offer(s: State, node: (typeof catalog)[number]) {
 	const owned = level(s, node.id);
 	const maxLevel = upgrades[node.id]?.[0] ?? 1;
 	const price = node.price * 5 ** Math.min(owned, maxLevel - 1);
 	const available =
+		(!mailSkills.includes(node) || (s.highest >= 2 && !!s.mail.live)) &&
 		(!personnelSkills.includes(node) ||
 			(s.departments.includes("Personnel") && s.staff.active)) &&
 		(!appealSkills.includes(node) ||
@@ -284,12 +330,12 @@ function path(s: State, id: string, result: string[] = []): string[] {
 }
 export function skills(s: State): Skill[] {
 	const before = rates(s);
-	const visible = s.highest >= 1 ? juniorSkills : catalog;
-	return (
-		s.departments.includes("Personnel")
-			? [...visible, ...personnelSkills]
-			: visible
-	).map((node) => {
+	const visible = [...(s.highest >= 1 ? juniorSkills : catalog)];
+	const hasStaff = s.departments.includes("Personnel");
+	if (hasStaff) visible.push(...personnelSkills);
+	if (s.highest >= 2)
+		visible.push(...(hasStaff ? mailSkills : mailSkills.slice(0, 2)));
+	return visible.map((node) => {
 		const next = offer(s, node);
 		const missing = next.available ? [node.id] : path(s, node.id);
 		const future = {
@@ -455,9 +501,16 @@ export function reset(s: State): boolean {
 	s.lastShift = {
 		manual: s.manualEarned,
 		auto: s.autoEarned,
+		...(s.mailEarned ? { mail: s.mailEarned } : {}),
 		...(s.appealEarned ? { appeals: s.appealEarned } : {}),
 	};
-	s.stamps = s.wallet = s.manualEarned = s.autoEarned = s.appealEarned = 0;
+	s.mailEarned =
+		s.stamps =
+		s.wallet =
+		s.manualEarned =
+		s.autoEarned =
+		s.appealEarned =
+			0;
 	s.extraLevels = {};
 	s.owned = s.owned.filter((id) => ["F4", "F5", "F6"].includes(id));
 	if (s.owned.includes("F4")) s.owned.push("S");
@@ -490,6 +543,9 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		...production(s),
+		mail: s.mail,
+		mailEarned: s.mailEarned,
 		staff: s.staff,
 		uniform: s.uniform,
 		posters: s.posters,

@@ -6,7 +6,7 @@ You start with a rubber stamp and a dead man who replied all. By the end, you ru
 
 [Current game](#1-current-game) · [Player journey](#2-player-journey) · [Economy](#3-one-wallet-for-the-entire-building) · [Skills](#4-the-org-chart) · [Floors](#5-the-building) · [Mystery](#6-the-office-and-the-mystery) · [Restructuring](#7-restructuring-and-continuity) · [Experience](#8-presentation-and-controls) · [Delivery](#9-release-plan) · [Verification](#10-acceptance-and-playtesting)
 
-Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
+Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
 
 ## 1. Current game
 
@@ -84,7 +84,7 @@ A joint skill appears in each participating tree and once in the overall plan. I
 | --- | --- | --- |
 | Return to Sender | Intake's Carbon Copies and Appeals' Right of Reply | A selected ruling can return to Intake with a new certificate and a one-time bonus. |
 | Chain of Custody | Records' Evidence Locker and Appeals' Expert Witness | An archived exhibit can unlock a fourth ruling in a related hearing. |
-| Union Break | Personnel's Relief Pool and Mailroom's Sorting Station | A relief clerk can cover a stalled lane while the player rebuilds it. |
+| Union Break | Personnel's Relief Pool and Mailroom's Sorting Station | Mabel adds 10 souls per second while on call with both bins served. The approved route continues through repairs even without this upgrade. |
 | Carbon Reincarnation | Records' Duplicate Index and Reincarnation's Previous Life | A copied certificate can identify a new arrival as their own next of kin. |
 | Hazard Pay | Maintenance's Inspection Kit and Field Operations' Survey Team | A repaired tool reveals a safer expedition route. |
 | Your Call Is Important to Us | IT's Hold Music and Hell's Queue Management | A capped wait bonus applies to the next eligible manual payout once. |

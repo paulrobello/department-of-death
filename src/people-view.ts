@@ -13,6 +13,7 @@ import {
 	trophies,
 } from "./personnel";
 import { staffPortrait } from "./staff-art";
+import { dispatch } from "./mailroom";
 import { officeArt } from "./office-art";
 import "./people.css";
 
@@ -41,8 +42,12 @@ export function peopleView(actions: Actions) {
 		const current = stationed(staff, clerk);
 		const owned = model.skills.filter((s) => s.owned).map((s) => s.id);
 		const before = bonuses(staff.posts, owned);
-		const after =
-			post === undefined ? before : bonuses(move(staff, clerk, post), owned);
+		const proposed =
+			post === undefined ? staff.posts : move(staff, clerk, post);
+		const after = bonuses(proposed, owned);
+		const change = model.mail.live
+			? dispatch(model.mail.live, owned, proposed).rate - model.mailRate
+			: 0;
 		const replaced = post && staff.posts[post];
 		const figures = (value: number, delta: number) =>
 			`${number(value)}${delta ? ` → ${number(value + delta)}` : ""}`;
@@ -64,7 +69,7 @@ export function peopleView(actions: Actions) {
 			)
 			.join("");
 		const courses = model.skills
-			.filter((s) => s.id.startsWith("P"))
+			.filter((s) => s.id.startsWith("P") || s.id === "L3")
 			.map(
 				(s) => `<article><strong>${s.name}</strong><p>${s.effect}</p>
  ${s.requires.length ? `<small>Requires ${s.requires.map((id) => model.skills.find((n) => n.id === id)?.name).join(" + ")}</small>` : ""}
@@ -79,7 +84,8 @@ export function peopleView(actions: Actions) {
 		hired
 			? `<p>${staff.active ? "Choose a post to preview the move." : "Give Mabel her first assignment to open Personnel skills. It’s free."}</p>
  <div class="postings">${locations}</div>
- <div class="forecast" aria-live="polite"><div>Per stamp<strong>${figures(model.manual, after.stamp - before.stamp)}</strong></div><div>Per second<strong>${figures(model.auto, after.auto - before.auto)}</strong></div><div>Ruling bonus<strong>${figures(before.appeal, after.appeal - before.appeal)}</strong></div></div>
+ <div class="forecast" aria-live="polite"><div>Per stamp<strong>${figures(model.manual, after.stamp - before.stamp)}</strong></div><div>Per second<strong>${figures(model.auto, after.auto - before.auto + change)}</strong></div><div>Ruling bonus<strong>${figures(before.appeal, after.appeal - before.appeal)}</strong></div></div>
+ ${change ? `<p>Union Break coverage ${change > 0 ? "starts" : "ends"} with this move.</p>` : ""}
  ${replaced ? `<p>${candidates[replaced].name} will return to the relief pool.</p>` : ""}
  <div class="buttons">${current ? `<button data-post="bench">Take off duty</button>` : ""}${post !== undefined ? `<button id="confirm-post">${post ? `Assign to ${posts[post]}` : "Confirm removal"}</button>` : ""}</div>`
 			: `<p>Stamp +${person.stamp} · Sorting +${person.auto}/sec · Appeals +${person.appeal}</p>

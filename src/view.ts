@@ -4,6 +4,7 @@ import { icon, portrait, surprise } from "./illustrations";
 import { gallery, hangPoster } from "./poster-view";
 import { posters, posterIds, type Poster } from "./posters";
 import { applyUniform, uniformForm, type Uniform } from "./uniform";
+import { mailView } from "./mail-view";
 import { peopleView } from "./people-view";
 import { candidates } from "./personnel";
 import { installEntry } from "./install";
@@ -34,6 +35,9 @@ const text = (id: string, value: string): void => {
 };
 
 const symbols: Record<string, string> = {
+	L1: "filing",
+	L2: "belt",
+	L3: "ghosts",
 	P1: "stamp",
 	P2: "ghosts",
 	P3: "office",
@@ -129,11 +133,18 @@ function plot(id: string): [number, number] {
 	return [n, id.startsWith("M") ? 1 : id.startsWith("A") ? 3 : 2];
 }
 function tree(skills: Skill[], selected: string, path: string[]): string {
+	const personnel = skills.some((s) => s.id === "P1");
+	const columns =
+		7 + Number(personnel) + Number(skills.some((s) => s.id === "L1"));
+	const position = (id: string): [number, number] =>
+		id.startsWith("L")
+			? [columns - 1, id === "L2" ? 1 : id === "L1" ? 2 : 3]
+			: plot(id);
 	const edges = skills
 		.flatMap((skill) =>
 			skill.requires.map((id) => {
-				const [a, b] = plot(id),
-					[x, y] = plot(skill.id);
+				const [a, b] = position(id),
+					[x, y] = position(skill.id);
 				const highlight = path.includes(skill.id) && path.includes(id);
 				const d =
 					id === "A2" && skill.id === "P3"
@@ -147,9 +158,9 @@ function tree(skills: Skill[], selected: string, path: string[]): string {
 			}),
 		)
 		.join("");
-	return `<svg viewBox="0 0 ${skills.some((s) => s.id === "P1") ? 800 : 700} 500" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">${edges}</svg>${skills
+	return `<svg viewBox="0 0 ${columns * 100} 500" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">${edges}</svg>${skills
 		.map((s) => {
-			const [x, y] = plot(s.id);
+			const [x, y] = position(s.id);
 			return `<div style="grid-area:${y + 1}/${x + 1}">${tile(s, selected, path, true)}</div>`;
 		})
 		.join("")}`;
@@ -254,6 +265,7 @@ export function mount(
 	actions: Actions,
 ): (model: Model, event?: Feedback) => void {
 	const people = peopleView(actions);
+	const mail = mailView(actions);
 	let model: Model;
 	let uniform: Uniform;
 	let archiveEnd = 0;
@@ -294,7 +306,7 @@ export function mount(
       <h3>${s.name}</h3>
       <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}</p>
       <p>${s.effect}${rates}</p>
-      <small>${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
+      <small>${s.id.startsWith("L") && !model.mail.live ? "File a Mailroom route · " : ""}${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
     </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
@@ -356,6 +368,12 @@ export function mount(
 				...["P1", "P2", "P3"].filter((id) => id !== selected),
 				"B1",
 			);
+		if (selected.startsWith("L")) {
+			const related = ["L1", "L2", "L3", "P2", "A2", "A1", "B1", "M1"].filter(
+				(id) => id !== selected && model.skills.some((s) => s.id === id),
+			);
+			ids.splice(0, 7, "S", related[0], selected, ...related.slice(1, 5));
+		}
 		if (centered) {
 			// The seven-node desk grid has a single top node and two rows of three.
 			const index = ids.indexOf(selected);
@@ -445,7 +463,7 @@ export function mount(
 		if (page === "new-game")
 			return '<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff, posters and office rewards.</p><p>Sound and music settings stay. This cannot be undone.</p><p id="restart-error" role="alert" hidden>Could not save a new game. Your current game is unchanged.</p><div class="buttons"><button id="cancel-new-game">Keep playing</button><button class="danger" id="confirm-new-game">Erase and start over</button></div></div>';
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
-      <p>Keep your archive, title, settings, packages, departments, staff, posters and office. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
+      <p>Keep your archive, title, settings, packages, departments, staff, posters, Mailroom layouts and office. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
       <p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
       <p class="other-losses">You also lose gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
@@ -468,7 +486,7 @@ export function mount(
 			["executive-suite", "19 · Executive Suite"],
 		] as const;
 		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div class="buttons"><button id="uniform">Visor &amp; mug</button><button id="posters">Posters · ${posters[model.posters.hung].name}</button></div><label>Music <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>${installEntry()}
-    ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic${lastShift.appeals ? ` · ${fmt(lastShift.appeals)} Appeals` : ""}</p>` : ""}
+    ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic${lastShift.mail ? ` (including ${fmt(lastShift.mail)} Mailroom)` : ""}${lastShift.appeals ? ` · ${fmt(lastShift.appeals)} Appeals` : ""}</p>` : ""}
     ${
 			model.gross >= 50000 || packages || departments.length
 				? `${offer}${payout ? '<button id="reset">Review restructuring</button>' : ""}
@@ -484,6 +502,7 @@ export function mount(
  <button data-floor="${model.departments.includes("Personnel") ? "personnel" : "shift"}"><b>3</b><strong>Personnel</strong><small>${model.departments.includes("Personnel") ? (model.staff.active ? "Manage staff" : "Assign Mabel") : "Shift · 1 Severance Package"}</small></button>
  <div><b>2</b><strong>Records</strong><small>Office under construction</small></div>
  <button data-floor="intake"><b>1</b><strong>Intake</strong><small>Return to desk</small></button>
+ <button data-floor="mailroom" ${model.skills.some((s) => s.id === "L1") ? "" : "disabled"}><b>B1</b><strong>Mailroom</strong><small>${model.mail.live ? `+${fmt(model.mailRate)} souls/sec` : model.skills.some((s) => s.id === "L1") ? "Connect the chute" : "Senior Reaper · 10,000 gross"}</small></button>
  <button data-floor="private-office" ${a.unlocked ? "" : "disabled"}><b>★</b><strong>Private office</strong><small>${a.unlocked ? `${model.trophies.length} collectibles` : "Junior Reaper · 1,000 gross"}</small></button>
  <p>Gary · “Someone has appealed your decision. Apparently we have a process for that.”</p></div>`;
 	}
@@ -523,7 +542,9 @@ export function mount(
 	}
 	function refresh(): void {
 		if (!page) return;
-		if (page === "uniform") get("contents").innerHTML = uniformForm(uniform);
+		if (page === "mailroom") get("contents").innerHTML = mail.render(model);
+		else if (page === "uniform")
+			get("contents").innerHTML = uniformForm(uniform);
 		else if (page === "posters") get("contents").innerHTML = gallery(model);
 		else if (page === "elevator") get("contents").innerHTML = elevatorPage();
 		else if (page === "personnel")
@@ -550,11 +571,13 @@ export function mount(
 		goalChoice = "";
 		actions.release();
 		page = name;
+		if (page === "mailroom") mail.begin();
 		if (page === "uniform") uniform = { ...model.uniform };
 		if (page === "private-office" || page === "personnel") people.begin(model);
 		if (manualMusicCue === "automatic")
 			actions.musicCue(
-				name === "personnel" ||
+				name === "mailroom" ||
+					name === "personnel" ||
 					name === "private-office" ||
 					name === "appeals" ||
 					name === "elevator"
@@ -568,27 +591,29 @@ export function mount(
 		dialog.className = name;
 		text(
 			"heading",
-			name === "uniform"
-				? "Visor & mug"
-				: name === "posters"
-					? "Motivational posters"
-					: name === "new-game"
-						? "New game"
-						: name === "personnel"
-							? "Personnel · Floor 3"
-							: name === "private-office"
-								? "Private office"
-								: name === "chart"
-									? model.appeals.unlocked
-										? "Department · Org chart"
-										: "Intake · Org chart"
-									: name === "archive"
-										? "Case archive"
-										: name === "appeals"
-											? "Appeals · Floor 4"
-											: name === "elevator"
-												? "Elevator"
-												: "Shift report",
+			name === "mailroom"
+				? "Mailroom · B1"
+				: name === "uniform"
+					? "Visor & mug"
+					: name === "posters"
+						? "Motivational posters"
+						: name === "new-game"
+							? "New game"
+							: name === "personnel"
+								? "Personnel · Floor 3"
+								: name === "private-office"
+									? "Private office"
+									: name === "chart"
+										? model.appeals.unlocked
+											? "Department · Org chart"
+											: "Intake · Org chart"
+										: name === "archive"
+											? "Case archive"
+											: name === "appeals"
+												? "Appeals · Floor 4"
+												: name === "elevator"
+													? "Elevator"
+													: "Shift report",
 		);
 		refresh();
 		if (!dialog.open) dialog.showModal();
@@ -613,7 +638,7 @@ export function mount(
 			);
 			text(
 				"income",
-				`This shift · ${price(model.manualEarned)} manual and ${price(model.autoEarned)} automatic${model.appealEarned ? ` · ${price(model.appealEarned)} Appeals` : ""}`,
+				`This shift · ${price(model.manualEarned)} manual and ${price(model.autoEarned)} automatic${model.mailEarned ? ` (including ${price(model.mailEarned)} Mailroom)` : ""}${model.appealEarned ? ` · ${price(model.appealEarned)} Appeals` : ""}`,
 			);
 		}
 	}
@@ -752,6 +777,8 @@ export function mount(
 			model.packages,
 			model.payout,
 			model.departments.join(),
+			model.mailRate,
+			model.cover,
 			model.posters.hung,
 			page === "posters"
 				? posterIds
@@ -854,8 +881,9 @@ export function mount(
 		)
 			return;
 		if (
-			(page === "personnel" || page === "private-office") &&
-			people.click(button, model)
+			(page === "mailroom" && mail.click(button)) ||
+			((page === "personnel" || page === "private-office") &&
+				people.click(button, model))
 		) {
 			actions.ui();
 			refresh();

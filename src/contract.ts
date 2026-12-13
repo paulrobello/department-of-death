@@ -25,7 +25,12 @@ export interface Skill {
 	path: string[]; // missing IDs in order including self
 }
 export type Department = "Records" | "Personnel";
+import type { Edit, Mailroom } from "./mailroom";
 export interface Model {
+	mail: Mailroom;
+	mailRate: number;
+	mailEarned: number;
+	cover: boolean;
 	uniform: Uniform;
 	posters: Collection;
 	staff: Staff;
@@ -52,7 +57,12 @@ export interface Model {
 	manualEarned: number;
 	autoEarned: number;
 	appealEarned: number;
-	lastShift: { manual: number; auto: number; appeals?: number } | null;
+	lastShift: {
+		manual: number;
+		auto: number;
+		mail?: number;
+		appeals?: number;
+	} | null;
 	blocked: boolean; // another tab owns save
 	appeals: {
 		unlocked: boolean;
@@ -69,6 +79,8 @@ export interface Model {
 	};
 }
 export interface Actions {
+	mailEdit(index: number, tool: Edit): void;
+	mailApply(): void;
 	press(): void; // immediate + hold
 	release(): void;
 	toggleRepeat(): void;

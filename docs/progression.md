@@ -103,6 +103,20 @@ One clerk per post, one post per clerk. Confirming a replacement puts the previo
 
 Junior Reaper opens the private office and awards the golden stamp. Reach Senior Reaper for the clock, rule on Bernard’s appeal for the cookie, fulfil a clerk’s ambition for the mug and hire Kevin for the ghost. Select an earned item and a spot to preview a move. Select an occupied spot alone to store its item. Save the display to retain it. Trophies are cosmetic. Hires, posts, fulfilled ambitions, training access and the saved display persist through restructuring.
 
+## Mailroom
+
+Senior Reaper opens B1 at 10,000 gross souls. Fill the missing belt between the chute and Gold, test, then apply the route for free. Only an applied layout earns souls or opens purchases. Tap a tool and a square to place a part. Rotate turns it clockwise. Tubes jump one square. A splitter sends the straight branch to Gold and the clockwise branch to Teal. Draft edits, undo and tests leave the last applied layout running.
+
+Each destination pays 10 souls per second, plus 5 if the route passes a sorting station. Extra stations on the same path never stack. One station before a split can serve both bins. No payout is issued for a preview, loop, missing connection or duplicate destination.
+
+| Skill | Requires | Souls | Effect this shift |
+| --- | --- | ---: | --- |
+| L1 · Sorting Station | Apply a route | 400 | Increase the station bonus from 5 to 10 per served bin |
+| L2 · Priority Mail | Apply a route | 800 | Double each bin’s base income to 20 |
+| L3 · Union Break | L1 and Personnel’s Relief Pool | 1,200 | Add 10 per second while both bins run and Mabel is on call |
+
+Mailroom income appears within automatic earnings. It does not feed Intake multipliers or overrides. The live route, draft, undo history and access survive restructuring. Production resumes at the base rate until training is repurchased. All routes pause when the page loses focus.
+
 ## Payroll rules
 
 Start with zero banked souls, one per stamp and zero per second. Add each award to both the wallet and gross run earnings. Spending reduces only the wallet. Promotions use gross earnings. Keep fractions internally and round the displayed wallet down. Never round each tick.

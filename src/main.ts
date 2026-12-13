@@ -1,3 +1,4 @@
+import { editMail, newMailroom } from "./mailroom";
 import { coffeeGhost } from "./illustrations";
 import { newCollection, posters } from "./posters";
 import { newStaff } from "./personnel";
@@ -5,6 +6,7 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	applyMail,
 	choosePoster,
 	hire,
 	assign,
@@ -87,6 +89,18 @@ function change(action: () => boolean, event: Feedback): void {
 	save();
 }
 const render = mount({
+	mailEdit(index, tool) {
+		if (!active || state.highest < 2) return;
+		if (editMail(state.mail, index, tool)) {
+			save();
+		}
+	},
+	mailApply() {
+		change(() => applyMail(state), {
+			type: "notice",
+			text: "Mail route filed.",
+		});
+	},
 	press() {
 		if (active) {
 			repeat = false;
@@ -270,6 +284,8 @@ function start(): void {
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
 					restored.uniform ??= state.uniform;
+					restored.mail ??= newMailroom();
+					restored.mailEarned ??= 0;
 					restored.posters ??= newCollection();
 					restored.staff ??= newStaff(
 						restored.departments.includes("Personnel"),
@@ -375,7 +391,10 @@ setInterval(() => {
 	const now = Date.now();
 	if (
 		now - lastRender >= 200 &&
-		(state.owned.includes("A1") || state.staff.posts.auto || stampRate.pending)
+		(state.owned.includes("A1") ||
+			state.staff.posts.auto ||
+			state.mail.live ||
+			stampRate.pending)
 	) {
 		settle(state, now, false);
 		draw();
