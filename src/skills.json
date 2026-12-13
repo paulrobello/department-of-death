@@ -130,21 +130,21 @@
 		"name": "Bereavement Leave",
 		"requires": ["A2"],
 		"price": 600,
-		"effect": "Offline efficiency rises from 50% to 75%"
+		"effect": "+1 soul/sec while focused"
 	},
 	{
 		"id": "F2",
 		"name": "Out of Office Forever",
 		"requires": ["F1", "A4"],
 		"price": 6000,
-		"effect": "Offline cap rises from 4 to 8 hours"
+		"effect": "+5 souls/sec while focused"
 	},
 	{
 		"id": "F3",
 		"name": "Posthumous Attendance",
 		"requires": ["F2", "A5"],
 		"price": 30000,
-		"effect": "Offline efficiency rises to 100%"
+		"effect": "+20 souls/sec while focused"
 	},
 	{
 		"id": "F4",

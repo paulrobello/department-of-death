@@ -40,7 +40,7 @@ test("Personnel ownership and free orientation are separate from soul purchases"
 	expect(assign(s, "mabel", "auto")).toBe(true);
 	expect(s.staff.active).toBe(true);
 	expect(holdings(s)).toEqual([2, 2]);
-	expect(settle(s, 10000, true)).toBe(10);
+	expect(settle(s, 10000, true)).toBe(0);
 	expect(settle(s, 10000, true)).toBe(0);
 	expect(assign(s, "mabel", "stamp")).toBe(true);
 	expect(holdings(s)).toEqual([5, 0]);
@@ -48,7 +48,7 @@ test("Personnel ownership and free orientation are separate from soul purchases"
 	expect(assign(s, "mabel", null)).toBe(true);
 	expect(holdings(s)).toEqual([2, 0]);
 	expect(hire(s, "brenda")).toBe(false);
-	expect(gross(s)).toBe(15);
+	expect(gross(s)).toBe(5);
 });
 function holdings(s: ReturnType<typeof fresh>): number[] {
 	const { manual, auto } = rates(s);

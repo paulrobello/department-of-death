@@ -39,7 +39,13 @@ function preload(cue: AudioCue): Promise<boolean> {
 
 for (const cue of Object.keys(sources) as AudioCue[]) void preload(cue);
 
+let paused = false;
+export function pauseEffects(value: boolean): void {
+	paused = value;
+	if (context) void (value ? context.suspend() : context.resume());
+}
 export function play(cue: AudioCue): void {
+	if (paused) return;
 	const audio = getContext();
 	const buffer = buffers.get(cue);
 	if (!buffer) {

@@ -28,8 +28,8 @@ Dev server: `make dev` → http://127.0.0.1:4319 (strict port; `make dev-stop` /
 
 Flat `src/`, no framework. Three-layer split; `src/contract.ts` defines the boundary types (`Case`, `Skill`, `Model`, `Actions`, `Feedback`):
 
-- **`src/game.ts` — pure logic, no DOM.** Everything operates on a serializable `State`. `rates()` is the single source of truth for manual/auto/fifth-stamp income; `settle()` converts elapsed wall-clock into auto income (offline caps/rates come from the F1–F3 perks); `reset()` is the prestige loop (shift packages → department unlocks → ×2 multipliers, keeps F4–F6).
-- **`src/main.ts` — controller.** Owns the one mutable `State`, the localStorage save slot `department-of-death.intake.v1`, Web Locks-based single-tab ownership (the lock is named after the save slot), the 25 ms tick, hold/repeat cadence, and the visibility lifecycle (suspend on hide, resume + offline settle on show).
+- **`src/game.ts` — pure logic, no DOM.** Everything operates on a serializable `State`. `rates()` is the single source of truth for manual/auto/fifth-stamp income; `settle()` credits focused time only (F1–F3 add flat automatic income); `reset()` is the prestige loop (shift packages → department unlocks → ×2 multipliers, keeps F4–F6).
+- **`src/main.ts` — controller.** Owns the one mutable `State`, the localStorage save slot `department-of-death.intake.v1`, Web Locks-based single-tab ownership (the lock is named after the save slot), the 25 ms tick, hold/repeat cadence, and the visibility lifecycle (suspend on blur or hide, resume when visible and focused with no catch-up).
 - **`src/view.ts` + `src/chart.ts` — render only.** `mount(Actions)` returns a `render(Model, Feedback)` function; the view never mutates game state. `chart.ts` is the pan/zoom org-chart surface (`bindChart`).
 
 Skill tree is data-driven: `src/skills.json` (26 Intake nodes: id, name, requires, price, effect) plus the `upgrades` map in `game.ts` (per-id level cap and increment text). Price scales ×5 per level. `skills()` computes hover previews by cloning state and applying the hypothetical purchase path.

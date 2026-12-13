@@ -21,7 +21,7 @@ Section 1 describes the original Intake baseline. The playable game now includes
 | Earnings | Start at one soul per stamp. First upgrade costs ten. The desk rate combines automatic income with recent stamp payouts. Spending reduces the wallet only. |
 | Promotions | At 1,000 gross souls, Junior Reaper opens the archive. At 10,000, Senior Reaper gets a shift breakdown. At 50,000, Acting Supervisor previews restructuring. At 250,000, restructuring becomes available. |
 | Restructuring | Optional reset awards Severance Packages. Records and Personnel provide permanent Intake bonuses. Personnel also opens Floor 3. The Records investigation room is planned for P4. |
-| Persistence | Browser-local save, single active tab, install prompt and guarded update reload. Launch requires a network connection. Automatic away earnings start at 50% for four hours and can reach 100% for eight. |
+| Persistence | Browser-local save, single active tab, install prompt and guarded update reload. Launch requires a network connection. Progress runs only while the page is focused and visible. Returning or reloading grants no catch-up. |
 
 Keep the [current skill prices, formulas and inheritance rules](docs/progression.md) as the Intake reference. See [player controls](README.md#controls), [economy and reset logic](src/game.ts) and [save ownership](src/main.ts). The earlier four-region chart in the progression guide is a long-range concept. This PRD establishes the order of playable rooms.
 
@@ -65,7 +65,7 @@ Intake starts active. Merely viewing a room never counts as participation. Orien
 - Deduct a purchase once from the shared balance. Gross income, promotion eligibility and earned package thresholds never fall when spending. Retain fractional earnings internally and display whole spendable souls.
 - Severance Packages retain their specific purpose of permanent access. Evidence, furniture, staff traits and discoveries are progress or collectibles. No floor introduces its own required skill currency.
 - Settle elapsed production at the old rate before a change takes effect. Recheck access, prerequisites, level cap and funds together at purchase. A failed purchase changes nothing. A pinned goal reserves no funds.
-- Leaving Intake releases held input. Explicit Repeat may continue while the game is visible, with a persistent stop control. Space elsewhere operates the focused control. Hidden or closed play only earns eligible automatic income under one shared away cap.
+- Leaving Intake releases held input. Explicit Repeat may continue while the game is visible and focused, with a persistent stop control. Space elsewhere operates the focused control. Pause all gameplay, audio, animation and income while unfocused, hidden or closed.
 - Background production runs once per producer regardless of which screen is mounted. Active choices never resolve themselves. A completed expedition can wait indefinitely for its report to be opened.
 
 **Worked example.** Intake earns 1,000 souls. The player has spent 700 and resolves an appeal worth 50. They now have 350 available and 1,050 gross. From the elevator they buy a 200-soul Appeals skill and a 100-soul Intake upgrade. Every room shows 50 available and 1,050 gross. A 75-soul purchase shows a shortfall of 25. Numbers illustrate accounting only.
@@ -181,7 +181,7 @@ Manage an overcrowded waiting room. Allocate limited seats, open service windows
 
 ### Annex · Field Operations
 
-Choose a location, a team and equipment. Offer a brief playable investigation or an unattended assignment with an explicit duration and expected reward. Active encounters involve dialogue, route choices and evidence. Away assignments stop at a report until claimed. Guarantee a training team so Personnel is optional. A dispatched employee cannot also fill an office post. Show that tradeoff before departure.
+Choose a location, a team and equipment. Offer a brief playable investigation or an unattended assignment with an explicit duration and expected reward. Active encounters involve dialogue, route choices and evidence. Assignments advance only during focused play and stop at a report until claimed. Guarantee a training team so Personnel is optional. A dispatched employee cannot also fill an office post. Show that tradeoff before departure.
 
 Return artifacts, recruits and leads to the building. Skills specialize in scouting, team composition or parallel assignments. Expedition rewards are unique to the dispatch and cannot be collected twice.
 
@@ -226,8 +226,8 @@ Preserve the illustrated 1960s safety-poster style, paper texture, expressive po
 - Keep the wallet, production summary, room name, elevator and chart reachable on every playable floor. Return to the last room without losing a draft or scroll position. Make routine travel skippable.
 - Support pointer, touch and keyboard. Give drag interactions an equivalent select-and-place action. Maintain visible focus, readable labels, non-color status cues and a compact phone layout. Never let the stamp shortcut fire underneath a dialog.
 - Respect reduced motion and sound preferences. Provide a visual equivalent for every bell or audio cue. Stop hidden room audio and avoid overlapping soundtracks during travel.
-- Provide a concise away report by source, with separate waiting decisions and ready reports. Use quiet indicators instead of interrupting the current task. Avoid repeated alerts for ignored activities.
-- Keep the browser game responsive as the building grows. Load room-specific art on demand. Calculate away results from saved production state without replaying each individual envelope, arrival or animation.
+- Provide a concise shift report by source, with separate waiting decisions and ready reports. Use quiet indicators instead of interrupting the current task. Avoid repeated alerts for ignored activities.
+- Keep the browser game responsive as the building grows. Load room-specific art on demand. Resume from saved state without replaying missed time.
 
 ## 9. Release plan
 
@@ -255,7 +255,7 @@ Each release must be playable with an existing save. Later floors cannot be prer
 | A4 | Attempt competing purchases | With funds for only one purchase, rapid input or a second tab yields one debit and one unlock. |
 | A5 | Pin a joint skill | Show every missing floor and prerequisite once. Buy from either tree and see the same ownership in both. Reject cyclic requirements before release. |
 | A6 | Follow a returned case | Preserve the current certificate, link both records, reload before and after stamping, and pay the bonus exactly once. |
-| A7 | Switch rooms and go away | Match uninterrupted passive production for equal elapsed time. Apply the away cap once. Award no hidden Repeat, manual rulings or duplicate expedition payouts. |
+| A7 | Switch rooms and go away | Preserve income between rooms while focused. Freeze progress on blur, hide or close, with no catch-up. Award no hidden Repeat, manual rulings or duplicate expedition payouts. |
 | A8 | Migrate and restructure | Test saves with neither, either and both package departments. Verify access, bonuses, ordinary resets, inherited nodes, drafts and permanent history against section 7. |
 | A9 | Play on phone and desktop | Complete orientation, pinning, purchasing and return travel with touch alone and keyboard alone. Verify muted and reduced-motion play. |
 | A10 | Complete the investigation | Reach B4 by both routes, revisit each ending and continue the same save without losing collectibles. |

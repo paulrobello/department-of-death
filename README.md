@@ -75,7 +75,7 @@ When a new build arrives during a shift, choose **Reload** to save and switch bu
 
 ## Saving Progress
 
-Progress saves in your browser. Use the same browser profile and site address to resume. Local development and the public site have separate saves. Only one tab can run a shift at a time. Away from the desk, automatic production initially pays half rate for up to four hours. Upgrades can raise that to full rate for eight hours.
+Progress saves in your browser. Use the same browser profile and site address to resume. Local development and the public site have separate saves. Only one tab can run a shift at a time. The whole game pauses when the page loses focus. You earn no souls while the game is hidden, unfocused or closed. Return to resume passive production.
 
 ## Development
 

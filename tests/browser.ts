@@ -467,15 +467,18 @@ try {
 		);
 		await late.goto(url);
 		await late.locator("#blocked").waitFor({ state: "hidden" });
-		await late.waitForFunction(
-			(k) => JSON.parse(localStorage.getItem(k) ?? "{}").autoEarned > 1600000,
-			saveSlot,
+		assert.equal(
+			await late.evaluate(
+				(slot) => JSON.parse(localStorage.getItem(slot) ?? "{}").autoEarned,
+				saveSlot,
+			),
+			0,
 		);
 		const name = (await late.locator("#name").innerText()).replace(/\s+/g, " ");
 		assert.equal(name, "JIMOTHY THE RACCOON");
 		const face = await late.locator("#portrait svg").innerHTML();
 		await late.getByTestId("stamp").click();
-		assert.equal(await late.locator("#rate").textContent(), "+522.5 / sec");
+		assert.equal(await late.locator("#rate").textContent(), "+548.5 / sec");
 		await late.locator("#archive").click();
 		assert.equal(
 			await late.locator(".records article .mugshot svg").first().innerHTML(),
@@ -517,7 +520,7 @@ try {
 		assert.equal(result.stamps, 0);
 		assert.ok(await late.locator("#repeat").isEnabled());
 		console.log(
-			"Desk, repeat, purchase, reload, pin, mobile, offline, cancel, reset, department passed",
+			"Desk, repeat, purchase, reload, pin, mobile, no catch-up, cancel, reset, department passed",
 		);
 	}
 	assert.deepEqual(errors, []);

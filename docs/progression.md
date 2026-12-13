@@ -52,9 +52,9 @@ B2 | Supervisor Override | M2 + A2 | 900 | Each stamp also pays 0.1 seconds of a
 B3 | Dead Letter Office | M3 + A3 | 3600 | ×1.25 manual and automatic
 B4 | Working Lunch | M4 + A4 + B2 | 18000 | Add 0.1 seconds to each override
 B5 | Payroll Séance | M5 + A5 | 72000 | ×1.25 manual and automatic
-F1 | Bereavement Leave | A2 | 600 | Offline efficiency rises from 50% to 75%
-F2 | Out of Office Forever | F1 + A4 | 6000 | Offline cap rises from 4 to 8 hours
-F3 | Posthumous Attendance | F2 + A5 | 30000 | Offline efficiency rises to 100%
+F1 | Bereavement Leave | A2 | 600 | +1 automatic soul/sec while focused
+F2 | Out of Office Forever | F1 + A4 | 6000 | +5 automatic souls/sec while focused
+F3 | Posthumous Attendance | F2 + A5 | 30000 | +20 automatic souls/sec while focused
 F4 | Advance Directive | M2 | 500 | Start each future run with S owned
 F5 | Pre-Existing Condition | F4 + M4 | 8000 | Also start future runs with M1 and A1
 F6 | Hereditary Position | F5 + B3 | 25000 | Also start future runs with B1 and A2
@@ -82,7 +82,7 @@ Spend a Severance Package in Shift to open Floor 3. The existing ×2 Intake bonu
 | Kevin | 650 | +1 | +12/sec | +5 per ruling |
 | Dave | 900 | +15 | +3/sec | +4 per ruling |
 
-One clerk per post, one post per clerk. Confirming a replacement puts the previous clerk on call. Reassignment costs nothing. Staff additions apply after Intake multipliers. The counter adds the same flat amount to normal and fifth stamps. Sorting contributes to automatic and offline earnings. Staff production does not feed Supervisor Override. The bench changes the displayed award before a ruling. Hiring and training spend the shared wallet without lowering gross earnings.
+One clerk per post, one post per clerk. Confirming a replacement puts the previous clerk on call. Reassignment costs nothing. Staff additions apply after Intake multipliers. The counter adds the same flat amount to normal and fifth stamps. Sorting contributes to automatic earnings during focused play. Staff production does not feed Supervisor Override. The bench changes the displayed award before a ruling. Hiring and training spend the shared wallet without lowering gross earnings.
 
 | Skill | Requires | Souls | This shift |
 | --- | --- | ---: | --- |
@@ -96,12 +96,12 @@ Junior Reaper opens the private office and awards the golden stamp. Reach Senior
 
 Start with zero banked souls, one per stamp and zero per second. Add each award to both the wallet and gross run earnings. Spending reduces only the wallet. Promotions use gross earnings. Keep fractions internally and round the displayed wallet down. Never round each tick.
 
-The desk displays automatic souls per second plus the last five seconds of actual stamp payouts divided by five. This includes manual, held, Repeat and fifth-stamp awards. Spending never reduces this measure. Only automatic production accrues while away.
+The desk displays automatic souls per second plus the last five seconds of actual stamp payouts divided by five. This includes manual, held, Repeat and fifth-stamp awards. Spending never reduces this measure. All production pauses when the page loses focus.
 
 1. Sum base additions separately for manual and automatic production. Multiply each by all applicable factors, including both applicable bridges. Call the results M and A.
 2. Credit A times elapsed seconds. A manual hit earns M plus the override fraction of A. On every fifth manual hit since the run began, multiply only M by the unlocked bonus. Automatic stamps never advance this counter. Show four ink dots and an oversized seal for the fifth. No streak timer.
-3. While away, credit the saved A times capped elapsed time times offline efficiency once. No repeat presses, override, purchases or resets while absent. Use a single settlement timestamp across tabs and ignore negative elapsed time.
-4. With every production node at level one, M = 7 × 2 × 2 × 4 × 1.25² = 175. A = 50 × 2 × 3 × 1.25² = 468.75. A normal press pays 268.75, a fifth pays 1,668.75. Five presses over 2.5 seconds average 1,566.25 souls per second including automation.
+3. Credit only time during which the game is visible and focused. On resume, reset the settlement timestamp without paying for missed time. F1–F3 grant flat additions after multipliers and override.
+4. With the manual, automatic and bridge nodes at level one, before staff and F1–F3, M = 7 × 2 × 2 × 4 × 1.25² = 175. A = 50 × 2 × 3 × 1.25² = 468.75. A normal press pays 268.75, a fifth pays 1,668.75. Five presses over 2.5 seconds average 1,566.25 souls per second including automation.
 
 ## Promotion and restructuring
 
@@ -128,7 +128,7 @@ Mixed at 1/s | 1:43 | 5:52 | 9:55 | 15:05
 Mixed at 2/s | 0:57 | 3:30 | 6:14 | 9:43
 
 - Manual buys S then M1 through M6. This route assumes separate presses. Buying Steady Hand would change the spending schedule.
-- Automation buys S then A1 through A6. Stop stamping at 15 seconds when A1 is hired. Purchases still require attention. Walking away right then for one hour instead earns 1,800 souls at baseline offline efficiency.
+- Automation buys S then A1 through A6. Stop stamping at 15 seconds when A1 is hired. Purchases still require attention. Leaving the page unfocused earns nothing.
 - Mixed buys S, M1, A1, B1, M2, A2, M3, A3, B2, B3, A4, M4, A5, M5, B4, A6, B5, M6. At two per second, the intern starts at 16.5 seconds and Auto-Stamp at 44.5 seconds.
 
 A separate two-stamps-per-second simulation with reinvestment reaches the same threshold in 5m 53s. It buys S, M1, A1, S, B1, M1, A1, M2, A2, S, M3, B1, A3, B2, B3, A4, M4, A2, M2, M1, A5, M5, B4, A6, B5 and M6 in order. Repeated IDs buy another level.
@@ -148,4 +148,4 @@ Universal | Temporal Affairs, Parallel Offices, Entropy, Executive | **Yesterday
 
 Make distant branches meet. Records plus Reincarnation unlocks **Carbon Reincarnation**. A copied certificate returns as its own next of kin. IT plus Hell unlocks **Your Call Is Important to Us**. Every minute on hold increases the next manual payout. Cap both effects and forbid self-triggering copies.
 
-Keep the first playtest to Intake through one restructuring and the first permanent multiplier. Verify the payoff of a manual hit, the intern's independent pile, the first bridge, offline credit and the inherited start before authoring the next region.
+Keep the first playtest to Intake through one restructuring and the first permanent multiplier. Verify the payoff of a manual hit, the intern's independent pile, the first bridge, pause and resume and the inherited start before authoring the next region.

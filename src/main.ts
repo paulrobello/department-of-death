@@ -1,5 +1,5 @@
 import { newStaff } from "./personnel";
-import { play } from "./audio";
+import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
@@ -32,8 +32,7 @@ let state = fresh(Date.now());
 const music = new MusicPlayer(false);
 let active = false,
 	held = false,
-	repeat = false,
-	offline = 0;
+	repeat = false;
 let nextHeldHit = 0,
 	lastHit = -Infinity,
 	lastSave = 0,
@@ -61,11 +60,9 @@ function draw(event?: Feedback): void {
 			stampRate: stampRate.perSecond(performance.now()),
 			blocked: !active,
 			repeat,
-			offline,
 		},
 		event,
 	);
-	offline = 0;
 	lastRender = Date.now();
 }
 function hit(): void {
@@ -205,14 +202,28 @@ const render = mount({
 		if (active && state.sound) play("ui");
 	},
 });
+const focused = () => !document.hidden && document.hasFocus();
+let pausedAnimations: Animation[] = [];
+let nextCameo = 12000 + Math.random() * 10000;
+let lastTick = 0;
+function pauseScene(): void {
+	pauseEffects(true);
+	for (const animation of document.getAnimations()) {
+		if (animation.playState === "running") {
+			animation.pause();
+			pausedAnimations.push(animation);
+		}
+	}
+}
 function start(): void {
-	if (active || pending || document.hidden) return;
+	if (active || pending || !focused()) return;
 	pending = new AbortController();
 	const signal = pending.signal;
 	void navigator.locks
 		.request(saveSlot, { signal }, async () => {
 			if (signal.aborted) return;
 			pending = undefined;
+			if (!focused()) return;
 			try {
 				const raw = localStorage.getItem(saveSlot);
 				if (raw) {
@@ -231,8 +242,14 @@ function start(): void {
 				writable = false;
 			}
 			active = true;
+			lastTick = performance.now();
 			music.setEnabled(state.music && state.sound);
-			offline = settle(state, Date.now(), true);
+			settle(state, Date.now(), true);
+			pauseEffects(false);
+			for (const animation of pausedAnimations)
+				if (animation.playState === "paused") animation.play();
+			pausedAnimations = [];
+
 			save();
 			draw(
 				writable
@@ -251,6 +268,7 @@ function start(): void {
 		});
 }
 function suspend(): void {
+	pauseScene();
 	pending?.abort();
 	pending = undefined;
 	if (!active) return;
@@ -269,28 +287,27 @@ function unlockAudio(): void {
 }
 window.addEventListener("pointerdown", unlockAudio, true);
 window.addEventListener("keydown", unlockAudio, true);
-window.addEventListener("blur", () => {
-	held = repeat = false;
-	music.setFocused(false);
-	if (active) draw();
-});
-window.addEventListener("focus", () => music.setFocused(true));
+window.addEventListener("blur", suspend);
+window.addEventListener("focus", start);
 document.addEventListener("visibilitychange", () => {
-	if (document.hidden) {
-		music.setVisible(false);
-		suspend();
-	} else {
-		music.setVisible(true);
-		start();
-	}
+	if (focused()) start();
+	else suspend();
 });
 window.addEventListener("pagehide", suspend);
 window.addEventListener("pageshow", start);
 draw();
+if (!focused()) pauseScene();
 start();
 setInterval(() => {
 	if (!active) return;
+	if (!focused()) {
+		suspend();
+		return;
+	}
 	const nowMs = performance.now();
+	nextCameo -= nowMs - lastTick;
+	lastTick = nowMs;
+	if (nextCameo <= 0) cameo();
 	if (repeat && nowMs - lastHit >= 500) hit();
 	else if (held && nowMs >= nextHeldHit && nowMs - lastHit >= 250) {
 		const interval = 1000 / holdRate(state);
@@ -319,9 +336,9 @@ function cameo(): void {
 		lastGag = (lastGag + 1 + Math.floor(Math.random() * 3)) % 4;
 		surprise(lastGag);
 	}
-	setTimeout(cameo, 25000 + Math.random() * 45000);
+	nextCameo = 25000 + Math.random() * 45000;
 }
-setTimeout(cameo, 12000 + Math.random() * 10000);
+
 setupInstall();
 startVersionCheck(() => {
 	save();

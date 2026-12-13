@@ -29,21 +29,21 @@ test("first levels require funds and prerequisites and retain their original pay
 	expect(skills(s).find((n) => n.id === "B4")?.path).toContain("B2");
 	for (const n of catalog.slice(1)) expect(buy(s, n.id)).toBe(true);
 	expect(s.owned.length).toBe(26);
-	expect(rates(s)).toEqual({ auto: 468.75, manual: 268.75, fifth: 1668.75 });
+	expect(rates(s)).toEqual({ auto: 494.75, manual: 268.75, fifth: 1668.75 });
 	for (let i = 1; i <= 5; i++)
 		expect(stamp(s).amount).toBe(i === 5 ? 1668.75 : 268.75);
 });
 
-test("offline settlement caps duration and never double counts", () => {
+test("inactive time pays nothing even with the three focused production perks", () => {
 	const s = fresh(0);
 	s.owned = ["S", "A1"];
-	expect(settle(s, 3600000, true)).toBe(1800);
+	expect(settle(s, 3600000, true)).toBe(0);
 	expect(settle(s, 3600000, true)).toBe(0);
 	expect(settle(s, 1000, true)).toBe(0);
-	expect(settle(s, 36000000, true)).toBe(7200);
+	expect(settle(s, 36000000, true)).toBe(0);
 	s.owned.push("F1", "F2", "F3");
-	expect(settle(s, 72000000, true)).toBe(28800);
-	expect(settle(s, 72000250, false)).toBe(0.25);
+	expect(settle(s, 72000000, true)).toBe(0);
+	expect(settle(s, 72000250, false)).toBe(6.75);
 	expect(s.stamps).toBe(0);
 });
 test("severance, permanent filings, archive and departments persist", () => {

@@ -261,8 +261,8 @@ export function mount(
 		pinned = "",
 		page = "",
 		signature = "",
-		lastCase = "",
-		noticeTimer = 0;
+		lastCase = "";
+	let noticeTimer: Animation | undefined;
 	const dialog = get<HTMLDialogElement>("file");
 
 	const skill = (id: string): Skill => {
@@ -275,10 +275,11 @@ export function mount(
 	function notify(message: string): void {
 		text("notice", message);
 		get("notice").hidden = false;
-		window.clearTimeout(noticeTimer);
-		noticeTimer = window.setTimeout(() => {
+		noticeTimer?.cancel();
+		noticeTimer = get("notice").animate([], 3600);
+		noticeTimer.onfinish = () => {
 			get("notice").hidden = true;
-		}, 3600);
+		};
 	}
 	function order(s: Skill, full = false): string {
 		const rates =
@@ -607,15 +608,18 @@ export function mount(
 		const acquiredDesk = model?.blocked && !modelNow.blocked;
 		if (acquiredDesk) signature = "";
 		model = modelNow;
-		if (model.offline >= 1)
-			notify(
-				`While you were away, the interns filed ${price(model.offline)} souls.`,
-			);
 		if (!acquiredDesk && previousTitle && previousTitle !== model.title) {
 			actions.musicCue("promotion");
 			notify(`Promotion granted · ${model.title}`);
 		}
 		get("blocked").hidden = !model.blocked;
+		if (model.blocked)
+			text(
+				"blocked",
+				document.hidden || !document.hasFocus()
+					? "Shift paused · Return to this window to resume."
+					: "This desk is open in another tab. Close that tab to resume here.",
+			);
 		updateNumbers();
 		get("elevator").classList.toggle(
 			"invited",

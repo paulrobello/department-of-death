@@ -49,7 +49,6 @@ export interface Model {
 	autoEarned: number;
 	appealEarned: number;
 	lastShift: { manual: number; auto: number; appeals?: number } | null;
-	offline: number; // awarded on resume
 	blocked: boolean; // another tab owns save
 	appeals: {
 		unlocked: boolean;

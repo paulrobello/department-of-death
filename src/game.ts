@@ -156,7 +156,7 @@ export function rates(s: State) {
 		staff.stamp + (auto * (bonus("B2", 2, 1) + bonus("B4", 2, 1))) / 20;
 	return {
 		manual: base + extra,
-		auto: auto + staff.auto,
+		auto: auto + staff.auto + rank("F1") + 5 * rank("F2") + 20 * rank("F3"),
 		fifth: base * (1 + bonus("M3", 2, 1) + bonus("M6", 6, 2)) + extra,
 	};
 }
@@ -171,12 +171,9 @@ function credit(
 }
 export function settle(s: State, now: number, away: boolean): number {
 	if (now <= s.time) return 0;
-	let seconds = (now - s.time) / 1000;
+	const seconds = (now - s.time) / 1000;
 	s.time = now;
-	if (away)
-		seconds =
-			Math.min(seconds, s.owned.includes("F2") ? 28800 : 14400) *
-			(s.owned.includes("F3") ? 1 : s.owned.includes("F1") ? 0.75 : 0.5);
+	if (away) return 0;
 	const amount = seconds * rates(s).auto;
 	credit(s, amount, "autoEarned");
 	return amount;
@@ -497,7 +494,6 @@ export function model(s: State): Model {
 		manualEarned: s.manualEarned,
 		autoEarned: s.autoEarned,
 		lastShift: s.lastShift,
-		offline: 0,
 		blocked: false,
 	};
 }
