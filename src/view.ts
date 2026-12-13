@@ -1,0 +1,505 @@
+import type { Actions, Feedback, Model, Skill } from "./contract";
+import { icon, portrait, surprise } from "./illustrations";
+import "./desk.css";
+export { surprise };
+
+function get<T extends HTMLElement = HTMLElement>(id: string): T {
+	const element = document.getElementById(id);
+	if (!element) throw new Error(`Missing element ${id}`);
+	return element as T;
+}
+const fmt = (n: number): string =>
+	n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+const short = (n: number): string =>
+	n < 1000000
+		? fmt(n)
+		: Intl.NumberFormat("en-US", {
+				notation: "compact",
+				maximumFractionDigits: 2,
+			}).format(n);
+const price = (n: number): string => fmt(Math.floor(n));
+const escapeHtml = (s: string): string =>
+	s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const text = (id: string, value: string): void => {
+	const el = get(id);
+	if (el.textContent !== value) el.textContent = value;
+};
+
+const symbols: Record<string, string> = {
+	S: "stamp",
+	M1: "stamp",
+	M2: "copies",
+	M3: "megaphone",
+	M4: "gears",
+	M5: "calendar",
+	M6: "vortex",
+	A1: "ghosts",
+	A2: "gears",
+	A3: "belt",
+	A4: "calendar",
+	A5: "ghosts",
+	A6: "vortex",
+	B1: "copies",
+	B2: "megaphone",
+	B3: "filing",
+	B4: "calendar",
+	B5: "ghosts",
+	F1: "calendar",
+	F2: "filing",
+	F3: "ghosts",
+	F4: "copies",
+	F5: "office",
+	F6: "vortex",
+};
+const lock =
+	'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 1 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="10" width="18" height="13" rx="2" fill="currentColor"/><path d="M12 15v4" stroke="#151512" stroke-width="3"/></svg>';
+const tick =
+	'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 6 6L21 5" fill="none" stroke="currentColor" stroke-width="4"/></svg>';
+function tile(
+	item: Skill,
+	selected: string,
+	path: string[],
+	full: boolean,
+): string {
+	const status = item.owned
+		? "owned"
+		: item.affordable
+			? "ready"
+			: item.available
+				? "open"
+				: "locked";
+	const cost = item.owned ? "Filed" : fmt(item.price);
+	return `<button class="node ${status} ${path.includes(item.id) ? "route" : ""}" data-skill="${item.id}" aria-label="${item.name}, ${cost}${item.owned ? "" : " souls"}" aria-pressed="${selected === item.id}" title="${item.name} · ${cost}">
+    ${full ? `<strong>${item.name}</strong>` : `${icon(symbols[item.id])}<strong>${item.name}</strong>`}
+    <span class="cost">${cost}</span>${item.owned || !item.available ? `<i>${item.owned ? tick : lock}</i>` : ""}
+  </button>`;
+}
+function plot(id: string): [number, number] {
+	if (id === "S") return [0, 2];
+	const n = Number(id.slice(1));
+	if (id.startsWith("F"))
+		return [
+			[2, 4],
+			[4, 4],
+			[5, 4],
+			[2, 0],
+			[4, 0],
+			[5, 0],
+		][n - 1] as [number, number];
+	return [n, id.startsWith("M") ? 1 : id.startsWith("A") ? 3 : 2];
+}
+function tree(skills: Skill[], selected: string, path: string[]): string {
+	const edges = skills
+		.flatMap((skill) =>
+			skill.requires.map((id) => {
+				const [a, b] = plot(id),
+					[x, y] = plot(skill.id);
+				const highlight = path.includes(skill.id) && path.includes(id);
+				const d =
+					id === "B2" || (id === "B3" && skill.id === "F6")
+						? id === "B2"
+							? "M250 250v-46h200v46"
+							: "M350 250h20V86h180V50"
+						: `M${a * 100 + 50} ${b * 100 + 50} L${x * 100 + 50} ${y * 100 + 50}`;
+				return `<path d="${d}" stroke="${highlight ? "#bd3021" : "#151512"}"/>`;
+			}),
+		)
+		.join("");
+	return `<div class="map"><svg viewBox="0 0 700 500" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">${edges}</svg>${skills
+		.map((s) => {
+			const [x, y] = plot(s.id);
+			return `<div style="grid-area:${y + 1}/${x + 1}">${tile(s, selected, path, true)}</div>`;
+		})
+		.join("")}</div>`;
+}
+function bindStamp(actions: Actions, dialog: HTMLDialogElement): void {
+	const stamp = get<HTMLButtonElement>("stamp");
+	let held: string | number | null = null;
+	function release(): void {
+		if (held !== null) actions.release();
+		held = null;
+	}
+	stamp.onpointerdown = (e) => {
+		if (e.button !== 0 || held !== null) return;
+		stamp.setPointerCapture(e.pointerId);
+		held = e.pointerId;
+		actions.press();
+	};
+	stamp.onlostpointercapture = (e) => {
+		if (e.pointerId === held) release();
+	};
+	stamp.onpointerup = stamp.onpointercancel = stamp.onlostpointercapture;
+	stamp.oncontextmenu = (e) => e.preventDefault();
+	stamp.onclick = (e) => {
+		if (e.detail === 0 && held === null) {
+			actions.press();
+			actions.release();
+		}
+	};
+	window.addEventListener("keydown", (e) => {
+		if (e.code !== "Space" || dialog.open || e.ctrlKey || e.altKey || e.metaKey)
+			return;
+		if (
+			e.target instanceof HTMLButtonElement &&
+			e.target !== stamp &&
+			e.target.matches(":focus-visible")
+		)
+			return;
+		e.preventDefault();
+		if (!e.repeat && held === null) {
+			held = "Space";
+			actions.press();
+		}
+	});
+	window.addEventListener("keyup", (e) => {
+		if (e.code === "Space" && held === "Space") {
+			e.preventDefault();
+			release();
+		}
+	});
+	window.addEventListener("blur", release);
+	document.addEventListener("visibilitychange", release);
+}
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+function impact(amount: number, critical: boolean): void {
+	const float = document.createElement("b");
+	float.textContent = `+${fmt(amount)}`;
+	float.classList.toggle("critical", critical);
+	get("feedback").append(float);
+	float.animate(
+		reduced.matches
+			? [{ opacity: 1 }, { opacity: 0 }]
+			: [
+					{ transform: "translateY(75%) scale(.55)", opacity: 0 },
+					{
+						transform: "translateY(22%) scale(1.16) rotate(-6deg)",
+						opacity: 1,
+						offset: 0.22,
+					},
+					{
+						transform: "translateY(-25%) rotate(-5deg)",
+						opacity: 1,
+						offset: 0.67,
+					},
+					{ transform: "translateY(-96%) rotate(-4deg)", opacity: 0 },
+				],
+		{ duration: critical ? 790 : 540, easing: "ease-out" },
+	).onfinish = () => float.remove();
+	if (reduced.matches) return;
+	document
+		.querySelector(".rubber")
+		?.animate(
+			[
+				{ transform: "translateY(-4%) scale(1.04)" },
+				{ transform: "translateY(3%) scale(1.06,.78)", offset: 0.26 },
+				{ transform: "translateY(-2%) scale(.98,1.04)", offset: 0.64 },
+				{ transform: "none" },
+			],
+			{ duration: 208, easing: "ease-out" },
+		);
+	document.querySelector(".case")?.animate(
+		[
+			{ transform: "translateX(3%)", opacity: 0.65 },
+			{ transform: "none", opacity: 1 },
+		],
+		{ duration: 170, easing: "ease-out" },
+	);
+	get("wallet").animate(
+		[{ transform: "scale(1.16)" }, { transform: "scale(1)" }],
+		{ duration: 155 },
+	);
+}
+export function mount(
+	actions: Actions,
+): (model: Model, event?: Feedback) => void {
+	let model: Model;
+	let selected = "S",
+		pinned = "",
+		page = "",
+		signature = "",
+		lastCase = "",
+		noticeTimer = 0;
+	const dialog = get<HTMLDialogElement>("file");
+	const skill = (id: string): Skill => {
+		const s = model.skills.find((item) => item.id === id);
+		if (!s) throw new Error(`Invalid filing ${id}`);
+		return s;
+	};
+	const names = (ids: string[]): string =>
+		ids.map((id) => skill(id).name).join(" + ");
+	function notify(message: string): void {
+		text("notice", message);
+		get("notice").hidden = false;
+		window.clearTimeout(noticeTimer);
+		noticeTimer = window.setTimeout(() => {
+			get("notice").hidden = true;
+		}, 3600);
+	}
+	function order(s: Skill, full = false): string {
+		const buy = `<button class="buy" data-buy="${s.id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : `${s.available ? "Buy" : "Locked"} · ${fmt(s.price)}`}</button>`;
+		return `<div class="request">
+      <h3>${s.name}</h3><p>${s.owned ? s.effect : s.preview || s.effect}</p>
+      ${full ? `<p>${s.owned || s.preview === s.effect ? "" : `${s.effect} · `} ${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</p>` : !s.owned && s.requires.length ? `<small>Requires ${names(s.requires)}</small>` : ""}
+    </div><div class="buttons">${buy}${full && !s.owned ? `<button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button>` : ""}</div>`;
+	}
+	function renderMini(): void {
+		const target = skill(selected);
+		let tier = Number(selected.slice(1)) || 1;
+		if (selected[0] === "F") tier = plot(selected)[0];
+		tier = Math.min(tier, 5);
+		const root =
+			tier === 1
+				? "S"
+				: selected.startsWith("A")
+					? `A${tier - 1}`
+					: `M${tier - 1}`;
+		const ids = [
+			root,
+			...[tier, tier + 1].flatMap((n) => [
+				`M${n}`,
+				n < 6 ? `B${n}` : "F6",
+				`A${n}`,
+			]),
+		];
+		const route = pinned ? skill(pinned).path : [];
+		get("mini").innerHTML =
+			`<svg class="lines" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"><path d="M150 50H50V250M150 50H250V250M50 150H250M50 250H250" fill="none" stroke="currentColor" stroke-width="4"/></svg>${ids.map((id) => tile(skill(id), selected, route, false)).join("")}`;
+		get("order").innerHTML = order(target);
+		get("chart").innerHTML = pinned
+			? `Goal · ${skill(pinned).name} ↗`
+			: "Full org chart ↗";
+	}
+	function chart(): void {
+		const target = pinned ? skill(pinned) : null;
+		const route = target?.path || [];
+		const pane = get("contents");
+		const scroll = document.querySelector(".scroll")?.scrollLeft || 0;
+		pane.innerHTML = `<div id="review">${order(skill(selected), true)}</div>
+      ${target ? `<p class="route-list">To file ${target.name} · ${route.map((id) => `<button data-skill="${id}">${skill(id).name}</button>`).join(" › ")}</p>` : ""}
+      <div class="scroll">${tree(model.skills, selected, route)}</div>`;
+		const scroller = pane.querySelector(".scroll");
+		if (scroller) scroller.scrollLeft = scroll;
+	}
+	function shift(): string {
+		const { title, packages, payout, departments, skills, lastShift } = model;
+		const permanent = skills.filter(
+			(s) => s.owned && ["F4", "F5", "F6"].includes(s.id),
+		);
+		const inherited = permanent.length
+			? ["S", "M1", "A1", "B1", "A2"].slice(0, 2 * permanent.length - 1)
+			: [];
+		const preserved = permanent.map((s) => s.id).concat(inherited);
+		const lost = skills.filter((s) => s.owned && !preserved.includes(s.id));
+		const archiveOpen =
+			model.gross >= 1000 ||
+			(title !== "Unpaid Intern" && model.archive.length > 0);
+		if (page === "archive")
+			return `<div class="records">${archiveOpen ? model.archive.map((c) => `<article><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.cause)}</p><q>${escapeHtml(c.last)}</q></article>`).join("") || "No forms filed yet." : "The archive opens at 1,000 gross souls."}</div>`;
+		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
+      <p>Keep your archive, title, settings, packages and departments. ${preserved.length ? `Start with ${names(preserved)}.` : ""}</p>
+      <p>Lose your entire wallet (<span id="loss"></span> souls), gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
+		if (page === "confirm")
+			return `<div class="report">${offer}<div class="buttons"><button id="cancel">Keep playing</button><button class="danger" id="confirm">Confirm restructuring</button></div></div>`;
+		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p>
+    ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic</p>` : ""}
+    ${
+			model.gross >= 50000 || packages || departments.length
+				? `${offer}${payout ? '<button id="reset">Review restructuring</button>' : ""}
+    <h3>Departments · ${packages} unopened</h3><p>Each department costs one package and permanently doubles both rates.</p>
+    <div class="buttons">${(["Records", "Personnel"] as const).map((d) => `<button data-unlock="${d}" ${!packages || departments.includes(d) ? "disabled" : ""}>${departments.includes(d) ? `${d} open` : `Open ${d}`}</button>`).join("")}</div>`
+				: ""
+		}
+    </div>`;
+	}
+	function refresh(): void {
+		if (!page) return;
+		if (page === "chart") chart();
+		else get("contents").innerHTML = shift();
+		updateNumbers();
+	}
+	function open(name: string): void {
+		page = name;
+		dialog.className = name;
+		text(
+			"heading",
+			name === "chart"
+				? "Intake · Org chart"
+				: name === "archive"
+					? "Case archive"
+					: "Shift report",
+		);
+		refresh();
+		if (!dialog.open) dialog.showModal();
+		get("contents").scrollTop = 0;
+	}
+	function updateNumbers(): void {
+		const wallet = Math.floor(model.wallet);
+		const value = short(wallet);
+		text("wallet", value);
+		get("wallet").style.fontSize = `${Math.min(10.3, 46 / value.length)}cqw`;
+		text("rate", `+${short(model.auto)} / sec`);
+		get("rate").style.fontSize =
+			`${Math.min(7.5, 62 / (6 + short(model.auto).length))}cqw`;
+		text("balance", `${price(wallet)} souls`);
+		if (get("contents").querySelector("#loss")) text("loss", price(wallet));
+		if (page === "shift" && document.getElementById("stats")) {
+			text(
+				"stats",
+				`${price(model.gross)} gross souls · ${fmt(model.stamps)} stamps · Next goal ${fmt(model.nextGoal)}`,
+			);
+			text(
+				"income",
+				`This shift · ${price(model.manualEarned)} manual and ${price(model.autoEarned)} automatic`,
+			);
+		}
+	}
+	function render(modelNow: Model, event?: Feedback): void {
+		const previousTitle = model?.title;
+		const acquiredDesk = model?.blocked && !modelNow.blocked;
+		if (acquiredDesk) signature = "";
+		model = modelNow;
+		if (model.offline >= 1)
+			notify(
+				`While you were away, the interns filed ${price(model.offline)} souls.`,
+			);
+		if (!acquiredDesk && previousTitle && previousTitle !== model.title)
+			notify(`Promotion granted · ${model.title}`);
+		get("blocked").hidden = !model.blocked;
+		updateNumbers();
+		const current = model.current;
+		if (current.name !== lastCase) {
+			lastCase = current.name;
+			get("portrait").innerHTML = portrait(current.name);
+			text("name", current.name);
+			const max = Math.max(
+				...current.name.split(" ").map((word) => word.length),
+			);
+			get("name").style.fontSize =
+				`calc(${Math.min(52, 430 / max)} * var(--u))`;
+			const cause = `CAUSE: ${current.cause}`;
+			text("cause", cause);
+			get("cause").style.fontSize =
+				`calc(${Math.min(53, 1010 / cause.length)} * var(--u))`;
+		}
+		const amount = model.stamps % 5 === 4 ? model.fifth : model.manual;
+		const label = `+${fmt(amount)} soul${amount === 1 ? "" : "s"}`;
+		text("earn", label);
+		get("earn").style.fontSize =
+			`calc(${Math.min(47, 459 / label.length)} * var(--u))`;
+		get("dots").hidden = model.fifth === model.manual;
+		text(
+			"dots",
+			`${"●".repeat(model.stamps % 5) + "○".repeat(4 - (model.stamps % 5))}  5th bonus`,
+		);
+		get("intern").hidden = model.auto === 0;
+		text(
+			"shift",
+			model.payout ? `Restructure · ${model.payout}` : `${model.title} · Shift`,
+		);
+		text("sound", model.sound ? "Sound on" : "Sound off");
+		text("repeat", model.repeat ? "Repeat on" : "Repeat off");
+		get("sound").setAttribute("aria-pressed", String(model.sound));
+		get("repeat").setAttribute("aria-pressed", String(model.repeat));
+		if (event?.type === "stamp") impact(event.amount, event.critical);
+		if (event?.type === "notice") notify(event.text);
+		if (pinned && skill(pinned).owned) pinned = "";
+		if (event?.type === "buy" || (!signature && skill(selected).owned)) {
+			const next = pinned ? skill(pinned).path[0] : null;
+			selected =
+				next ||
+				model.skills
+					.filter((s) => s.available)
+					.sort((a, b) => a.price - b.price)[0]?.id ||
+				"S";
+		}
+		const key = [
+			selected,
+			pinned,
+			model.title,
+			model.packages,
+			model.payout,
+			model.departments.join(),
+			model.gross >= 50000,
+			model.skills
+				.map((s) =>
+					s.owned ? "x" : s.affordable ? "a" : s.available ? "o" : "l",
+				)
+				.join(""),
+		].join("/");
+		if (key !== signature) {
+			signature = key;
+			const focus =
+				document.activeElement instanceof HTMLElement
+					? document.activeElement.dataset.skill
+					: undefined;
+			renderMini();
+			refresh();
+			if (focus)
+				(dialog.open ? dialog : get("mini"))
+					.querySelector<HTMLButtonElement>(`[data-skill="${focus}"]`)
+					?.focus({ preventScroll: true });
+		}
+	}
+	bindStamp(actions, dialog);
+	dialog.onclose = () => {
+		if (!dialog.open) page = "";
+	};
+	get("app").addEventListener("click", (event) => {
+		const button =
+			event.target instanceof Element ? event.target.closest("button") : null;
+		if (!button || button.id === "stamp" || model.blocked) return;
+		const { skill: id, buy, pin, unlock } = button.dataset;
+		if (buy) {
+			actions.buy(buy);
+			return;
+		}
+		actions.ui();
+		if (id) {
+			selected = id;
+			render(model);
+			return;
+		}
+		if (pin) {
+			pinned = pinned === pin ? "" : pin;
+			if (pinned) selected = skill(pin).path[0] || pin;
+			render(model);
+			return;
+		}
+		if (unlock === "Records" || unlock === "Personnel") {
+			actions.unlock(unlock);
+			return;
+		}
+		switch (button.id) {
+			case "archive":
+			case "chart":
+			case "shift":
+				open(button.id);
+				break;
+			case "cancel":
+				open("shift");
+				break;
+			case "close":
+				page = "";
+				dialog.close();
+				break;
+			case "sound":
+				actions.toggleSound();
+				break;
+			case "repeat":
+				actions.toggleRepeat();
+				break;
+			case "reset":
+				open("confirm");
+				break;
+			case "confirm":
+				page = "";
+				dialog.close();
+				selected = "S";
+				pinned = "";
+				signature = "";
+				actions.reset();
+				break;
+		}
+	});
+	return render;
+}

@@ -2,3 +2,6 @@
 .env
 .env.*
 *.local.md
+node_modules/
+dist/
+.local/

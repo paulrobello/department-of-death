@@ -2,7 +2,7 @@
 
 > Gary says the last intern automated his own job in fifteen seconds. He's still here. Someone has to sign for the machine.
 
-Design proposal for **Department of Death**. The first 24 purchases below form a playable-sized balance specification. The larger chart is a roadmap. No runtime or audio assets are included.
+The first 24 purchases define the playable Intake desk in **Department of Death**. The larger chart is a roadmap.
 
 ## First shift
 

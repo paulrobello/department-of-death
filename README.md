@@ -30,8 +30,12 @@ Listen to single clicks, rapid bursts and sustained play with automation running
 
 Use Suno for cheerful instructional-film music with pizzicato strings, dry brass and an occasional unsettling turn. Leave space for the stamp.
 
-## Status
+## Play Intake locally
 
-Concept and visual reference only. The planned destination is GitHub Pages at `death.pardev.net`. There is no playable build yet.
+Install Bun, Git, ImageMagick and pre-commit. Run `bun install --frozen-lockfile`, then `make dev` and open [the desk](http://127.0.0.1:4319/). Use the same browser and origin to keep the save. For an independent shift, use a separate browser profile. The planned public destination is GitHub Pages at `death.pardev.net`.
 
-Run `make checkall` for document and image checks. Run `make checkall-ci` for the full set including pre-commit scans. Requires Git, ImageMagick and pre-commit.
+Click the stamp or hold Space. Repeat keeps stamping while focused. File Probationary Ink for 10 souls, then choose a stronger stamp or an intern. The full chart shows which forms to file for each goal. Open the shift report to check progress toward 250,000 gross souls. Restructuring is optional.
+
+The first desk includes 24 upgrades, local saves, capped offline income, two permanent department bonuses and [ElevenLabs sounds](docs/audio.md). The [Suno music prompts](docs/suno.md) are ready for owner generation. Music and the rest of the departments are pending.
+
+Run `make checkall` for source checks, type checking and economy tests. `make checkall-ci` also builds the static game in `dist/` and runs pre-commit scans. With the server running and Playwright Chromium installed, `make browser` exercises an isolated shift and saves screenshots in `.local/`. Use `make dev-stop` to stop this checkout's server.

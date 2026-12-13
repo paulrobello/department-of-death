@@ -1,17 +1,50 @@
-.PHONY: checkall checkall-ci lint test pre-commit
+.PHONY: checkall checkall-ci lint test pre-commit build fmt typecheck dev dev-start dev-stop dev-restart browser
+.NOTPARALLEL:
+PORT := 4319
 
-checkall: lint test
+checkall: lint typecheck test
 
 lint:
 	git diff --check
 	git diff --cached --check
 	pre-commit validate-config
+	bunx biome format src/*.ts tests/*.ts src/skills.json tsconfig.json
+	bunx biome lint src/*.ts tests/*.ts
+
+fmt:
+	bunx biome format --write src/*.ts tests/*.ts src/skills.json tsconfig.json
+
+typecheck:
+	bunx tsc --noEmit
 
 test:
 	grep -Fq '(docs/department-of-death.png)' README.md
 	magick docs/department-of-death.png null:
+	bun test tests
+
+build:
+	bunx vite build
+
+dev dev-start:
+	bunx vite --host 127.0.0.1 --port $(PORT) --strictPort
+
+dev-stop:
+	@set -e; pid=$$(lsof -nP -tiTCP:$(PORT) -sTCP:LISTEN || true); \
+	if [ -n "$$pid" ]; then \
+	  test "$$(lsof -a -p "$$pid" -d cwd -Fn | sed -n 's/^n//p')" = "$(CURDIR)" || { echo 'Port belongs to a different directory'; exit 1; }; \
+	  ps -p "$$pid" -o command= | grep -q 'vite' || exit 1; \
+	  kill "$$pid"; \
+	  for i in $$(seq 1 20); do lsof -nP -tiTCP:$(PORT) -sTCP:LISTEN || exit 0; sleep .1; done; \
+	  if [ "$$(lsof -nP -tiTCP:$(PORT) -sTCP:LISTEN)" = "$$pid" ]; then kill -KILL "$$pid"; fi; \
+	  sleep .2; ! lsof -nP -tiTCP:$(PORT) -sTCP:LISTEN; \
+	fi
+
+dev-restart: dev-stop dev
+
+browser:
+	bun tests/browser.ts
 
 pre-commit:
 	pre-commit run --all-files
 
-checkall-ci: checkall pre-commit
+checkall-ci: checkall build pre-commit

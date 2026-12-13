@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#151714">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <title>Department of Death</title>
+  </head>
+  <body>
+    <main id="app">
+      <h1 class="sr">Department of Death</h1>
+      <div id="desk">
+        <div class="masthead" aria-hidden="true"></div>
+        <div class="totals">
+          <div class="bank"><strong id="wallet">0</strong> souls</div>
+          <span id="rate">+0 / sec</span>
+        </div>
+        <section class="office" aria-label="Intake desk">
+          <div class="scene">
+            <div class="illustration">
+              <div class="case">
+                <div id="portrait" aria-hidden="true"></div>
+                <div id="name"></div>
+                <div id="cause"></div>
+              </div>
+              <div class="pad"></div>
+              <button id="stamp" data-testid="stamp" aria-keyshortcuts="Space" aria-label="Stamp certificate">
+                <span class="rubber"><span id="earn"></span></span>
+              </button>
+              <div id="dots" hidden></div>
+              <div id="intern" hidden aria-label="The intern is stamping a separate pile">
+                <span class="intern-stamp"></span><span class="stack"></span>
+              </div>
+              <div id="feedback" aria-hidden="true"></div>
+              <div id="notice" role="status" hidden></div>
+            </div>
+          </div>
+        </section>
+        <section class="intake" aria-label="Intake upgrades">
+          <h2><span class="gear"></span>Intake<span class="gear"></span></h2>
+          <div id="mini"></div>
+          <div id="order"></div>
+          <button id="chart">Full org chart <span aria-hidden="true">↗</span></button>
+        </section>
+      </div>
+      <nav aria-label="Shift controls">
+        <button id="shift"></button>
+        <button id="repeat" aria-pressed="false"></button>
+        <span class="hint">Hold stamp or Space to repeat</span>
+        <button id="archive">Archive</button>
+        <button id="sound" aria-pressed="true"></button>
+      </nav>
+      <dialog id="file" aria-labelledby="heading">
+        <header><h2 id="heading"></h2><strong id="balance"></strong><button id="close">Back to desk</button></header>
+        <div id="contents"></div>
+      </dialog>
+      <div id="blocked" role="alert" hidden>This desk is open in another tab. Close that tab to resume here.</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
