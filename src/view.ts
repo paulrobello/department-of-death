@@ -29,6 +29,8 @@ const text = (id: string, value: string): void => {
 };
 
 const symbols: Record<string, string> = {
+	H1: "stamp",
+	H2: "gears",
 	C1: "megaphone",
 	C2: "filing",
 	J1: "copies",
@@ -97,6 +99,8 @@ function tile(
   </button>`;
 }
 function plot(id: string): [number, number] {
+	if (id === "H1") return [0, 3];
+	if (id === "H2") return [0, 4];
 	if (id === "C1") return [0, 0];
 	if (id === "C2") return [0, 1];
 	if (id === "J1") return [1, 0];
@@ -300,6 +304,20 @@ export function mount(
 				`A${n}`,
 			]),
 		];
+		if (selected.startsWith("H"))
+			ids.splice(
+				0,
+				7,
+				"S",
+				"M1",
+				selected,
+				"A1",
+				"M2",
+				selected === "H1" ? "H2" : "H1",
+				"A2",
+			);
+		else if (tier === 1 && model.holdRate < 4)
+			ids[5] = model.holdRate ? "H2" : "H1";
 		if (/^[CJ]/.test(selected))
 			ids.splice(
 				0,
@@ -449,7 +467,7 @@ export function mount(
 				(
 					r,
 				) => `<article><div><h3>${escapeHtml(r.caseId.replaceAll("-", " "))}</h3><p>${escapeHtml(r.outcome.replaceAll("-", " "))} · +${fmt(r.award)} souls</p></div>
- ${r.returned ? "Referred" : a.returnToSender && !a.pending ? `<div class="buttons"><button data-return="${escapeHtml(r.caseId)}" data-testid="return-to-sender">Return to Sender</button></div>` : ""}</article>`,
+ ${r.returned ? "Referred" : a.returnToSender && !a.pending ? `<div class="referral"><div class="buttons"><button aria-describedby="referral-${r.index}" data-return="${escapeHtml(r.caseId)}" data-testid="return-to-sender">Return to Sender</button></div><p id="referral-${r.index}">Queues this case after the current Intake file. Stamp the amended copy for one extra normal stamp payout. Once per case.</p></div>` : ""}</article>`,
 			)
 			.join("");
 		return `<div class="appeals" data-testid="appeals-floor">
@@ -602,6 +620,12 @@ export function mount(
 		text(
 			"shift",
 			model.payout ? `Restructure · ${model.payout}` : `${model.title} · Shift`,
+		);
+		text(
+			"stamp-hint",
+			model.holdRate
+				? `Hold stamp or Space · ${model.holdRate} stamps/sec`
+				: "Unlock holding with Steady Hand",
 		);
 		text("sound", model.sound ? "Sound on" : "Sound off");
 		text("music", model.music ? "Music on" : "Music off");

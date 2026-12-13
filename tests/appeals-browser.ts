@@ -59,13 +59,24 @@ try {
 		await page.getByTestId("question").click();
 		assert.ok(await page.isVisible(".callback"));
 		await page.click("[data-floor=chart]");
-		assert.equal(await page.locator(".map .node").count(), 27);
+		assert.equal(await page.locator(".map .node").count(), 29);
 		await page.click(".map [data-skill=J1]");
 		assert.equal((await read()).wallet, 375);
 		await page.keyboard.press("Escape");
 		await page.click("#elevator");
 		await page.click("[data-floor=appeals]");
-		await page.getByTestId("return-to-sender").click();
+		const referral = page.getByTestId("return-to-sender");
+		assert.match(
+			await referral.evaluate(
+				(el) =>
+					document.getElementById(el.getAttribute("aria-describedby") ?? "")
+						?.innerText ?? "",
+			),
+			/one extra normal stamp payout/,
+		);
+		await referral.scrollIntoViewIfNeeded();
+		await page.screenshot({ path: `.local/referral-${width}.png` });
+		await referral.click();
 		await page.click("#close");
 		await page.click("#stamp");
 		await page.reload();

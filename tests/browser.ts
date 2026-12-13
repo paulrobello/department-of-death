@@ -74,12 +74,13 @@ try {
 		await page.screenshot({ path: ".local/second.png" });
 		assert.equal(await page.locator("#repeat").isDisabled(), true);
 		await page.keyboard.down("Space");
-		await page.waitForFunction(
-			(k) => JSON.parse(localStorage.getItem(k) ?? "{}").stamps >= 10,
-			saveSlot,
-			{ timeout: 8000 },
-		);
+		await page.waitForTimeout(700);
 		await page.keyboard.up("Space");
+		assert.equal((await read()).stamps, 3);
+		for (let i = 3; i < 10; i++) {
+			await page.waitForTimeout(275);
+			await stamp.click();
+		}
 		assert.ok(await page.locator("#mini .ready[data-skill=S]").isVisible());
 		const mini = page.locator("#mini");
 		const locked = mini.locator("[data-skill=M2]");
@@ -110,7 +111,7 @@ try {
 		await ready();
 		assert.deepEqual((await read()).owned, ["S"]);
 		await page.locator("#chart").click();
-		assert.equal(await page.locator(".map [data-skill]").count(), 24);
+		assert.equal(await page.locator(".map [data-skill]").count(), 26);
 		assert.match(
 			await page.locator(".map [data-skill=A1] .cost").innerText(),
 			/short/i,
@@ -146,6 +147,55 @@ try {
 			),
 		);
 		await page.goto("about:blank");
+		const hold = await browser.newPage();
+		hold.on("pageerror", (err) => errors.push(err.message));
+		await hold.clock.install();
+		await hold.addInitScript(
+			({ saveSlot, saved }) =>
+				localStorage.setItem(saveSlot, JSON.stringify(saved)),
+			{
+				saveSlot,
+				saved: {
+					...fresh(Date.now()),
+					owned: ["S"],
+					wallet: 620,
+					sound: false,
+				},
+			},
+		);
+		await hold.goto(url);
+		await hold.waitForSelector("#blocked", { state: "hidden" });
+		await hold.clock.pauseAt(
+			new Date(await hold.evaluate(() => Date.now() + 1000)),
+		);
+		const count = () =>
+			hold.evaluate(
+				(slot) => JSON.parse(localStorage.getItem(slot) ?? "{}").stamps,
+				saveSlot,
+			);
+		for (const [upgrade, expected] of [
+			["", 1],
+			["H1", 2],
+			["H2", 3],
+			["H2", 4],
+		] as const) {
+			if (upgrade) await hold.locator(`#mini [data-skill=${upgrade}]`).click();
+			await hold.locator("#stamp").hover();
+			const start = await count();
+			await hold.mouse.down();
+			await hold.clock.runFor(6940);
+			await hold.mouse.up();
+			assert.equal((await count()) - start, upgrade ? expected * 7 : 1);
+			await hold.clock.runFor(600);
+			assert.equal((await count()) - start, upgrade ? expected * 7 : 1);
+		}
+		const start = await count();
+		await hold.keyboard.down("Space");
+		await hold.clock.runFor(940);
+		await hold.keyboard.up("Space");
+		assert.equal((await count()) - start, 4);
+		await hold.screenshot({ path: ".local/hold-max.png" });
+		await hold.close();
 		const legacy = await browser.newPage();
 		legacy.on("pageerror", (err) => errors.push(err.message));
 		const old = {

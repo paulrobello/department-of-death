@@ -2,6 +2,7 @@ import { StampRate } from "../src/stamp-rate";
 import { expect, test } from "bun:test";
 import {
 	fresh,
+	holdRate,
 	model,
 	buy,
 	stamp,
@@ -27,7 +28,7 @@ test("first levels require funds and prerequisites and retain their original pay
 	expect(buy(s, "B4")).toBe(false);
 	expect(skills(s).find((n) => n.id === "B4")?.path).toContain("B2");
 	for (const n of catalog.slice(1)) expect(buy(s, n.id)).toBe(true);
-	expect(s.owned.length).toBe(24);
+	expect(s.owned.length).toBe(26);
 	expect(rates(s)).toEqual({ auto: 468.75, manual: 268.75, fifth: 1668.75 });
 	for (let i = 1; i <= 5; i++)
 		expect(stamp(s).amount).toBe(i === 5 ? 1668.75 : 268.75);
@@ -90,7 +91,7 @@ test("every level spends the quoted amount and caps without blocking branches", 
 	const s = fresh(0);
 	s.wallet = 100000000;
 	for (const node of catalog) expect(buy(s, node.id)).toBe(true);
-	expect(skills(s).filter((n) => n.maxLevel > 1)).toHaveLength(18);
+	expect(skills(s).filter((n) => n.maxLevel > 1)).toHaveLength(19);
 	for (const node of catalog) {
 		const info = () => {
 			const item = skills(s).find((n) => n.id === node.id);
@@ -102,18 +103,18 @@ test("every level spends the quoted amount and caps without blocking branches", 
 			expect(next.level).toBe(rank);
 			expect(next.path).toEqual([node.id]);
 			expect(next.price).toBe(node.price * 5 ** rank);
-			const before = rates(s);
+			const before = { ...rates(s), holdRate: holdRate(s) };
 			const money = s.wallet;
 			expect(buy(s, node.id)).toBe(true);
 			expect(s.wallet).toBe(money - next.price);
-			expect(rates(s)).not.toEqual(before);
+			expect({ ...rates(s), holdRate: holdRate(s) }).not.toEqual(before);
 		}
 		const balance = s.wallet;
 		expect(buy(s, node.id)).toBe(false);
 		expect(info().available).toBe(false);
 		expect(s.wallet).toBe(balance);
 	}
-	expect(s.owned.length).toBe(24);
+	expect(s.owned.length).toBe(26);
 	const saved = JSON.parse(JSON.stringify(s));
 	expect(rates(saved)).toEqual(rates(s));
 	saved.manualEarned = 250000;
@@ -147,4 +148,28 @@ test("the displayed stamp rate counts real payouts and expires without changing 
 	tracker.record(7100, 1000);
 	tracker.clear();
 	expect(tracker.perSecond(7200)).toBe(0);
+});
+
+test("held stamping is a shift purchase independent of Repeat and payouts", () => {
+	const s = fresh(0);
+	s.owned = ["S", "A1", "A2"];
+	s.wallet = 620;
+	const payout = rates(s);
+	expect(holdRate(s)).toBe(0);
+	expect(buy(s, "H2")).toBe(false);
+	for (const [id, hz] of [
+		["H1", 2],
+		["H2", 3],
+		["H2", 4],
+	] as const) {
+		expect(buy(s, id)).toBe(true);
+		expect(model(s).holdRate).toBe(hz);
+		expect(rates(s)).toEqual(payout);
+	}
+	expect(s.wallet).toBe(0);
+	const saved = JSON.parse(JSON.stringify(s));
+	expect(holdRate(saved)).toBe(4);
+	saved.manualEarned = 250000;
+	expect(reset(saved)).toBe(true);
+	expect(holdRate(saved)).toBe(0);
 });

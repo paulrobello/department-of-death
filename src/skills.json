@@ -166,5 +166,19 @@
 		"requires": ["F5", "B3"],
 		"price": 25000,
 		"effect": "Also start future runs with B1 and A2"
+	},
+	{
+		"id": "H1",
+		"name": "Steady Hand",
+		"requires": ["S"],
+		"price": 20,
+		"effect": "Hold the stamp or Space for 2 stamps/sec"
+	},
+	{
+		"id": "H2",
+		"name": "Rapid Press",
+		"requires": ["H1"],
+		"price": 100,
+		"effect": "Hold for 3 stamps/sec"
 	}
 ]

@@ -34,7 +34,7 @@ The Department has a backlog that stretches through a giant mouth and disappears
 
 ## Features
 
-* **24 Intake skills** including 18 production upgrades with three or five levels. Each level costs five times the previous price. Level one opens the next branch.
+* **26 Intake skills** including 18 production upgrades with three or five levels. Each level costs five times the previous price. Level one opens the next branch.
 * **Appeals** opens at 1,000 gross souls. Ride the elevator to Floor 4 and rule on a free petition to unlock two local skills and one shared skill. Spend the same souls at either desk.
 * **An interactive org chart** that highlights the prerequisites for a pinned goal.
 * **977,628 name combinations and 2,496 causes of death** after Harold’s opening case. Occasional animal guests file their own paperwork. Look up portraits and last words in the paged archive at 1,000 gross souls.
@@ -54,7 +54,8 @@ See the [progression guide](https://raw.githubusercontent.com/paulrobello/depart
 | Action | Control |
 | --- | --- |
 | Stamp a certificate | Click or tap the stamp, or press Space |
-| Keep stamping | Hold the stamp or Space |
+| Keep stamping | Buy Steady Hand after Probationary Ink for 20 souls. Hold the stamp or Space for two stamps per second. |
+| Speed up holding | Rapid Press raises the rate to three stamps per second for 100 souls and four for another 500. Repeat stays at two. |
 | Preview an upgrade | Hover over it or focus it with Tab |
 | Buy an eligible upgrade | Click, tap or press Enter on the node |
 | Explore the chart | Drag to pan, scroll to zoom and choose Fit to see every branch |

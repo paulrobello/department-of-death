@@ -2,19 +2,19 @@
 
 > Gary says the last intern automated his own job in fifteen seconds. He's still here. Someone has to sign for the machine.
 
-The first 24 skills define the playable Intake desk in **Department of Death**. The larger chart is a roadmap.
+The first 26 skills define the playable Intake desk in **Department of Death**. The larger chart is a roadmap.
 
 ## First shift
 
-Harold Jenkins goes on top of the pile. His last words were “Please remove me from this thread.” One press stamps his form, rolls the counter up by one and slides the next certificate under the same point. Never move the target. Hold the button or Space for two stamps a second while focused. Buying Auto-Stamp also unlocks the hands-free Repeat toggle. Tapping replaces repeat input and can reach four per second. No stacking input sources.
+Harold Jenkins goes on top of the pile. His last words were “Please remove me from this thread.” One press stamps his form, rolls the counter up by one and slides the next certificate under the same point. Never move the target. Each press stamps once until Steady Hand unlocks holding the button or Space. Rapid Press improves held input only. Buying Auto-Stamp also unlocks the hands-free Repeat toggle. Tapping replaces repeat input and can reach four per second. No stacking input sources.
 
-The tenth soul lights up **Probationary Ink**. Gary points out two requisitions. Buy a better stamp and get five souls a hit, or hire an intern and watch a second, smaller stamp start working on its own. The intern handles a separate pile so the player can stop to read a joke. When the stack gets busy, animate batches and keep the manual impact audible over the machinery.
+The tenth soul lights up **Probationary Ink**. Steady Hand becomes available for 20 souls alongside the other requisitions. Buy a better stamp and get five souls a hit, or hire an intern and watch a second, smaller stamp start working on its own. The intern handles a separate pile so the player can stop to read a joke. When the stack gets busy, animate batches and keep the manual impact audible over the machinery.
 
 Keep the desk focused on the next few purchases. Show price, prerequisites and effect on hover or focus. One click or tap on an eligible node buys it immediately. The chart button unfolds a wall-sized org chart with a route back to the current desk. A pinned target highlights missing prerequisites in order. Buying never pauses income. No mandatory popups, random failures or employee chores.
 
 ## Opening chart
 
-Read each row left to right. The bridge at each column needs the matching manual and automatic nodes. B4 also needs B2. The two outside paths are optional.
+Read each row left to right. The bridge at each column needs the matching manual and automatic nodes. B4 also needs B2. The outside paths are optional. The separate hold branch runs from S to H1 to H2. Both purchases reset each shift.
 
 ```text
              F4 ───────── F5 ───── F6 (also B3)
@@ -33,6 +33,8 @@ The table lists level-one prices in souls. Each additional level costs five time
 ID | Requisition | Requires | Souls | Effect
 ---|---|---|---:|---
 S | Probationary Ink | Start | 10 | +1 base per stamp
+H1 | Steady Hand | S | 20 | Hold for two stamps per second
+H2 | Rapid Press | H1 | 100 | Hold for three stamps per second, then four at level two (500 more souls)
 M1 | Rubber of Authority | S | 30 | +3 base per stamp
 M2 | Carbon Copies | M1 | 150 | ×2 manual
 M3 | Cause of Death by Committee | M2 | 750 | Every fifth stamp pays triple
@@ -104,7 +106,7 @@ Automation after 30 stamps | 7:20 | 15:36 | 21:42 | 33:16
 Mixed at 1/s | 1:43 | 5:52 | 9:55 | 15:05
 Mixed at 2/s | 0:57 | 3:30 | 6:14 | 9:43
 
-- Manual buys S then M1 through M6. Holding Space avoids requiring 2,224 individual presses.
+- Manual buys S then M1 through M6. This route assumes separate presses. Buying Steady Hand would change the spending schedule.
 - Automation buys S then A1 through A6. Stop stamping at 15 seconds when A1 is hired. Purchases still require attention. Walking away right then for one hour instead earns 1,800 souls at baseline offline efficiency.
 - Mixed buys S, M1, A1, B1, M2, A2, M3, A3, B2, B3, A4, M4, A5, M5, B4, A6, B5, M6. At two per second, the intern starts at 16.5 seconds and Auto-Stamp at 44.5 seconds.
 
@@ -114,7 +116,7 @@ The mixed route wins on speed. Automation wins on low input. Manual has the fewe
 
 ## How the chart grows
 
-Budget 16 departments of roughly 50 nodes each for an eventual 800-node chart. The opening 24 count toward Intake. Expand in connected neighborhoods. Each new region should change what a stamp does, what happens between stamps or what survives a reset.
+Budget 16 departments of roughly 50 nodes each for an eventual 800-node chart. The opening 26 count toward Intake. Expand in connected neighborhoods. Each new region should change what a stamp does, what happens between stamps or what survives a reset.
 
 Region | Departments | Example rule change
 ---|---|---

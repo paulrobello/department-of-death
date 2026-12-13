@@ -32,7 +32,7 @@ Flat `src/`, no framework. Three-layer split; `src/contract.ts` defines the boun
 - **`src/main.ts` — controller.** Owns the one mutable `State`, the localStorage save slot `department-of-death.intake.v1`, Web Locks-based single-tab ownership (the lock is named after the save slot), the 25 ms tick, hold/repeat cadence, and the visibility lifecycle (suspend on hide, resume + offline settle on show).
 - **`src/view.ts` + `src/chart.ts` — render only.** `mount(Actions)` returns a `render(Model, Feedback)` function; the view never mutates game state. `chart.ts` is the pan/zoom org-chart surface (`bindChart`).
 
-Skill tree is data-driven: `src/skills.json` (24 nodes: id, name, requires, price, effect) plus the `upgrades` map in `game.ts` (per-id level cap and increment text). Price scales ×5 per level. `skills()` computes hover previews by cloning state and applying the hypothetical purchase path.
+Skill tree is data-driven: `src/skills.json` (26 Intake nodes: id, name, requires, price, effect) plus the `upgrades` map in `game.ts` (per-id level cap and increment text). Price scales ×5 per level. `skills()` computes hover previews by cloning state and applying the hypothetical purchase path.
 
 Certificates are deterministic procedural content: `certificate(index, caseSeed)` in `cases.ts` draws names (`names.ts`), causes, last words (`cases.ts` fixed files + `oddities.ts`), and animal guests with inline-SVG portraits (`animals.ts`, `people.ts`). Same index + seed always regenerates the same certificate.
 

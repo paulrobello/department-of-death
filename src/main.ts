@@ -3,6 +3,7 @@ import type { Feedback } from "./contract";
 import {
 	buy,
 	fresh,
+	holdRate,
 	model,
 	reset,
 	type State,
@@ -29,7 +30,8 @@ let active = false,
 	held = false,
 	repeat = false,
 	offline = 0;
-let lastHit = -Infinity,
+let nextHeldHit = 0,
+	lastHit = -Infinity,
 	lastSave = 0,
 	lastRender = 0;
 let releaseLock: (() => void) | undefined;
@@ -84,8 +86,10 @@ const render = mount({
 	press() {
 		if (active) {
 			repeat = false;
-			held = true;
+			const rate = holdRate(state);
+			held = rate > 0;
 			hit();
+			if (held) nextHeldHit = performance.now() + 1000 / rate;
 		}
 	},
 	release() {
@@ -261,7 +265,14 @@ draw();
 start();
 setInterval(() => {
 	if (!active) return;
-	if ((held || repeat) && performance.now() - lastHit >= 500) hit();
+	const nowMs = performance.now();
+	if (repeat && nowMs - lastHit >= 500) hit();
+	else if (held && nowMs >= nextHeldHit && nowMs - lastHit >= 250) {
+		const interval = 1000 / holdRate(state);
+		hit();
+		// Preserve fractional intervals between ticks without replaying missed stamps.
+		nextHeldHit = Math.max(nextHeldHit + interval, nowMs + 250);
+	}
 	const now = Date.now();
 	if (
 		now - lastRender >= 200 &&

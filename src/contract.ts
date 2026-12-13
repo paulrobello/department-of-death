@@ -27,6 +27,7 @@ export interface Model {
 	gross: number;
 	manual: number; // normal payout including override
 	auto: number; // per second
+	holdRate: number;
 	stampRate: number;
 	stamps: number;
 	fifth: number; // fifth stamp payout

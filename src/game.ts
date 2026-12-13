@@ -62,6 +62,7 @@ const upgrades: Record<
 	string,
 	[cap: number, increment: string, maximum: string]
 > = {
+	H2: [2, "Hold for 4 stamps/sec", "Hold for 4 stamps/sec"],
 	S: [5, "+1 base per stamp", "+5 base per stamp"],
 	M1: [5, "+3 base per stamp", "+15 base per stamp"],
 	M2: [3, "+0.5 to the Carbon Copies multiplier", "×3 manual"],
@@ -107,6 +108,9 @@ const upgrades: Record<
 };
 function level(s: State, id: string): number {
 	return s.owned.includes(id) ? 1 + (s.extraLevels?.[id] ?? 0) : 0;
+}
+export function holdRate(s: State): number {
+	return s.owned.includes("H1") ? 2 + level(s, "H2") : 0;
 }
 export function rates(s: State) {
 	const rank = (id: string) => level(s, id);
@@ -371,6 +375,7 @@ export function model(s: State): Model {
 	return {
 		...rates(s),
 		stampRate: 0,
+		holdRate: holdRate(s),
 		wallet: s.wallet,
 		gross: gross(s),
 		stamps: s.stamps,
