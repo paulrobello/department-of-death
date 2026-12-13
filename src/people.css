@@ -27,4 +27,3 @@
  .badges button,.postings button { padding: .2em; font-size: .92em; }
  .forecast { font-size: .94em; }
 }
-.map:has([data-skill=P1]) { grid-template-columns: repeat(8,1fr); min-width: 1140px; }

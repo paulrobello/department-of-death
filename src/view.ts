@@ -132,10 +132,16 @@ function plot(id: string): [number, number] {
 		][n - 1] as [number, number];
 	return [n, id.startsWith("M") ? 1 : id.startsWith("A") ? 3 : 2];
 }
-function tree(skills: Skill[], selected: string, path: string[]): string {
+function tree(
+	map: HTMLElement,
+	skills: Skill[],
+	selected: string,
+	path: string[],
+): string {
 	const personnel = skills.some((s) => s.id === "P1");
 	const columns =
 		7 + Number(personnel) + Number(skills.some((s) => s.id === "L1"));
+	map.style.setProperty("--columns", String(columns));
 	const position = (id: string): [number, number] =>
 		id.startsWith("L")
 			? [columns - 1, id === "L2" ? 1 : id === "L1" ? 2 : 3]
@@ -395,11 +401,20 @@ export function mount(
 		get("review").innerHTML = order(skill(preview || selected), true);
 		const list = get("chart-route");
 		list.hidden = !target;
+		const cost = route.reduce((sum, id) => sum + skill(id).price, 0);
 		list.innerHTML = target
-			? `To file ${target.name} · ${fmt(route.reduce((sum, id) => sum + skill(id).price, 0))} souls · ${route.map((id) => `<button data-skill="${id}">${skill(id).name}</button>`).join(" › ")}`
+			? `To file ${target.name} · ${fmt(cost)} souls · ${route.map((id) => `<button data-skill="${id}">${skill(id).name}</button>`).join(" › ")}`
 			: "";
+		if (target && route.length > 1) {
+			if (target.pathReady) {
+				list.insertAdjacentHTML(
+					"beforeend",
+					` <button id="file-path" data-cost="${cost}" ${model.wallet < cost ? "disabled" : ""}>Buy path · ${fmt(cost)} souls</button>`,
+				);
+			} else list.append(" · Complete the required floor orientations first.");
+		}
 		const map = get("chart-map");
-		map.innerHTML = tree(model.skills, preview || selected, route);
+		map.innerHTML = tree(map, model.skills, preview || selected, route);
 		updateShortfalls();
 	}
 	function updateShortfalls(): void {
@@ -424,7 +439,7 @@ export function mount(
 		const { departments, packages } = model;
 		const summary =
 			departments.length === 2
-				? "Both departments are open. Manual and automatic rates are 4×. Extra packages stay banked."
+				? "Both departments are open. Intake has a 4× base multiplier. Unspent packages stay banked."
 				: "Each department costs one package and permanently doubles manual and automatic rates. Open both for 4×.";
 		const options = (["Records", "Personnel"] as const).map((name) => {
 			const open = departments.includes(name);
@@ -437,7 +452,8 @@ export function mount(
 				<p class="department-help" id="help-${name}">${help}</p>`;
 		});
 		return `<h3>Departments · ${fmt(packages)} package${packages === 1 ? "" : "s"}</h3>
-			<div class="buttons departments">${options.join("")}<p class="department-help" id="help-departments">${summary}</p></div>`;
+			<div class="buttons departments">${options.join("")}<p class="department-help" id="help-departments">${summary}</p></div>
+${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3><p>Spend one package to add 25 percentage points to one Intake bonus. Repeat as often as you like. Funding cannot be moved.</p><div class="buttons">${(["stamp", "auto"] as const).map((id) => `<button data-fund="${id}" ${packages ? "" : "disabled"}>${id === "stamp" ? "Stamping" : "Automation"}<br>+${model.funding[id] * 25}% → +${(model.funding[id] + 1) * 25}%</button>`).join("")}</div></section>` : ""}`;
 	}
 	function shift(): string {
 		const { title, packages, payout, departments, skills, lastShift } = model;
@@ -621,6 +637,10 @@ export function mount(
 	}
 	function updateNumbers(): void {
 		const wallet = Math.floor(model.wallet);
+		const batch = document.getElementById(
+			"file-path",
+		) as HTMLButtonElement | null;
+		if (batch) batch.disabled = wallet < Number(batch.dataset.cost);
 		const value = short(wallet);
 		text("wallet", value);
 		get("wallet").style.fontSize = `${Math.min(10.3, 46 / value.length)}cqw`;
@@ -723,7 +743,11 @@ export function mount(
 		get("intern").hidden = model.auto === 0;
 		text(
 			"shift",
-			model.payout ? `Restructure · ${model.payout}` : `${model.title} · Shift`,
+			model.packages
+				? `Shift · ${fmt(model.packages)} package${model.packages === 1 ? "" : "s"}`
+				: model.payout
+					? `Restructure · ${model.payout}`
+					: `${model.title} · Shift`,
 		);
 		text(
 			"stamp-hint",
@@ -907,6 +931,14 @@ export function mount(
 						: "[data-logo][aria-pressed=true]",
 				)
 				?.focus({ preventScroll: true });
+			return;
+		}
+		if (button.id === "file-path" && pinned) {
+			actions.buyPath(pinned);
+			return;
+		}
+		if (button.dataset.fund === "stamp" || button.dataset.fund === "auto") {
+			actions.invest(button.dataset.fund);
 			return;
 		}
 		if (button.dataset.poster) {

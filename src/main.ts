@@ -6,6 +6,8 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	buyPath,
+	invest,
 	applyMail,
 	choosePoster,
 	hire,
@@ -155,6 +157,15 @@ const render = mount({
 			text: posters[id].name,
 		});
 	},
+	buyPath(id) {
+		change(() => buyPath(state, id), { type: "buy", id });
+	},
+	invest(fund) {
+		change(() => invest(state, fund), {
+			type: "notice",
+			text: "Permanent funding approved.",
+		});
+	},
 	buy(id) {
 		change(() => buy(state, id), { type: "buy", id });
 	},
@@ -190,7 +201,7 @@ const render = mount({
 			},
 			{
 				type: "notice",
-				text: "Position eliminated. Welcome back, intern.",
+				text: "Position eliminated. Open Shift to spend your packages.",
 			},
 		);
 	},
@@ -283,6 +294,7 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.funding ??= { stamp: 0, auto: 0 };
 					restored.uniform ??= state.uniform;
 					restored.mail ??= newMailroom();
 					restored.mailEarned ??= 0;

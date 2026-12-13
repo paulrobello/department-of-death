@@ -22,11 +22,14 @@ export interface Skill {
 	available: boolean; // prerequisites met, below cap
 	affordable: boolean; // available and funded
 	preview: string; // rate change
+	pathReady: boolean;
 	path: string[]; // missing IDs in order including self
 }
 export type Department = "Records" | "Personnel";
 import type { Edit, Mailroom } from "./mailroom";
+export type Fund = "stamp" | "auto";
 export interface Model {
+	funding: Record<Fund, number>;
 	mail: Mailroom;
 	mailRate: number;
 	mailEarned: number;
@@ -90,6 +93,8 @@ export interface Actions {
 	uniform(value: Uniform): void;
 	poster(id: Poster): void;
 	buy(id: string): void;
+	buyPath(id: string): void;
+	invest(fund: Fund): void;
 	newGame(): boolean;
 	reset(): void; // view confirms first
 	unlock(department: Department): void;

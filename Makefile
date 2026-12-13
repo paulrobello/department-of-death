@@ -54,6 +54,7 @@ browser: build
 	bun tests/appeals-browser.ts
 	bun tests/people-browser.ts
 	bun tests/mail-browser.ts
+	bun tests/funding-browser.ts
 	bun tests/posters-browser.ts
 	bun tests/uniform-browser.ts
 	bun tests/pause-browser.ts

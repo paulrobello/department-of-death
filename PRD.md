@@ -64,7 +64,7 @@ Intake starts active. Merely viewing a room never counts as participation. Orien
 - Credit each award once to the spendable balance and to gross shift income. Attribute it to one source and one category, active or automatic. Keep the Intake manual and automatic breakdown available. Show occasional case awards separately from sustained production.
 - Deduct a purchase once from the shared balance. Gross income, promotion eligibility and earned package thresholds never fall when spending. Retain fractional earnings internally and display whole spendable souls.
 - Severance Packages retain their specific purpose of permanent access. Evidence, furniture, staff traits and discoveries are progress or collectibles. No floor introduces its own required skill currency.
-- Settle elapsed production at the old rate before a change takes effect. Recheck access, prerequisites, level cap and funds together at purchase. A failed purchase changes nothing. A pinned goal reserves no funds.
+- Settle elapsed production at the old rate before a change takes effect. Recheck access, prerequisites, level cap and funds together at purchase. A failed purchase changes nothing. A pinned goal reserves no funds. Buy path purchases the missing prerequisites and target together only when all required activities are unlocked and the full price is affordable.
 - Leaving Intake releases held input. Explicit Repeat may continue while the game is visible and focused, with a persistent stop control. Space elsewhere operates the focused control. Pause all gameplay, audio, animation and income while unfocused, hidden or closed.
 - Background production runs once per producer regardless of which screen is mounted. Active choices never resolve themselves. A completed expedition can wait indefinitely for its report to be opened.
 
@@ -205,7 +205,7 @@ Inside, let the player examine abandoned desks, interview a forgotten employee a
 
 The first package is earned at 250,000 gross souls in a shift. Each fourfold threshold adds one more, so 1 million earns two and 4 million earns three. Accepting is voluntary. Show the exact payout, losses, retained progress and next threshold before confirmation. A declined offer stays available.
 
-Each of Records and Personnel costs one package once and doubles both existing Intake rates, giving ×4 together. Bank unused packages. Do not silently apply these multipliers again to department payouts or introduce a second charge to enter a purchased room.
+Each of Records and Personnel costs one package once and doubles both existing Intake rates, giving ×4 together. Bank unused packages or, once both departments are open, spend each on a permanent 25 percentage point boost to Intake stamping or automation. Do not silently apply these multipliers again to department payouts or introduce a second charge to enter a purchased room.
 
 | On confirmation | Required behavior |
 | --- | --- |

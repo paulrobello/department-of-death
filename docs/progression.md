@@ -10,7 +10,7 @@ Harold Jenkins goes on top of the pile. His last words were “Please remove me 
 
 The tenth soul lights up **Probationary Ink**. Steady Hand becomes available for 20 souls alongside the other requisitions. Buy a better stamp and get five souls a hit, or hire an intern and watch a second, smaller stamp start working on its own. The intern handles a separate pile so the player can stop to read a joke. When the stack gets busy, animate batches and keep the manual impact audible over the machinery.
 
-Keep the desk focused on the next few purchases. Show price, prerequisites and effect on hover or focus. One click or tap on an eligible node buys it immediately. The chart button unfolds a wall-sized org chart with a route back to the current desk. A pinned target highlights missing prerequisites in order. Buying never pauses income. No mandatory popups, random failures or employee chores.
+Keep the desk focused on the next few purchases. Show price, prerequisites and effect on hover or focus. One click or tap on an eligible node buys it immediately. The chart button unfolds a wall-sized org chart with a route back to the current desk. A pinned target highlights missing prerequisites in order. Buy path spends the exact sum for the pinned goal and missing prerequisites in one transaction. A missing orientation or insufficient funds blocks the entire purchase. Buying never pauses income. No mandatory popups, random failures or employee chores.
 
 ## Opening chart
 
@@ -139,7 +139,7 @@ Gross souls | Desk change | Gary's notice
 
 The first reset awards one **Severance Package** at 250,000 gross. Award one more at each fourfold threshold within that run (1 million, 4 million, 16 million…). Preview the next threshold, permanent unlocks and exact losses. Require confirmation. Reset wallet, gross, manual count and run nodes. Preserve archive, settings, permanent filings, highest title and unopened packages. Apply inherited nodes in prerequisite order without counting their prices as earnings.
 
-Spend one package to open **Records** or **Personnel** permanently. Either also grants ×2 to both rates on future shifts, applied after the chart and before override. Owning both gives ×4 total. Records leads toward batching. Personnel leads toward independent desks. The other remains available next reset. Further packages can be banked. Later spending and thresholds beyond these two departments need playtesting.
+Spend one package to open **Records** or **Personnel** permanently. Either also grants ×2 to both rates on future shifts, applied after the chart and before override. Owning both gives ×4 total. Records leads toward batching. Personnel leads toward independent desks. The other remains available next reset. After both open, the player can bank spare packages or spend them on Permanent Funding in Shift. Each package adds 25 percentage points to the selected Intake branch, stamping or automation. Two packages in one branch give +50%. Funding survives restructuring and cannot be transferred. It applies before overrides and excludes flat additions, staff, Mailroom and Appeals.
 
 ## Timing checks
 

@@ -7,7 +7,7 @@ import {
 	amendment,
 } from "./appeals";
 import { intakeFile } from "./cases";
-import type { Department, Model, Skill } from "./contract";
+import type { Department, Model, Skill, Fund } from "./contract";
 import catalog from "./skills.json";
 
 import {
@@ -33,6 +33,7 @@ import {
 import type { Uniform } from "./uniform";
 import { dispatch, inspect, newMailroom, type Mailroom } from "./mailroom";
 export interface State {
+	funding: Record<Fund, number>;
 	mail: Mailroom;
 	mailEarned: number;
 	uniform: Uniform;
@@ -58,6 +59,7 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		funding: { stamp: 0, auto: 0 },
 		mail: newMailroom(),
 		mailEarned: 0,
 		staff: newStaff(),
@@ -163,6 +165,7 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 		2 ** s.departments.length;
 	const hung = s.posters.hung;
 	const base =
+		(1 + s.funding.stamp / 4) *
 		(hung === "deadline" ? 1.25 : 1) *
 		(1 + rank("S") + 3 * rank("M1") + 2 * rank("B1")) *
 		(1 + bonus("M2", 1, 0.5)) *
@@ -170,6 +173,7 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 		(1 + bonus("M5", 3, 1)) *
 		multiplier;
 	const auto =
+		(1 + s.funding.auto / 4) *
 		(hung === "spirit" ? 1.25 : 1) *
 		(rank("A1") +
 			3 * rank("A2") +
@@ -343,7 +347,12 @@ export function skills(s: State): Skill[] {
 			owned: [...s.owned],
 			extraLevels: { ...s.extraLevels },
 		};
-		for (const id of missing) advance(future, id);
+		let pathReady = true;
+		for (const id of missing) {
+			const step = nodes.get(id);
+			if (!step || !offer(future, step).available) pathReady = false;
+			advance(future, id);
+		}
 		const after = rates(future);
 		const effect =
 			next.owned && next.maxLevel > 1
@@ -369,10 +378,31 @@ export function skills(s: State): Skill[] {
 			...node,
 			...next,
 			effect,
+			pathReady,
 			path: missing,
 			preview: preview || effect,
 		};
 	});
+}
+export function buyPath(s: State, id: string): boolean {
+	const route = path(s, id);
+	if (route.length < 2) return false;
+	const next = { ...s, owned: [...s.owned], extraLevels: { ...s.extraLevels } };
+	if (!route.every((step) => buy(next, step))) return false;
+	s.wallet = next.wallet;
+	s.owned = next.owned;
+	return true;
+}
+export function invest(s: State, fund: Fund): boolean {
+	if (
+		s.departments.length !== 2 ||
+		s.packages < 1 ||
+		!(fund === "stamp" || fund === "auto")
+	)
+		return false;
+	s.packages--;
+	s.funding[fund]++;
+	return true;
 }
 export function choosePoster(s: State, id: Poster): boolean {
 	if (!Object.hasOwn(posters, id) || s.posters.hung === id) return false;
@@ -546,6 +576,7 @@ export function model(s: State): Model {
 		...production(s),
 		mail: s.mail,
 		mailEarned: s.mailEarned,
+		funding: s.funding,
 		staff: s.staff,
 		uniform: s.uniform,
 		posters: s.posters,

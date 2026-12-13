@@ -36,12 +36,12 @@ The Department has a backlog that stretches through a giant mouth and disappears
 
 * **26 Intake skills** including 18 production upgrades with three or five levels. Each level costs five times the previous price. Level one opens the next branch.
 * **Appeals** opens at 1,000 gross souls. Ride the elevator to Floor 4 and rule on a free petition to unlock two local skills and one shared skill. Spend the same souls at either desk.
-* **An interactive org chart** that highlights the prerequisites for a pinned goal.
+* **An interactive org chart** highlights prerequisites for a pinned goal. Buy the whole path at the listed price once every required room is active.
 * **977,628 name combinations and 2,496 causes of death** after Harold’s opening case. Occasional animal guests file their own paperwork. Look up portraits and last words in the paged archive at 1,000 gross souls.
 * **Mailroom** opens on B1 at 10,000 gross souls. Fill the gap with a belt, test the route, then apply it. Route a second stream to the teal bin with a splitter. The last working route keeps earning while you edit.
 * **Personnel** opens on Floor 3 after spending a Severance Package in Shift. Assign Mabel for free, hire specialists and preview each move before confirming. The first assignment opens training.
 * **Private office** opens at Junior Reaper. Earn five collectibles, pick three to display and save the arrangement. Staff and trophies survive restructuring.
-* **Corporate restructuring** with permanent bonuses from Records and Personnel.
+* **Corporate restructuring** with permanent bonuses from Records and Personnel. Once both are open, reinvest spare packages in stamping or automation.
 * **An animated office** inspired by 1960s safety posters. Keep an eye on the coffee.
 
 ## How to Play
@@ -54,7 +54,7 @@ Stamp ten certificates to afford **Probationary Ink**. Then choose between **Rub
 
 Once you have an intern, spend 250 souls on **Auto-Stamp** to unlock hands-free Repeat and add three souls per second. At 250,000 gross souls, open your shift report to review an optional reset. Spending souls on upgrades never reduces your gross earnings.
 
-See the [progression guide](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/progression.md) for the complete chart and reset rules.
+See the [review notes](docs/reviewer-feedback.md) for the playthrough feedback behind the changes. See the [progression guide](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/progression.md) for the complete chart and reset rules.
 
 ## Controls
 
