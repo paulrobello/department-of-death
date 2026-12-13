@@ -129,6 +129,26 @@ const render = mount({
 	buy(id) {
 		change(() => buy(state, id), { type: "buy", id });
 	},
+	newGame() {
+		if (!active) return false;
+		const next = fresh(Date.now());
+		next.music = state.music;
+		next.sound = state.sound;
+		try {
+			localStorage.setItem(saveSlot, JSON.stringify(next));
+		} catch {
+			return false;
+		}
+		writable = true;
+		held = repeat = false;
+		lastHit = -Infinity;
+		stampRate.clear();
+		state = next;
+		lastSave = next.time;
+		music.setCue("desk");
+		draw({ type: "new-game" });
+		return true;
+	},
 	reset() {
 		held = repeat = false;
 		change(

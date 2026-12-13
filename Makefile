@@ -54,6 +54,7 @@ browser: build
 	bun tests/appeals-browser.ts
 	bun tests/people-browser.ts
 	bun tests/pause-browser.ts
+	bun tests/new-game-browser.ts
 	bun tests/version-browser.ts
 	bun tests/install-browser.ts
 	bun tests/manifest-browser.ts

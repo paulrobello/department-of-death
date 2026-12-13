@@ -438,6 +438,8 @@ export function mount(
 			});
 			return `<div class="records"><div class="buttons"><button id="newer" ${archiveEnd >= model.archive.length ? "disabled" : ""}>Newer</button><button id="older" ${from ? "" : "disabled"}>Older</button></div><p>Files ${fmt(from + 1)}–${fmt(archiveEnd)}</p>${entries.join("")}</div>`;
 		}
+		if (page === "new-game")
+			return '<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff and office rewards.</p><p>Sound and music settings stay. This cannot be undone.</p><p id="restart-error" role="alert" hidden>Could not save a new game. Your current game is unchanged.</p><div class="buttons"><button id="cancel-new-game">Keep playing</button><button class="danger" id="confirm-new-game">Erase and start over</button></div></div>';
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
       <p>Keep your archive, title, settings, packages, departments, staff and office. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
       <p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
@@ -469,7 +471,7 @@ export function mount(
     ${departmentOptions()}`
 				: ""
 		}
-    </div>`;
+    <div class="restart"><button id="new-game">New game…</button></div></div>`;
 	}
 	function elevatorPage(): string {
 		const a = model.appeals;
@@ -559,21 +561,23 @@ export function mount(
 		dialog.className = name;
 		text(
 			"heading",
-			name === "personnel"
-				? "Personnel · Floor 3"
-				: name === "private-office"
-					? "Private office"
-					: name === "chart"
-						? model.appeals.unlocked
-							? "Department · Org chart"
-							: "Intake · Org chart"
-						: name === "archive"
-							? "Case archive"
-							: name === "appeals"
-								? "Appeals · Floor 4"
-								: name === "elevator"
-									? "Elevator"
-									: "Shift report",
+			name === "new-game"
+				? "New game"
+				: name === "personnel"
+					? "Personnel · Floor 3"
+					: name === "private-office"
+						? "Private office"
+						: name === "chart"
+							? model.appeals.unlocked
+								? "Department · Org chart"
+								: "Intake · Org chart"
+							: name === "archive"
+								? "Case archive"
+								: name === "appeals"
+									? "Appeals · Floor 4"
+									: name === "elevator"
+										? "Elevator"
+										: "Shift report",
 		);
 		refresh();
 		if (!dialog.open) dialog.showModal();
@@ -603,12 +607,34 @@ export function mount(
 		}
 	}
 	function render(modelNow: Model, event?: Feedback): void {
+		if (
+			model &&
+			((modelNow.title === "Unpaid Intern" && model.title !== modelNow.title) ||
+				event?.type === "new-game")
+		) {
+			page = "";
+			dialog.close();
+			get("contents").replaceChildren();
+			selected = "S";
+			centered = false;
+			preview = goalChoice = pinned = signature = lastCase = "";
+			manualMusicCue = "automatic";
+			archiveEnd = 0;
+			noticeTimer?.cancel();
+			get("notice").hidden = true;
+			get("feedback").replaceChildren();
+		}
 		const previousTitle = model?.title;
 		const previousWallet = Math.floor(model?.wallet);
 		const acquiredDesk = model?.blocked && !modelNow.blocked;
 		if (acquiredDesk) signature = "";
 		model = modelNow;
-		if (!acquiredDesk && previousTitle && previousTitle !== model.title) {
+		if (
+			event?.type !== "new-game" &&
+			!acquiredDesk &&
+			previousTitle &&
+			previousTitle !== model.title
+		) {
 			actions.musicCue("promotion");
 			notify(`Promotion granted · ${model.title}`);
 		}
@@ -903,6 +929,16 @@ export function mount(
 				break;
 			case "repeat":
 				actions.toggleRepeat();
+				break;
+			case "new-game":
+				open("new-game");
+				get("cancel-new-game").focus();
+				break;
+			case "cancel-new-game":
+				open("shift");
+				break;
+			case "confirm-new-game":
+				if (!actions.newGame()) get("restart-error").hidden = false;
 				break;
 			case "reset":
 				open("confirm");

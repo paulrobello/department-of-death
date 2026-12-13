@@ -75,6 +75,8 @@ When a new build arrives during a shift, choose **Reload** to save and switch bu
 
 ## Saving Progress
 
+**Shift → New game** offers a separate confirmation to erase all progress in this browser and start again with Harold. Sound and music preferences stay. Use Corporate Restructuring to keep permanent progress instead.
+
 Progress saves in your browser. Use the same browser profile and site address to resume. Local development and the public site have separate saves. Only one tab can run a shift at a time. The whole game pauses when the page loses focus. You earn no souls while the game is hidden, unfocused or closed. Return to resume passive production.
 
 ## Development

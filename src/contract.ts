@@ -72,6 +72,7 @@ export interface Actions {
 	toggleMusic(): void;
 	musicCue(cue: MusicCue): void;
 	buy(id: string): void;
+	newGame(): boolean;
 	reset(): void; // view confirms first
 	unlock(department: Department): void;
 	hire(clerk: Clerk): void;
@@ -85,6 +86,7 @@ export interface Actions {
 	ui(): void; // UI sound
 }
 export type Feedback =
+	| { type: "new-game" }
 	| { type: "stamp"; amount: number; critical: boolean }
 	| { type: "buy"; id: string }
 	| { type: "notice"; text: string };
