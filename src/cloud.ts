@@ -8,13 +8,15 @@ import { fresh, model, type State } from "./game";
 import { posterIds } from "./posters";
 
 const messages: Record<Status, string> = {
+	deleteFailed:
+		"Couldn’t confirm deletion. You’re still connected. Check your connection and try again.",
 	guest: "Play on this device or sign in to sync. Owner preview only.",
 	busy: "Checking employee records…",
 	offline:
 		"Couldn’t sync. Your local game is safe. Check your connection and allow sign-in popups.",
 	expired: "Google session changed. Sign in again to resume syncing.",
 	denied: "Cloud saves are in private testing. You can keep playing locally.",
-	ready: "Linked to Google",
+	ready: "Linked to Google · Checks for changes every 30 seconds while playing",
 	changed: "Another device saved first. Sync again to compare.",
 	conflict: "Choose which progress to keep. This replaces the other copy.",
 	invalid: "This save is incompatible or too large. Sync stopped.",
@@ -133,8 +135,9 @@ export function setupCloud(
 				if (saves.other) controls.push(button("cloud", "Use cloud save"));
 			} else if (saves.connected && status !== "expired" && status !== "denied")
 				controls.push(button("sync", "Sync now"));
-			if (saves.connected || status === "logoutFailed")
-				controls.push(button("logout", "Sign out"));
+			if (status === "logoutFailed")
+				controls.push(button("retry", "Retry sign out"));
+			else if (saves.connected) controls.push(button("logout", "Sign out"));
 		}
 		const date = (time: number) => new Date(time).toLocaleString();
 		const history =
@@ -153,7 +156,30 @@ export function setupCloud(
 	function act(command: string) {
 		if (!active()) return;
 		if (command === "signin") void saves.signIn();
-		else if (command === "logout") void saves.signOut();
+		else if (
+			command === "logout" ||
+			command === "delete" ||
+			command === "cancel"
+		) {
+			const section = document.getElementById("cloud");
+			if (!section) return;
+			if (command === "cancel") section.innerHTML = panel();
+			else if (command === "logout")
+				section.innerHTML = `<h3>Sign out of cloud saves?</h3>
+ <p>Your game stays on this device. Other apps using this session may also sign out.</p>
+ <div class="buttons"><button data-cloud="cancel">Cancel</button><button data-cloud="keep">Keep cloud save &amp; sign out</button><button class="danger" data-cloud="delete">Delete cloud save…</button></div>`;
+			else
+				section.innerHTML = `<h3>Delete cloud save?</h3>
+ <p>This permanently deletes your Department of Death cloud save and all its recovery copies. Local games and your Google account stay intact.</p>
+ <div class="buttons"><button data-cloud="cancel">Cancel</button><button class="danger" data-cloud="confirm-delete">Delete &amp; sign out</button></div>`;
+			section
+				.querySelector<HTMLButtonElement>(
+					command === "cancel" ? "[data-cloud=logout]" : "[data-cloud=cancel]",
+				)
+				?.focus();
+		} else if (command === "keep" || command === "retry") void saves.signOut();
+		else if (command === "confirm-delete")
+			void saves.signOut({ deleteCloud: true });
 		else if (command === "sync") void saves.sync();
 		else if (command === "cloud" || command === "local")
 			void saves.resolve(command);
@@ -169,6 +195,7 @@ export function setupCloud(
 	setInterval(() => {
 		if (
 			active() &&
+			!document.querySelector("dialog[open] #cloud [data-cloud=cancel]") &&
 			saves.connected &&
 			["ready", "offline"].includes(saves.status)
 		)

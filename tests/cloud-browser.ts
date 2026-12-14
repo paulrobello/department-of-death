@@ -19,6 +19,7 @@ const saved = {
 	sound: false,
 	music: false,
 };
+let failDelete = true;
 let denied = false,
 	requests = 0;
 let remote: {
@@ -93,6 +94,11 @@ async function routeRequest(
 			txn?: { steps?: Array<{ op?: string; doc?: Record<string, unknown> }> };
 		};
 		const step = body.txn?.steps?.at(-1);
+		if (step?.op === "delete") {
+			if (failDelete) return cors(route, {}, 503);
+			remote = null;
+			return cors(route, { results: [null, null] });
+		}
 		if (step?.op === "insert" && step.doc) {
 			remote = {
 				_id: "save-1",
@@ -173,7 +179,37 @@ try {
 	await b.page.click("[data-cloud='sync']");
 	await b.page.waitForSelector("[data-cloud=sync]");
 	await b.page.click("[data-cloud='logout']");
-	await b.page.waitForSelector("[data-cloud='signin']");
+	await b.page.click("[data-cloud=delete]");
+	await b.page.locator("#cloud").scrollIntoViewIfNeeded();
+	await b.page.screenshot({ path: ".local/cloud-delete.png" });
+	await b.page.click("[data-cloud=cancel]");
+	assert.ok(b.account.signedIn && remote);
+	await b.page.click("[data-cloud=logout]");
+	await b.page.click("[data-cloud=keep]");
+	await b.page.waitForSelector("[data-cloud=signin]");
+	assert.ok(!b.account.signedIn && remote);
+	await a.page.bringToFront();
+	const remove = async () => {
+		await a.page.click("[data-cloud=logout]");
+		await a.page.click("[data-cloud=delete]");
+		await a.page.click("[data-cloud=confirm-delete]");
+	};
+	await remove();
+	await a.page.getByText(/Couldn’t confirm deletion/).waitFor();
+	assert.ok(a.account.signedIn && remote);
+	failDelete = false;
+	await remove();
+	await a.page.waitForSelector("[data-cloud=signin]");
+	assert.equal(remote, null);
+	assert.equal(a.account.signedIn, false);
+	assert.equal(
+		await a.page.evaluate(
+			(slot) => JSON.parse(localStorage.getItem(slot) ?? "{}").stamps,
+			saveSlot,
+		),
+		144,
+	);
+	await b.page.bringToFront();
 	denied = true;
 	await b.page.click("[data-cloud='signin']");
 	await b.page.getByText(/Cloud saves are in private testing/).waitFor();
@@ -187,7 +223,9 @@ try {
 	);
 	await contextA.close();
 	await contextB.close();
-	console.log("Cloud upload, divergent-device choice, sync and logout passed");
+	console.log(
+		"Cloud upload, divergent-device choice, sync, cancellation, retention, failed and confirmed deletion passed",
+	);
 } finally {
 	await browser.close();
 }

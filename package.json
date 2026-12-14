@@ -5,7 +5,7 @@
   "dependencies": {
     "@fontsource/anton": "5.3.1",
     "@fontsource/barlow-condensed": "5.3.1",
-    "@paulrobello/game-saves": "git+https://github.com/paulrobello/par-game-saves.git#d0744f71d7820cb45b647eb8bcb26c0338d01dd8"
+    "@paulrobello/game-saves": "git+https://github.com/paulrobello/par-game-saves.git#ab32b79d56ff3137a7f3a9939eca1594fe3cb16a"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
