@@ -19,6 +19,8 @@ The full chart contains **81 distinct skills in 19 department trees**. A joint s
 
 ## First shift
 
+After uniform selection, the Intake tutorial advances on your first stamp, at 10 souls and as you buy the opening upgrades. Use Next or Back to read at your own pace. Open Shift to replay Intake or switch off automatic tutorials. Each floor, the Elevator, the org chart, Shift and the archive have their own Tutorial button. Skipping or finishing closes just that lesson. This browser remembers your place separately from the game save. Reading a lesson never spends souls or substitutes for a floor’s first assignment.
+
 Harold Jenkins goes on top of the pile. His last words were “Please remove me from this thread.” One press stamps his form, rolls the counter up by one and slides the next certificate under the same point. Never move the target. Each press stamps once until Steady Hand unlocks holding the button or Space. Rapid Press improves held input only. Buying Auto-Stamp also unlocks the hands-free Repeat toggle. Tapping replaces repeat input and can reach four per second. No stacking input sources.
 
 The tenth soul lights up **Probationary Ink**. Steady Hand becomes available for 20 souls alongside the other requisitions. Buy a better stamp and get five souls a hit, or hire an intern and watch a second, smaller stamp start working on its own. The intern handles a separate pile so the player can stop to read a joke. When the stack gets busy, animate batches and keep the manual impact audible over the machinery.

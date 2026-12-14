@@ -10,7 +10,7 @@ The campaign runs through P7, with eight optional expansion floors in P8–P15. 
 
 ## 1. Current game
 
-**Department of Death** is a single-player incremental comedy for desktop and mobile browsers. The player stamps procedurally generated certificates, earns souls, hires help and spends earnings on an interactive org chart. The opening joke is also the tutorial. After choosing a visor and mug logo, the player starts with Harold Jenkins on the desk.
+**Department of Death** is a single-player incremental comedy for desktop and mobile browsers. The player stamps procedurally generated certificates, earns souls, hires help and spends earnings on an interactive org chart. An optional Intake tutorial follows the first stamps and purchases. Every floor offers a replayable walkthrough alongside its live controls. After choosing a visor and mug logo, the player starts with Harold Jenkins on the desk.
 
 | System | Playable today |
 | --- | --- |

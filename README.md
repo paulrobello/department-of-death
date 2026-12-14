@@ -18,6 +18,8 @@
 
 Gary hands you a rubber stamp and an unpaid internship. Your first case is Harold Jenkins. He replied all.
 
+The Intake tutorial follows your first stamps and purchases. Choose **Skip tutorial** to play on your own. In **Shift**, replay **Intake tutorial** or turn **Auto tutorials** off. Every floor has a **Tutorial** button to review its assignment while you work.
+
 1. Choose a visor and mug logo, then stamp ten certificates. Buy **Probationary Ink** for 10 souls.
 2. Spend 30 souls on **Rubber of Authority** for stronger stamps, 40 on an **Unpaid Intern** for passive income, or 20 on **Steady Hand** to hold the stamp down. You can buy all three.
 3. Open **Shift** to see your earnings and unfinished work. Your wallet is what you can spend. Promotions use gross souls earned this shift, so buying upgrades never delays a promotion.

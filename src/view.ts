@@ -1,3 +1,4 @@
+import { training } from "./training";
 import { lift } from "./cutaway";
 import { hostStrip } from "./hosts";
 import "./hosts.css";
@@ -463,6 +464,11 @@ export function mount(
 		lastCase = "";
 	let noticeTimer: Animation | undefined;
 	const dialog = get<HTMLDialogElement>("file");
+	const lessons = training(
+		get("desk-lesson"),
+		get("room-lesson"),
+		get("tutorial"),
+	);
 
 	const skill = (id: string): Skill => {
 		const s = model.skills.find((item) => item.id === id);
@@ -714,7 +720,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			["divine-audit", "18 · Divine Audit"],
 			["executive-suite", "19 · Executive Suite"],
 		] as const;
-		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div id="pending-work">${pendingWork(model)}</div><div class="audio-settings">
+		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div id="pending-work">${pendingWork(model)}</div>${lessons.settings()}<div class="audio-settings">
     <div class="buttons"><button id="shift-sound"></button><button id="shift-music"></button></div>
     <label>Soundtrack <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><small id="audio-note">Sound is the master switch for music and effects.</small></div>
     ${actions.cloud ? `<section id="cloud" aria-label="Cloud saves">${actions.cloud.panel()}</section>` : ""}
@@ -997,6 +1003,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			elevator: "Elevator",
 		};
 		text("heading", titles[name] ?? "Shift report");
+		lessons.visit(name, entries[name], model);
 		refresh();
 		if (!dialog.open) dialog.showModal();
 		if (entry) focusSkill(entry);
@@ -1093,6 +1100,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		const acquiredDesk = model?.blocked && !modelNow.blocked;
 		if (acquiredDesk) signature = "";
 		model = modelNow;
+		lessons.update(model, event);
 		applyUniform(model.uniform);
 		hangPoster(get("wall-poster"), model.posters.hung);
 		if (event?.type === "welcome") open("uniform");
@@ -1410,6 +1418,11 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			model.blocked
 		)
 			return;
+		if (button.dataset.lesson) {
+			if (button.dataset.lesson === "restart") dialog.close();
+			lessons.click(button);
+			return;
+		}
 		if (button.dataset.cloud) {
 			actions.cloud?.act(button.dataset.cloud);
 			return;

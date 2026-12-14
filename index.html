@@ -152,6 +152,7 @@
           <button id="chart">Full org chart <span aria-hidden="true">↗</span></button>
         </section>
       </div>
+      <section class="lesson" id="desk-lesson" aria-label="Intake tutorial" hidden></section>
       <nav aria-label="Shift controls">
         <button id="shift"></button>
         <button id="elevator" aria-label="Open elevator">Elevator</button>
@@ -162,7 +163,8 @@
         <button id="sound" aria-pressed="true"></button>
       </nav>
       <dialog id="file" aria-labelledby="heading">
-        <header><h2 id="heading"></h2><strong id="balance"></strong><button id="close">Back to desk</button></header>
+        <header><h2 id="heading"></h2><strong id="balance"></strong><button id="tutorial" data-lesson="toggle" aria-controls="room-lesson" hidden>Tutorial</button><button id="close">Back to desk</button></header>
+        <section class="lesson" id="room-lesson" aria-label="Floor tutorial" hidden></section>
         <button id="stop-repeat" hidden>Stop Repeat</button>
         <div id="contents"></div>
       </dialog>

@@ -1,0 +1,30 @@
+.lesson {
+  display: flex; align-items: center; justify-content: space-between; gap: 1em;
+  flex: none; padding: .55em var(--margin, 1em); color: var(--ink);
+  background: var(--grain), #ffe898; border-bottom: 3px solid var(--ink);
+  font: 800 clamp(16px, 1.25vw, 20px)/1.18 var(--type);
+}
+.lesson h3 { display: flex; align-items: center; gap: .5em; font: 400 1.18em/1.2 var(--display); }
+.lesson h3 span { flex: none; padding: .1em .4em; color: white; background: #9b291c; font: 800 .86em var(--type); }
+.lesson p { max-width: 78ch; margin-top: .25em; }
+.lesson-goal { display: block; margin-top: .3em; font-size: .94em; color: #004c34; }
+.lesson-actions { display: flex; align-items: center; gap: .5em; flex: none; }
+.lesson button, #tutorial { min-height: 44px; padding: 0 .65em; }
+.lesson button:first-child, #tutorial { text-decoration: underline; text-underline-offset: .18em; }
+.lesson button:last-child { background: var(--green); color: white; border: 2px solid var(--ink); min-width: 4.4em; }
+#tutorial { color: var(--gold); }
+#room-lesson { max-height: 35svh; overflow: auto; }
+@media (min-width: 821px) {
+  #app:has(#desk-lesson:not([hidden])) { width: min(var(--safe-width), max(850px, (var(--safe-height) - 166px) * 1672 / 941)); }
+}
+@media (max-width: 740px) {
+  .lesson { align-items: stretch; flex-direction: column; gap: .35em; padding: .5em .75em; }
+  .lesson-actions { justify-content: flex-end; }
+  .lesson button:first-child { margin-right: auto; }
+  dialog header:has(#tutorial:not([hidden])) { display: grid; grid-template-columns: 1fr auto auto; gap: 0 .4em; }
+  #heading { grid-column: 1; }
+  #balance { grid-column: 1; text-align: left; }
+  #tutorial, #close { grid-row: 1 / 3; }
+  #tutorial { grid-column: 2; }
+  #close { grid-column: 3; }
+}
