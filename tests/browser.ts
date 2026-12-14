@@ -338,6 +338,8 @@ try {
 		await copies.press("Enter");
 		assert.equal(await funds(), 1670);
 		await funded.locator(".map [data-skill=M3]").tap();
+		assert.equal(await funds(), 1670);
+		await funded.locator(".map [data-skill=M3]").tap();
 		assert.equal(await funds(), 920);
 		await funded.locator(".map [data-skill=A1]").click();
 		assert.ok(await funded.locator("#repeat").isDisabled());

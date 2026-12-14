@@ -59,9 +59,7 @@ try {
 			.locator("#mini .node")
 			.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-skill")));
 	const initial = await layout();
-	await press("#mini [data-skill=H2]");
-	await page.waitForTimeout(580);
-	await release();
+	await page.tap("#mini [data-skill=H2]");
 	assert.equal(await page.textContent("#order h3"), "Rapid Press");
 	assert.equal(await wallet(), 500);
 	for (const [root, description, id, name, cost] of [
@@ -71,8 +69,8 @@ try {
 		if (root === ".map") await page.tap("#chart");
 		const selector = `${root} .node[data-skill=${id}]`;
 		const before = await wallet();
-		await press(selector);
-		await page.waitForTimeout(680);
+		await page.tap(selector);
+		assert.match(await page.innerText(description), /tap again to buy/i);
 		assert.equal(await page.locator(`${description} h3`).textContent(), name);
 		assert.equal(await page.evaluate(() => getSelection()?.toString()), "");
 		assert.ok(
@@ -81,9 +79,8 @@ try {
 				return rect.top >= 0 && rect.bottom <= innerHeight + 1;
 			}),
 		);
-		await page.screenshot({ path: `.local/hold-preview-${id}.png` });
-		await release();
-		await page.waitForTimeout(100);
+		await page.screenshot({ path: `.local/tap-preview-${id}.png` });
+		assert.equal(await page.getAttribute(selector, "aria-current"), "true");
 		assert.equal(await wallet(), before);
 		await page.tap(selector);
 		assert.equal(await wallet(), before - cost);
@@ -91,6 +88,9 @@ try {
 			assert.deepEqual(await layout(), initial);
 			assert.equal(await page.textContent("#order h3"), name);
 			await page.tap("#mini [data-skill=H1]");
+			assert.equal(await wallet(), 470);
+			await page.tap("#mini [data-skill=H1]");
+			assert.equal(await wallet(), 450);
 			assert.equal(await page.textContent("#order h3"), "Steady Hand");
 			assert.deepEqual(await layout(), initial);
 		}
@@ -113,9 +113,11 @@ try {
 	await page.tap("#mini [data-skill=M1]");
 	assert.deepEqual(await layout(), branch);
 	assert.equal(await page.textContent("#order h3"), "Rubber of Authority");
+	assert.equal(await wallet(), 300);
+	await page.tap("#mini [data-skill=M1]");
 	assert.equal(await wallet(), 150);
 	console.log(
-		"Touch preview, selection suppression, release, tap and drag passed",
+		"Touch preview, second-tap purchase, locked skills, stable layout and drag passed",
 	);
 } finally {
 	await browser.close();

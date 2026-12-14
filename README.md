@@ -63,9 +63,9 @@ See the [review notes](docs/reviewer-feedback.md) for the playthrough feedback b
 | Stamp a certificate | Click or tap the stamp, or press Space |
 | Keep stamping | Buy Steady Hand after Probationary Ink for 20 souls. Hold the stamp or Space for two stamps per second. |
 | Speed up holding | Rapid Press raises the rate to three stamps per second for 100 souls and four for another 500. Repeat stays at two. |
-| Preview an upgrade | Touch and hold for a preview without buying, hover with a mouse, or focus with Tab |
+| Preview an upgrade | Tap once on a touchscreen, hover with a mouse, or focus with Tab |
 | Change the desk tree | Select a skill in the full chart. Buying on the desk keeps the layout in place. |
-| Buy an eligible upgrade | Click, tap or press Enter on the node |
+| Buy an eligible upgrade | Tap the selected skill again, click with a mouse, or press Enter |
 | Explore the chart | Drag to pan, scroll to zoom and choose Fit to see every branch |
 | Check affordability | Red shows how many more souls you need. Green means you can buy now. |
 | Plan an upgrade path | Open the full org chart and choose Pin goal |

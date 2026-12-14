@@ -278,6 +278,7 @@ export function mount(
 	let manualMusicCue: "automatic" | import("./music").MusicCue = "automatic";
 	let selected = "S",
 		deskChoice = "",
+		tapped = "",
 		centered = false,
 		preview = "",
 		goalChoice = "",
@@ -311,7 +312,7 @@ export function mount(
 				: "";
 		return `<div class="request">
       <h3>${s.name}</h3>
-      <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}</p>
+      <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}${tapped === s.id && s.affordable ? " · Tap again to buy" : ""}</p>
       <p>${s.effect}${rates}</p>
       <small>${s.id.startsWith("L") && !model.mail.live ? "File a Mailroom route · " : ""}${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
     </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
@@ -586,6 +587,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		updateNumbers();
 	}
 	function open(name: string): void {
+		tapped = "";
 		preview = "";
 		goalChoice = "";
 		actions.release();
@@ -848,6 +850,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 	}
 	bindStamp(actions);
 	dialog.onclose = () => {
+		tapped = "";
 		if (!dialog.open) {
 			actions.musicCue(
 				manualMusicCue === "automatic" ? "desk" : manualMusicCue,
@@ -875,57 +878,18 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		if (node) showPreview(node);
 	}
 	const app = get("app");
-	let touch:
-		| { pointer: number; x: number; y: number; timer: number }
-		| undefined;
-	let inspected = "";
-	function cancelHold(): void {
-		if (touch) window.clearTimeout(touch.timer);
-		touch = undefined;
-	}
+	let touching = false;
 	app.addEventListener("pointerdown", (event) => {
-		cancelHold();
-		inspected = "";
-		if (
-			event.pointerType !== "touch" ||
-			!event.isPrimary ||
-			model.blocked ||
-			!(event.target instanceof Element)
-		)
-			return;
-		const node = event.target.closest<HTMLButtonElement>(".node");
-		const id = node?.dataset.skill;
-		if (!node || !id) return;
-		const full = dialog.open;
-		touch = {
-			pointer: event.pointerId,
-			x: event.clientX,
-			y: event.clientY,
-			timer: window.setTimeout(() => {
-				if (model.blocked || dialog.open !== full) return;
-				const button = (
-					full ? dialog : get("mini")
-				).querySelector<HTMLButtonElement>(`.node[data-skill="${id}"]`);
-				if (!button) return;
-				inspected = id;
-				if (full) goalChoice = id;
-				else deskChoice = id;
-				showPreview(button);
-				get(full ? "review" : "order").scrollIntoView({ block: "nearest" });
-			}, 450),
-		};
+		touching = event.pointerType === "touch";
+		if (!touching) tapped = "";
 	});
-	app.addEventListener("pointermove", (event) => {
-		if (
-			touch?.pointer === event.pointerId &&
-			Math.hypot(event.clientX - touch.x, event.clientY - touch.y) >= 5
-		)
-			cancelHold();
+	app.addEventListener("keydown", () => {
+		touching = false;
+		tapped = "";
 	});
-	window.addEventListener("pointerup", cancelHold);
-	window.addEventListener("pointercancel", cancelHold);
-	window.addEventListener("blur", cancelHold);
-	document.addEventListener("visibilitychange", cancelHold);
+	window.addEventListener("blur", () => {
+		tapped = "";
+	});
 	app.addEventListener("contextmenu", (event) => {
 		if (event.target instanceof Element && event.target.closest(".node"))
 			event.preventDefault();
@@ -958,11 +922,6 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			model.blocked
 		)
 			return;
-		if (inspected && button.dataset.skill === inspected && event.detail) {
-			inspected = "";
-			event.preventDefault();
-			return;
-		}
 		if (
 			(page === "mailroom" && mail.click(button)) ||
 			((page === "personnel" || page === "private-office") &&
@@ -1005,17 +964,31 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			return;
 		}
 		const { skill: id, pin, unlock } = button.dataset;
+		const node = id && button.classList.contains("node");
+		const firstTap = node && touching && tapped !== id;
+		if (!node) tapped = "";
 		if (id && button.closest("#mini")) deskChoice = id;
 		if (id && button.closest(".map")) {
 			deskChoice = "";
 			centered = true;
 			selected = id;
-			if (!skill(id).affordable) {
+			if (firstTap || !skill(id).affordable) {
 				renderMini();
 				updateShortfalls();
 			}
 		}
-		if (id && button.classList.contains("node") && skill(id).affordable) {
+		if (id && firstTap) {
+			tapped = id;
+			preview = "";
+			goalChoice = "";
+			showPreview(button);
+			get(dialog.open ? "review" : "order").scrollIntoView({
+				block: "nearest",
+			});
+			actions.ui();
+			return;
+		}
+		if (id && node && skill(id).affordable) {
 			actions.buy(id);
 			return;
 		}

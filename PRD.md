@@ -17,7 +17,7 @@ Section 1 describes the original Intake baseline. The playable game now includes
 | Intake | Click, tap or press Space. After Probationary Ink, Steady Hand (20 souls) unlocks holding at two stamps per second. Rapid Press raises it to three (100 souls) and four (500 more). Auto-Stamp unlocks hands-free Repeat. Manual input replaces Repeat. The intern works a separate pile. |
 | Certificates | Seeded names, portraits, causes, last words and occasional animal guests. The archive reconstructs old cases in pages. |
 | Skills | 26 Intake nodes. Manual, automatic, combined and optional paths. Production nodes have three or five levels. Each additional level costs five times the previous price. Level one meets prerequisites. |
-| Planning | Preview effects and prices, pan and zoom, fit the chart, pin a goal and see missing prerequisites. Buy an eligible node in one action. |
+| Planning | Preview effects and prices, pan and zoom, fit the chart, pin a goal and see missing prerequisites. On touchscreens, tap to inspect and tap the selected node again to buy. A mouse click or Enter buys an eligible upgrade immediately. |
 | Earnings | Start at one soul per stamp. First upgrade costs ten. The desk rate combines automatic income with recent stamp payouts. Spending reduces the wallet only. |
 | Promotions | At 1,000 gross souls, Junior Reaper opens the archive. At 10,000, Senior Reaper gets a shift breakdown. At 50,000, Acting Supervisor previews restructuring. At 250,000, restructuring becomes available. |
 | Restructuring | Optional reset awards Severance Packages. Records and Personnel provide permanent Intake bonuses. Personnel also opens Floor 3. The Records investigation room is planned for P4. |

@@ -50,7 +50,7 @@ social:
 
 browser: build
 	bun tests/browser.ts
-	bun tests/hold-preview-browser.ts
+	bun tests/tap-preview-browser.ts
 	bun tests/music-browser.ts
 	bun tests/appeals-browser.ts
 	bun tests/people-browser.ts
