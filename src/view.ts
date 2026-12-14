@@ -277,6 +277,7 @@ export function mount(
 	let archiveEnd = 0;
 	let manualMusicCue: "automatic" | import("./music").MusicCue = "automatic";
 	let selected = "S",
+		deskChoice = "",
 		centered = false,
 		preview = "",
 		goalChoice = "",
@@ -316,7 +317,7 @@ export function mount(
     </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
-		const target = skill((!page && preview) || selected);
+		const target = skill((!page && preview) || deskChoice || selected);
 		let tier = Number(selected.slice(1)) || 1;
 		if (selected[0] === "F") tier = plot(selected)[0];
 		tier = Math.min(tier, 5);
@@ -350,8 +351,10 @@ export function mount(
 				selected === "H1" ? "H2" : "H1",
 				"A2",
 			);
-		else if (tier === 1 && model.holdRate < 4)
-			ids[5] = model.holdRate ? "H2" : "H1";
+		else if (selected === "S" && !centered) {
+			ids[2] = "H1";
+			ids[5] = "H2";
+		}
 		if (/^[CJ]/.test(selected))
 			ids.splice(
 				0,
@@ -678,6 +681,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			dialog.close();
 			get("contents").replaceChildren();
 			selected = "S";
+			deskChoice = "";
 			centered = false;
 			preview = goalChoice = pinned = signature = lastCase = "";
 			manualMusicCue = "automatic";
@@ -782,22 +786,8 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		if (event?.type === "stamp") impact(event.amount, event.critical);
 		if (event?.type === "notice") notify(event.text);
 		if (event?.type === "buy" && event.id === pinned) pinned = "";
-		if (
-			event?.type === "buy" ||
-			(!signature && !centered && skill(selected).owned)
-		) {
-			preview = "";
-			goalChoice = "";
-			if (event?.type === "buy" && event.id !== selected) centered = false;
-			const next = centered ? selected : pinned ? skill(pinned).path[0] : null;
-			selected =
-				next ||
-				model.skills
-					.filter((s) => s.available)
-					.sort(
-						(a, b) => Number(a.owned) - Number(b.owned) || a.price - b.price,
-					)[0]?.id ||
-				"S";
+		if (event?.type === "buy") {
+			preview = goalChoice = "";
 		}
 		const key = [
 			centered,
@@ -884,7 +874,65 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		const node = event.target.closest<HTMLButtonElement>(".node");
 		if (node) showPreview(node);
 	}
-	get("app").addEventListener("pointerover", inspect);
+	const app = get("app");
+	let touch:
+		| { pointer: number; x: number; y: number; timer: number }
+		| undefined;
+	let inspected = "";
+	function cancelHold(): void {
+		if (touch) window.clearTimeout(touch.timer);
+		touch = undefined;
+	}
+	app.addEventListener("pointerdown", (event) => {
+		cancelHold();
+		inspected = "";
+		if (
+			event.pointerType !== "touch" ||
+			!event.isPrimary ||
+			model.blocked ||
+			!(event.target instanceof Element)
+		)
+			return;
+		const node = event.target.closest<HTMLButtonElement>(".node");
+		const id = node?.dataset.skill;
+		if (!node || !id) return;
+		const full = dialog.open;
+		touch = {
+			pointer: event.pointerId,
+			x: event.clientX,
+			y: event.clientY,
+			timer: window.setTimeout(() => {
+				if (model.blocked || dialog.open !== full) return;
+				const button = (
+					full ? dialog : get("mini")
+				).querySelector<HTMLButtonElement>(`.node[data-skill="${id}"]`);
+				if (!button) return;
+				inspected = id;
+				if (full) goalChoice = id;
+				else deskChoice = id;
+				showPreview(button);
+				get(full ? "review" : "order").scrollIntoView({ block: "nearest" });
+			}, 450),
+		};
+	});
+	app.addEventListener("pointermove", (event) => {
+		if (
+			touch?.pointer === event.pointerId &&
+			Math.hypot(event.clientX - touch.x, event.clientY - touch.y) >= 5
+		)
+			cancelHold();
+	});
+	window.addEventListener("pointerup", cancelHold);
+	window.addEventListener("pointercancel", cancelHold);
+	window.addEventListener("blur", cancelHold);
+	document.addEventListener("visibilitychange", cancelHold);
+	app.addEventListener("contextmenu", (event) => {
+		if (event.target instanceof Element && event.target.closest(".node"))
+			event.preventDefault();
+	});
+	app.addEventListener("pointerover", (event) => {
+		if (event.pointerType !== "touch") inspect(event);
+	});
 	get("app").addEventListener("focusin", inspect);
 	get("contents").addEventListener("pointerout", (event) => {
 		if (!goalChoice || !(event.target instanceof Element)) return;
@@ -910,6 +958,11 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			model.blocked
 		)
 			return;
+		if (inspected && button.dataset.skill === inspected && event.detail) {
+			inspected = "";
+			event.preventDefault();
+			return;
+		}
 		if (
 			(page === "mailroom" && mail.click(button)) ||
 			((page === "personnel" || page === "private-office") &&
@@ -952,7 +1005,9 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			return;
 		}
 		const { skill: id, pin, unlock } = button.dataset;
+		if (id && button.closest("#mini")) deskChoice = id;
 		if (id && button.closest(".map")) {
+			deskChoice = "";
 			centered = true;
 			selected = id;
 			if (!skill(id).affordable) {
@@ -972,7 +1027,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 					goalChoice = skill(id).level === skill(id).maxLevel ? "" : id;
 				return;
 			}
-			preview = "";
+			preview = deskChoice = "";
 			selected = id;
 			centered = true;
 			renderMini();
@@ -987,8 +1042,9 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			goalChoice = "";
 			pinned = pinned === pin ? "" : pin;
 			if (pinned) {
-				centered = false;
-				selected = skill(pin).path[0] || pin;
+				centered = true;
+				deskChoice = "";
+				selected = pin;
 			}
 			render(model);
 			return;
@@ -1062,6 +1118,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 				page = "";
 				dialog.close();
 				selected = "S";
+				deskChoice = "";
 				centered = false;
 				pinned = "";
 				signature = "";
