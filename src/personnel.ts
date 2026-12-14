@@ -76,6 +76,10 @@ export const trophies = {
 	clock: ["Overtime clock", "Reach Senior Reaper"],
 	cup: ["Staff mug", "Fulfil a clerk’s ambition"],
 	ghost: ["Office ghost", "Hire Kevin"],
+	commendation: ["Divine Audit medallion", "Earn the auditor's commendation"],
+	seal: ["Status quo wax seal", "Preserve the department"],
+	bell: ["Relief bell", "Reform the department"],
+	lantern: ["Public lantern", "Disclose the department"],
 } as const;
 export type Trophy = keyof typeof trophies;
 export type Shelf = (Trophy | null)[];

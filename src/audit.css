@@ -1,0 +1,13 @@
+.audit {padding:var(--margin);}
+.audit .floor-banner {justify-content:space-between;align-items:center;}
+.audit h3 {font:400 1.4em var(--display);text-transform:uppercase;margin:.6em 0 .25em;}
+.audit p {margin:.55em 0;}
+.audit-sample {padding:.65em;background:var(--ink);color:var(--gold);}
+.audit-hint {color:#862218;}
+.audit .buttons {flex-wrap:wrap;margin:.7em 0;}
+.audit .buttons button {flex:auto;min-height:44px;}
+.defenses {display:grid;gap:.4em;}
+.defenses button {min-height:44px;background:var(--green);color:white;padding:.45em;text-align:left;}
+.defenses button:hover {background:#13423d;}
+.audit summary {cursor:pointer;text-decoration:underline;padding:.5em 0;}
+@media(max-width:550px){.audit .floor-banner {font-size:.9em;gap:.3em;}}

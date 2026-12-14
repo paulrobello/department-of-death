@@ -138,6 +138,32 @@ Restructuring returns the coupling, closes the third window and stands any exces
 
 **B4 · Unlisted floor.** Finish all three Records cases or combine the carbon copy from any Appeals ruling with the lift inspection sheet. The elevator keeps this stop permanently. Search the desks and interview Nell in either order to read Directive 04. Revisit any of the three entries from the same floor.
 
+## Management and the final hearing
+
+**Floor 6 · Divine Audit.** Reach Acting Supervisor at 50,000 gross. Take a free snapshot of the stamp ledger, appeal docket and field log. Each finding uses that copy even if the player keeps working or restructures. The first answer activates the tree. A failed defense explains the rule and costs nothing. Each cleared finding awards one permanent commendation, up to three. The first unlocks the medallion and Clerical Immunity.
+
+**Floor 7 · Executive Suite.** Reach Acting Supervisor and own Records and Personnel. Signing the first free policy activates the tree. Start with one slot. Revoke any policy for free. Restructuring keeps the oldest policy still in force and releases the others. The first policy can also be revoked.
+
+| Policy | Intake stamps | Intake automation | Appeals |
+| --- | ---: | ---: | ---: |
+| Stamp first | +25% | −20% | — |
+| Streamlined docket | −15% | +35% | — |
+| Open door | — | −15% | +50% |
+| Clerical immunity | +15% | +15% | −25% |
+
+Add the percentages in each column. Intake modifiers apply before override and flat bonuses. Appeals applies its modifier to the full ruling award and rounds down. Streamlined Docket and Open Door require Coalition Cabinet to run together.
+
+| Skill | Requires | Souls | This shift |
+| --- | --- | ---: | --- |
+| D1 · Preparation Ledger | Answer a finding | 500 | Highlight a relevant clue |
+| D2 · Exemption Desk | D1 | 900 | Dismiss a disputed finding for a missing signature |
+| D3 · Expedited Review | D1 | 1,400 | Automatically open the next finding after a successful defense |
+| E1 · Countersignature | Sign a policy | 1,000 | Open a second slot |
+| E2 · Fine Print | E1 | 1,800 | Halve policy penalties |
+| E3 · Coalition Cabinet | E2 | 3,200 | Open a third slot and allow the conflicting pair |
+
+**Final hearing.** Recover Directive 04 on B4 and call the hearing on Floor 7. No audit award or policy purchase is required. Preview a resolution before signing. Preserve the department for a wax seal, reform it for a relief bell or disclose B4 for a public lantern. Each can be displayed in the private office. Reopen the hearing to change the resolution without losing previous souvenirs. Credits return to the existing game. Only a confirmed new game clears the collection.
+
 ## Personnel and the private office
 
 Spend a Severance Package in Shift to open Floor 3. The existing ×2 Intake bonus applies immediately. Mabel is free. Give her a post to activate training, even at zero souls. Saves that owned Personnel before this update start with training active and no new assignments.
@@ -193,7 +219,7 @@ Gross souls | Desk change | Gary's notice
 ---:|---|---
 1,000 | Junior Reaper. Open the archive and ride the elevator to Appeals. | Your probation has been extended to include death.
 10,000 | Senior Reaper. Show the last shift's manual and automatic earnings separately. | Your replacement has requested an assistant.
-50,000 | Acting Supervisor. Preview the next department and reset payout. | Congratulations. Your desk now faces the other way.
+50,000 | Acting Supervisor. Open Maintenance and Divine Audit. Enter the Executive Suite with both departments. | Congratulations. Your desk now faces the other way.
 250,000 | Offer voluntary Corporate Restructuring. Keep playing indefinitely if declined. | We can finally afford to let you go.
 
 The first reset awards one **Severance Package** at 250,000 gross. Award one more at each fourfold threshold within that run (1 million, 4 million, 16 million…). Preview the next threshold, permanent unlocks and exact losses. Require confirmation. Reset wallet, gross, manual count and run nodes. Preserve archive, settings, permanent filings, highest title and unopened packages. Apply inherited nodes in prerequisite order without counting their prices as earnings.

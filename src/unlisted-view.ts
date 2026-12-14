@@ -1,3 +1,4 @@
+import { resolutions } from "./executive";
 import type { Model } from "./contract";
 import { accessB4, type Lead } from "./unlisted";
 import "./unlisted.css";
@@ -63,6 +64,7 @@ export function leads(m: Model): string {
 export function unlisted(m: Model): string {
 	if (!accessB4(m)) return leads(m);
 	const book = m.mystery;
+	const result = m.executive.ending ? resolutions[m.executive.ending] : null;
 	const choice = book.reading;
 	const label = book.directive
 		? "Directive filed"
@@ -71,10 +73,10 @@ export function unlisted(m: Model): string {
 			: "Inspect both leads";
 	return `<section class="night-file"><div class="floor-banner"><button data-floor="elevator">↑ Elevator</button><span>${label}</span></div>
  ${office(book.directive)}
- <h3>The night shift</h3>
- <p>${m.records.solved >= 3 ? "The log was right. Car 2 stops here for six seconds." : "Gary’s routing stamp matches the missing stop on the inspection sheet."} A clerk is still waiting for relief.</p>
+ <h3>${result?.label ?? "The night shift"}</h3>
+ <p>${result ? result.line : m.records.solved >= 3 ? "The log was right. Car 2 stops here for six seconds." : "Gary’s routing stamp matches the missing stop on the inspection sheet."}</p>
  <div class="buttons">${(["desk", "witness", "directive"] as const).map((id, i) => `<button data-lead="${id}" aria-pressed="${choice === id}" ${i === 2 && !(book.desk && book.witness) ? "disabled" : ""}>${book[id] ? "✓ " : ""}${["Search desks", "Talk to Nell", "Read directive"][i]}</button>`).join("")}</div>
  ${choice ? `<article role="status"><h4>${notes[choice][0]}</h4><p>${notes[choice][1]}</p></article>` : ""}
  <h4>Casebook · ${Number(book.desk) + Number(book.witness) + Number(book.directive)}/3</h4>
- <p>${book.desk ? "Gary has two timecards." : "Whose desks were these?"} ${book.witness ? "Nell handed over her stamp." : "Who kept the office open?"} ${book.directive ? "Directive 04 accounts for the copied certificates. Who signed it? The signature block has been cut away." : "The drawer needs a timecard and a countersignature."}</p></section>`;
+ <p>${book.desk ? "Gary has two timecards." : "Whose desks were these?"} ${book.witness ? "Nell handed over her stamp." : "Who kept the office open?"} ${result ? "The chair signed the resolution. Reopen the hearing upstairs to change it." : book.directive ? "Directive 04 accounts for the copied certificates. Who signed it? The signature block has been cut away." : "The drawer needs a timecard and a countersignature."}</p>${book.directive ? (m.skills.some((s) => s.id === "E1") ? `<div class="buttons"><button data-floor="executive-suite">Executive Suite · ${result ? "Revisit" : "Call"} hearing</button></div>` : "<p>Take Directive 04 upstairs once you reach Acting Supervisor and own Records and Personnel.</p>") : ""}</section>`;
 }

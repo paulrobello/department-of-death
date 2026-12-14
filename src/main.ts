@@ -1,3 +1,5 @@
+import { newAudit } from "./audit";
+import { newExecutive } from "./executive";
 import { newHell, clockRunning } from "./hell";
 import { newMaintenance } from "./maintenance";
 import { newMystery, examine } from "./unlisted";
@@ -12,6 +14,8 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	defend,
+	manage,
 	service,
 	processQueue,
 	operate,
@@ -109,6 +113,12 @@ function floorAction(apply: () => void): void {
 	save();
 }
 const render = mount({
+	audit(action) {
+		floorAction(() => defend(state, action));
+	},
+	govern(action) {
+		floorAction(() => manage(state, action));
+	},
 	repair(action) {
 		floorAction(() => service(state, action));
 	},
@@ -343,6 +353,8 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.audit ??= newAudit();
+					restored.executive ??= newExecutive();
 					restored.maintenance ??= newMaintenance();
 					restored.hell ??= newHell();
 					restored.mystery ??= newMystery();

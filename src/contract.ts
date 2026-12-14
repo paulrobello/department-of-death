@@ -1,3 +1,5 @@
+import type { Audit, AuditAction } from "./audit";
+import type { Executive, ExecutiveAction } from "./executive";
 import type { Maintenance, MaintenanceAction } from "./maintenance";
 import type { Hell, HellAction } from "./hell";
 import type { Mystery } from "./unlisted";
@@ -37,6 +39,8 @@ import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
 import type { Casebook } from "./records";
 export interface Model {
+	audit: Audit;
+	executive: Executive;
 	maintenance: Maintenance;
 	hell: Hell;
 	mystery: Mystery;
@@ -107,6 +111,8 @@ export interface Model {
 	};
 }
 export interface Actions {
+	audit(action: AuditAction): void;
+	govern(action: ExecutiveAction): void;
 	repair(action: MaintenanceAction): void;
 	routeHell(action: HellAction): void;
 	examine(lead: Lead): void;

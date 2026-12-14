@@ -1,0 +1,31 @@
+.suite {padding:var(--margin);}
+.suite .floor-banner {align-items:center;justify-content:space-between;}
+.management-art {display:block;width:100%;height:auto;margin:.65em auto;border:3px solid var(--ink);}
+.suite h3,.suite h4 {font:400 1.45em/1.15 var(--display);text-transform:uppercase;margin:.55em 0 .25em;}
+.suite h4 {font-size:1.15em;margin-top:0;}
+.suite .buttons {flex-wrap:wrap;margin:.6em 0 0;}
+.suite .buttons button,.hearing-call button,.motions button {min-height:44px;flex:auto;}
+.hearing-call {display:flex;align-items:center;gap:.6em;background:#154942;color:var(--paper);padding:.6em;}
+.hearing-call p {flex:1;}
+.hearing-call button,.motions button {background:var(--gold);color:var(--ink);padding:.45em;border:2px solid var(--ink);}
+.docket-note {padding:.45em .6em;background:var(--ink);color:var(--gold);margin:.5em 0;}
+.policy-papers {display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin-top:.8em;}
+.order-paper,.resolution,.credits {background:#fff3cf;border:2px solid var(--ink);padding:.75em;box-shadow:3px 3px #ab8853;}
+.order-paper {display:flex;flex-direction:column;gap:.35em;}
+.order-paper small {display:block;color:#762417;line-height:1.2;}
+.order-paper .buttons {margin-top:auto;padding-top:.35em;}
+.in-force {background:#d3e7c7;}
+.in-force h4:before {content:"✓ ";color:var(--green);}
+.motions {display:grid;gap:.4em;}
+.motions [aria-pressed=true],.suite [data-ratify],.suite [data-floor=intake] {color:white;background:var(--green);}
+.resolution {margin-top:.6em;}
+.credits {text-align:center;border-top:6px solid var(--red);}
+.credits p,.credits h4 {margin:.65em 0;}
+.credits h4 {padding-top:.75em;border-top:2px dashed var(--ink);}
+.credits strong {color:#83231a;}
+@media(max-width:620px){
+ .suite .floor-banner {font-size:.9em;gap:.3em;}
+ .policy-papers {grid-template-columns:1fr;}
+ .hearing-call {display:block;}
+ .hearing-call button {margin-top:.5em;width:100%;}
+}

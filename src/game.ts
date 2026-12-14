@@ -64,6 +64,16 @@ import {
 	type Field,
 	type FieldAction,
 } from "./field";
+import type { Audit, AuditAction } from "./audit";
+import type { Executive, ExecutiveAction } from "./executive";
+import { auditSkills, newAudit, review } from "./audit";
+import {
+	newExecutive,
+	govern,
+	executiveSkills,
+	policyEffects,
+	resolutions,
+} from "./executive";
 import type { Maintenance, MaintenanceAction } from "./maintenance";
 import type { Hell, HellAction } from "./hell";
 import type { Mystery } from "./unlisted";
@@ -71,6 +81,8 @@ import { newMaintenance, maintenanceSkills, repair } from "./maintenance";
 import { newHell, hellSkills, routeHell, advanceHell, resetHell } from "./hell";
 import { newMystery } from "./unlisted";
 export interface State {
+	audit: Audit;
+	executive: Executive;
 	maintenance: Maintenance;
 	hell: Hell;
 	mystery: Mystery;
@@ -110,6 +122,8 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		audit: newAudit(),
+		executive: newExecutive(),
 		maintenance: newMaintenance(),
 		hell: newHell(),
 		mystery: newMystery(),
@@ -238,8 +252,10 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 		(1 + bonus("B3", 0.25, 0.125)) *
 		(1 + bonus("B5", 0.25, 0.125)) *
 		2 ** s.departments.length;
+	const policy = policyEffects(s.executive.signed, s.owned);
 	const hung = s.posters.hung;
 	const base =
+		(1 + policy.manual / 100) *
 		(1 + s.funding.stamp / 4) *
 		(hung === "deadline" ? 1.25 : 1) *
 		(1 + rank("S") + 3 * rank("M1") + 2 * rank("B1")) *
@@ -248,6 +264,7 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 		(1 + bonus("M5", 3, 1)) *
 		multiplier;
 	const auto =
+		(1 + policy.auto / 100) *
 		(1 + s.funding.auto / 4) *
 		(hung === "spirit" ? 1.25 : 1) *
 		(rank("A1") +
@@ -430,6 +447,8 @@ const recordSkills = [
 ];
 const allSkills = [
 	...lifeSkills,
+	...auditSkills,
+	...executiveSkills,
 	...maintenanceSkills,
 	...hellSkills,
 	...fieldSkills,
@@ -446,6 +465,8 @@ function offer(s: State, node: (typeof catalog)[number]) {
 	const available =
 		(!lifeSkills.includes(node) ||
 			(s.departments.length > 0 && s.lives.active)) &&
+		(!auditSkills.includes(node) || (s.highest >= 3 && s.audit.active)) &&
+		(!executiveSkills.includes(node) || (suiteOpen(s) && s.executive.active)) &&
 		(!maintenanceSkills.includes(node) ||
 			(s.highest >= 3 && s.maintenance.active)) &&
 		(!hellSkills.includes(node) ||
@@ -508,7 +529,8 @@ export function skills(s: State): Skill[] {
 			),
 		);
 	if (s.highest >= 2) visible.push(...fieldSkills);
-	if (s.highest >= 3) visible.push(...maintenanceSkills);
+	if (s.highest >= 3) visible.push(...maintenanceSkills, ...auditSkills);
+	if (suiteOpen(s)) visible.push(...executiveSkills);
 	if (s.departments.length) visible.push(...hellSkills);
 	return visible.map((node) => {
 		const next = offer(s, node);
@@ -636,11 +658,52 @@ function hearing(s: State) {
 		bonuses(s.staff.posts, s.owned).appeal +
 		(s.owned.includes("R1") ? 10 * s.records.solved : 0) +
 		(s.posters.hung === "appeal" ? 25 : 0);
-	if (!extra) return petition;
+	const appeal = policyEffects(s.executive.signed, s.owned).appeal;
+	if (!extra && !appeal) return petition;
 	return {
 		...petition,
-		outcomes: petition.outcomes.map((o) => ({ ...o, award: o.award + extra })),
+		outcomes: petition.outcomes.map((o) => ({
+			...o,
+			award: Math.floor(((o.award + extra) * (100 + appeal)) / 100),
+		})),
 	};
+}
+export function suiteOpen(s: State): boolean {
+	return (
+		s.highest >= 3 &&
+		s.departments.includes("Records") &&
+		s.departments.includes("Personnel")
+	);
+}
+export function manage(s: State, action: ExecutiveAction): void {
+	if (suiteOpen(s))
+		govern(
+			s.executive,
+			action,
+			s.owned,
+			s.audit.commendations,
+			s.mystery.directive,
+		);
+}
+export function defend(s: State, action: AuditAction): void {
+	if (s.highest < 3) return;
+	const last = s.appeals.history.at(-1);
+	review(
+		s.audit,
+		action,
+		{
+			stamps: s.stamps,
+			appeals: s.appeals.history.length,
+			lastRuling: last
+				? `${petitionAt(last.index).name} · ${last.outcome}`
+				: "",
+			solved: s.records.solved,
+			trips: s.field.serial,
+			hires: s.staff.hired.length,
+			releases: s.lives.discoveries.length,
+		},
+		s.owned,
+	);
 }
 export function service(s: State, action: MaintenanceAction): void {
 	if (s.highest < 3) return;
@@ -700,6 +763,9 @@ export function assign(s: State, clerk: Clerk, post: Post | null): boolean {
 }
 function earned(s: State): Trophy[] {
 	const items: Trophy[] = [];
+	if (s.audit.commendations > 0) items.push("commendation");
+	for (const ending of s.executive.souvenirs)
+		items.push(resolutions[ending].souvenir);
 	if (s.highest >= 1) items.push("stamp");
 	if (s.records.solved) items.push("ledger");
 	if (s.field.compass) items.push("compass");
@@ -784,6 +850,7 @@ export function reset(s: State): boolean {
 		...(s.mailEarned ? { mail: s.mailEarned } : {}),
 		...(s.appealEarned ? { appeals: s.appealEarned } : {}),
 	};
+	s.executive.signed = s.executive.signed.slice(0, 1);
 	resetHell(s.hell);
 	if (!s.maintenance.elevator && s.maintenance.bypass !== null) {
 		s.maintenance.bypass = null;
@@ -839,6 +906,8 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		audit: s.audit,
+		executive: s.executive,
 		maintenance: s.maintenance,
 		hell: s.hell,
 		mystery: s.mystery,

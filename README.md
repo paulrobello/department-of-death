@@ -46,7 +46,9 @@ The Department has a backlog that stretches through a giant mouth and disappears
 * **Maintenance** opens at Acting Supervisor. Repair a demonstration rig and the lift, then connect training with Field Operations to shorten trips.
 * **Hell** opens with either department. Trade seats for service windows and match complaints for joint hearings.
 * **The missing stop** can be investigated through Records or a combination of Appeals and Maintenance. Keep the evidence through restructuring.
-* **Private office** opens at Junior Reaper. Earn seven collectibles, pick three to display and save the arrangement. Staff and trophies survive restructuring.
+* **Divine Audit** opens at Acting Supervisor. Defend a frozen copy of your decisions in three findings. The first commendation earns a medallion and unlocks Clerical Immunity.
+* **Executive Suite** opens at Acting Supervisor with Records and Personnel. Sign or revoke policies, then bring Directive 04 to the final hearing. Reopen it to see all three endings on one save.
+* **Private office** opens at Junior Reaper. Earn eleven collectibles, pick three to display and save the arrangement. Staff and trophies survive restructuring.
 * **Corporate restructuring** with permanent bonuses from Records and Personnel. Once both are open, reinvest spare packages in stamping or automation.
 * **An animated office** inspired by 1960s safety posters. Keep an eye on the coffee.
 

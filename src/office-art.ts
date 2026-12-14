@@ -2,6 +2,7 @@ const ink = "#191816";
 const paper = "#f7edca";
 const red = "#c83a2b";
 const mustard = "#e4ae32";
+const teal = "#145b58";
 
 function reward(id: string): string {
 	const common = `stroke="${ink}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
@@ -20,6 +21,14 @@ function reward(id: string): string {
 			return `<g ${common} class="reward reward-clock"><circle cx="33" cy="28" r="22" fill="${mustard}"/><circle cx="33" cy="28" r="16" fill="${paper}"/><path d="M33 28V17M33 28l9 5M33 5v-4M6 28H1M60 28h5" fill="none"/><path d="M18 52h30" fill="none"/></g>`;
 		case "cup":
 			return `<g ${common} class="reward reward-cup"><path fill="#e7dfc0" d="M13 18h39v25q-2 10-19 10T14 43Z"/><path fill="${red}" d="M13 18h39v8H13Z"/><path d="M52 25q20-3 15 12-2 7-15 5" fill="none"/><path d="M22 10q-5-7 1-10M34 10q-5-7 1-10" fill="none"/></g>`;
+		case "commendation":
+			return `<g ${common} class="reward reward-commendation"><path fill="${red}" d="M18 5h12v22H18zm19 0h12v22H37z"/><circle cx="33" cy="31" r="22" fill="${mustard}"/><path fill="${paper}" d="m33 16 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/></g>`;
+		case "seal":
+			return `<g ${common} class="reward reward-seal"><path fill="${red}" d="M18 12h30v25l-15 15-15-15z"/><circle cx="33" cy="25" r="10" fill="${mustard}"/><path d="M27 25h12M33 19v12" fill="none"/></g>`;
+		case "bell":
+			return `<g ${common} class="reward reward-bell"><path fill="${mustard}" d="M15 40q2-8 5-11V19q2-14 13-14t13 14v10q3 3 5 11Z"/><path fill="${red}" d="M11 40h44v7H11z"/><circle cx="33" cy="53" r="5" fill="${teal}"/><path d="M33 5V1" fill="none"/></g>`;
+		case "lantern":
+			return `<g ${common} class="reward reward-lantern"><path fill="${mustard}" d="M20 14h26l-4 34H24z"/><path fill="${paper}" d="M25 20h16v19H25z"/><path d="M24 14q0-10 9-10t9 10M16 48h34M30 48v6h6v-6" fill="none"/></g>`;
 		default:
 			return "";
 	}
