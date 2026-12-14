@@ -627,7 +627,8 @@ const nodes = new Map(allSkills.map((n) => [n.id, n]));
 function offer(s: State, node: (typeof catalog)[number]) {
 	const owned = level(s, node.id);
 	const maxLevel = upgrades[node.id]?.[0] ?? 1;
-	const price = node.price * 5 ** Math.min(owned, maxLevel - 1);
+	const rank = Math.min(owned, maxLevel - 1);
+	const price = rank === 0 ? node.price : node.price * 5 * 10 ** (rank - 1);
 	const available =
 		(!lifeSkills.includes(node) ||
 			(s.departments.length > 0 && s.lives.active)) &&

@@ -16,7 +16,7 @@ The campaign runs through P7, with eight optional expansion floors in P8–P15. 
 | --- | --- |
 | Intake | Click, tap or press Space. After Probationary Ink, Steady Hand (20 souls) unlocks holding at two stamps per second. Rapid Press raises it to three (100 souls) and four (500 more). Auto-Stamp unlocks hands-free Repeat. Manual input replaces Repeat. The intern works a separate pile. |
 | Certificates | Seeded names, portraits, causes, last words and occasional animal guests. The archive reconstructs old cases in pages. |
-| Skills | 81 nodes across 19 department trees, including 26 at Intake. Production nodes have three or five levels. Each additional level costs five times the previous price. Level one meets prerequisites. |
+| Skills | 81 nodes across 19 department trees, including 26 at Intake. Production nodes have three or five levels. Level two costs five times the base price. Each level after that costs ten times the previous price. Level one meets prerequisites. |
 | Planning | Preview effects and prices, pan and zoom, fit the chart, pin a goal and see missing prerequisites. On touchscreens, tap to inspect and tap the selected node again to buy. A mouse click or Enter buys an eligible upgrade immediately. |
 | Earnings | Start at one soul per stamp. First upgrade costs ten. The desk rate combines automatic income with recent stamp payouts. Spending reduces the wallet only. |
 | Promotions | At 1,000 gross souls, Junior Reaper opens Appeals, the archive and the private office. Senior Reaper opens six more departments at 10,000. Acting Supervisor opens Maintenance, Divine Audit, Temporal Affairs and Entropy at 50,000. Restructuring becomes available at 250,000. |

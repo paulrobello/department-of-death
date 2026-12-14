@@ -257,7 +257,7 @@ try {
 				state: {
 					...fresh(Date.now()),
 					manualEarned: 250010,
-					wallet: 2000,
+					wallet: 4750,
 					owned: ["S"],
 				},
 			},
@@ -291,7 +291,7 @@ try {
 				(k) => JSON.parse(localStorage.getItem(k) ?? "{}").wallet,
 				saveSlot,
 			);
-		assert.equal(await funds(), 2000);
+		assert.equal(await funds(), 4750);
 		const center = async () =>
 			manual.evaluate((el) => {
 				const b = el.getBoundingClientRect();
@@ -319,15 +319,15 @@ try {
 			Math.abs(panned.x - zoomed.x - 90) < 4 &&
 				Math.abs(panned.y - zoomed.y - 55) < 4,
 		);
-		assert.equal(await funds(), 2000);
+		assert.equal(await funds(), 4750);
 		await manual.click();
 		assert.ok(Math.abs((await center()).width - zoomed.width) < 2);
 		await funded.locator("[data-zoom=fit]").click();
 		await funded.locator("[data-zoom=reset]").click();
-		assert.equal(await funds(), 1970);
+		assert.equal(await funds(), 4720);
 		assert.equal(await manual.locator(".level").innerText(), "1/5");
 		await manual.click();
-		assert.equal(await funds(), 1820);
+		assert.equal(await funds(), 4570);
 		assert.equal(await manual.locator(".level").innerText(), "2/5");
 		const copies = funded.locator(".map [data-skill=M2]");
 		await copies.focus();
@@ -336,9 +336,9 @@ try {
 			"Carbon Copies",
 		);
 		await copies.press("Enter");
-		assert.equal(await funds(), 1670);
+		assert.equal(await funds(), 4420);
 		await funded.locator(".map [data-skill=M3]").tap();
-		assert.equal(await funds(), 1670);
+		assert.equal(await funds(), 4420);
 		await funded.locator(".map [data-skill=M3]").tap();
 		assert.equal(await funds(), 920);
 		await funded.locator(".map [data-skill=A1]").click();

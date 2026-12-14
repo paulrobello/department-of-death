@@ -41,7 +41,7 @@ Read each row left to right. The bridge at each column needs the matching manual
              F1 ───────── F2 ─── F3
 ```
 
-The table lists level-one prices in souls. Each additional level costs five times the previous price. Level one satisfies prerequisites. S, M1, A1–A3, A5 and B1 reach level five. The other multilevel production skills reach level three. Rapid Press has two levels. F1–F3 are single purchases per shift. F4–F6 are permanent. Restructuring removes extra levels, including those on inherited skills. Each + in the prerequisite column means AND. IDs remain stable if the jokes change.
+The table lists level-one prices in souls. Level two costs five times the base price. Each level after that costs ten times the previous price. Level one satisfies prerequisites. S, M1, A1–A3, A5 and B1 reach level five. The other multilevel production skills reach level three. Rapid Press has two levels. F1–F3 are single purchases per shift. F4–F6 are permanent. Restructuring removes extra levels, including those on inherited skills. Each + in the prerequisite column means AND. IDs remain stable if the jokes change.
 
 ID | Requisition | Requires | Souls | Effect
 ---|---|---|---:|---
@@ -50,27 +50,27 @@ H1 | Steady Hand | S | 20 | Hold for two stamps per second
 H2 | Rapid Press | H1 | 100 | Hold for three stamps per second, then four at level two (500 more souls)
 M1 | Rubber of Authority | S | 30 | +3 base per stamp
 M2 | Carbon Copies | M1 | 150 | ×2 manual
-M3 | Cause of Death by Committee | M2 | 750 | Every fifth stamp pays triple
-M4 | Two-Handed Denial | M3 | 3200 | ×2 manual
-M5 | Final Final Notice | M4 | 14000 | ×4 manual
-M6 | The Last Word | M5 | 60000 | Add 6 to the fifth-stamp multiplier
+M3 | Cause of Death by Committee | M2 | 3500 | Every fifth stamp pays triple
+M4 | Two-Handed Denial | M3 | 15000 | ×2 manual
+M5 | Final Final Notice | M4 | 90000 | ×4 manual
+M6 | The Last Word | M5 | 300000 | Add 6 to the fifth-stamp multiplier
 A1 | Unpaid Intern | S | 40 | +1 base per second
 A2 | Auto-Stamp | A1 | 250 | +3 base per second and unlock Repeat
-A3 | Pneumatic Tubes | A2 | 800 | +8 base per second
-A4 | Night Shift | A3 | 2400 | ×2 automatic
-A5 | Graveyard Shift | A4 | 7200 | +36 base per second
-A6 | Mandatory Overtime | A5 | 28800 | ×3 automatic
-B1 | Duplicate Originals | M1 + A1 | 120 | +2 base per stamp and +2 base per second
-B2 | Supervisor Override | M2 + A2 | 900 | Each stamp also pays 0.1 seconds of automatic income
-B3 | Dead Letter Office | M3 + A3 | 3600 | ×1.25 manual and automatic
-B4 | Working Lunch | M4 + A4 + B2 | 18000 | Add 0.1 seconds to each override
-B5 | Payroll Séance | M5 + A5 | 72000 | ×1.25 manual and automatic
+A3 | Pneumatic Tubes | A2 | 1000 | +8 base per second
+A4 | Night Shift | A3 | 3600 | ×2 automatic
+A5 | Graveyard Shift | A4 | 15000 | +36 base per second
+A6 | Mandatory Overtime | A5 | 60000 | ×3 automatic
+B1 | Duplicate Originals | M1 + A1 | 500 | +2 base per stamp and +2 base per second
+B2 | Supervisor Override | M2 + A2 | 5000 | Each stamp also pays 0.1 seconds of automatic income
+B3 | Dead Letter Office | M3 + A3 | 40000 | ×1.25 manual and automatic
+B4 | Working Lunch | M4 + A4 + B2 | 120000 | Add 0.1 seconds to each override
+B5 | Payroll Séance | M5 + A5 | 400000 | ×1.25 manual and automatic
 F1 | Bereavement Leave | A2 | 600 | +1 automatic soul/sec while focused
 F2 | Out of Office Forever | F1 + A4 | 6000 | +5 automatic souls/sec while focused
 F3 | Posthumous Attendance | F2 + A5 | 30000 | +20 automatic souls/sec while focused
-F4 | Advance Directive | M2 | 500 | Start each future run with S owned
-F5 | Pre-Existing Condition | F4 + M4 | 8000 | Also start future runs with M1 and A1
-F6 | Hereditary Position | F5 + B3 | 25000 | Also start future runs with B1 and A2
+F4 | Advance Directive | M2 | 1500 | Start each future run with S owned
+F5 | Pre-Existing Condition | F4 + M4 | 30000 | Also start future runs with M1 and A1
+F6 | Hereditary Position | F5 + B3 | 150000 | Also start future runs with B1 and A2
 
 ## Motivational posters
 
@@ -359,16 +359,16 @@ Simulated from zero in quarter-second intervals using only first levels. Credit 
 
 Route | 1,000 | 10,000 | 50,000 | Reset available
 ---|---:|---:|---:|---:
-Manual at 2/s | 1:08 | 4:45 | 9:33 | 18:32
-Automation after 30 stamps | 7:20 | 15:36 | 21:42 | 33:16
-Mixed at 1/s | 1:43 | 5:52 | 9:55 | 15:05
-Mixed at 2/s | 0:57 | 3:30 | 6:14 | 9:43
+Manual at 2/s | 1:08 | 7:08 | 21:38 | 49:37
+Automation after 30 stamps | 7:20 | 17:08 | 29:14 | 44:16
+Mixed at 1/s | 2:28 | 8:15 | 27:19 | 47:35
+Mixed at 2/s | 1:20 | 4:49 | 16:44 | 30:39
 
 - Manual buys S then M1 through M6. This route assumes separate presses. Buying Steady Hand would change the spending schedule.
 - Automation buys S then A1 through A6. Stop stamping at 15 seconds when A1 is hired. Purchases still require attention. Leaving the page unfocused earns nothing.
-- Mixed buys S, M1, A1, B1, M2, A2, M3, A3, B2, B3, A4, M4, A5, M5, B4, A6, B5, M6. At two per second, the intern starts at 16.5 seconds and Auto-Stamp at 44.5 seconds.
+- Mixed buys S, M1, A1, B1, M2, A2, M3, A3, B2, B3, A4, M4, A5, M5, B4, A6, B5, M6. At two per second, the intern starts at 16.5 seconds and Auto-Stamp at 79 seconds.
 
-A separate two-stamps-per-second simulation with reinvestment reaches the same threshold in 5m 53s. It buys S, M1, A1, S, B1, M1, A1, M2, A2, S, M3, B1, A3, B2, B3, A4, M4, A2, M2, M1, A5, M5, B4, A6, B5 and M6 in order. Repeated IDs buy another level.
+A separate two-stamps-per-second simulation with reinvestment reaches the same threshold in 18m 13s. It buys S, M1, A1, S, B1, M1, A1, M2, A2, S, M3, B1, A3, B2, B3, A4, M4, A2, M2, M1, A5, M5, B4, A6, B5 and M6 in order. Repeated IDs buy another level. At ten minutes the next purchase is Dead Letter Office (40,000 souls) with 33,817 whole souls on hand. At four stamps per second the same route reaches restructuring in 10m 04s.
 
 The mixed route wins on speed. Automation wins on low input. Manual has the fewest decisions while actively stamping. Watch the four-minute wait between A1 and A2 if the player stops immediately. Test whether players discover B1 unaided and whether they choose to keep stamping after A4. If every active player buys the same sequence, revisit bridge prices before expanding.
 

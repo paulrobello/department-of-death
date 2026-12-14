@@ -23,7 +23,7 @@ test("first levels require funds and prerequisites and retain their original pay
 	expect(buy(s, "S")).toBe(true);
 	expect(s.wallet).toBe(0);
 	expect(gross(s)).toBe(10);
-	s.wallet = 1000000;
+	s.wallet = 2_000_000;
 	expect(buy(s, "missing")).toBe(false);
 	expect(buy(s, "B4")).toBe(false);
 	expect(skills(s).find((n) => n.id === "B4")?.path).toContain("B2");
@@ -67,21 +67,26 @@ const mixed = "S M1 A1 B1 M2 A2 M3 A3 B2 B3 A4 M4 A5 M5 B4 A6 B5 M6";
 const reinvest =
 	"S M1 A1 S B1 M1 A1 M2 A2 S M3 B1 A3 B2 B3 A4 M4 A2 M2 M1 A5 M5 B4 A6 B5 M6";
 for (const [route, hz, seconds] of [
-	["S M1 M2 M3 M4 M5 M6", 2, 1112],
-	["S A1 A2 A3 A4 A5 A6", 0, 1996],
-	[mixed, 1, 905],
-	[mixed, 2, 582.5],
-	[reinvest, 2, 352.5],
+	["S M1 M2 M3 M4 M5 M6", 2, 2977],
+	["S A1 A2 A3 A4 A5 A6", 0, 2655.75],
+	[mixed, 1, 2855],
+	[mixed, 2, 1839],
+	[reinvest, 2, 1092.5],
+	[reinvest, 4, 603.5],
 ] as const)
 	test(`first restructuring at ${seconds} seconds`, () => {
 		const s = fresh(0);
 		const queue = route.split(" ");
 		let tick = 0;
-		while (gross(s) < 250000 && tick < 10000) {
+		while (gross(s) < 250000 && tick < 4 * 3600) {
 			tick++;
 			settle(s, tick * 250, false);
-			if (tick % (hz === 1 ? 4 : 2) === 0 && (hz || s.stamps < 30)) stamp(s);
+			if (tick % (4 / (hz || 2)) === 0 && (hz || s.stamps < 30)) stamp(s);
 			while (queue.length && buy(s, queue[0])) queue.shift();
+			if (tick === 600 * 4 && route === reinvest) {
+				expect(queue[0]).toBe(hz === 2 ? "B3" : "B4");
+				expect(model(s).payout).toBe(0);
+			}
 		}
 		expect(tick / 4).toBe(seconds);
 		expect(model(s).payout).toBe(1);
@@ -89,7 +94,7 @@ for (const [route, hz, seconds] of [
 
 test("every level spends the quoted amount and caps without blocking branches", () => {
 	const s = fresh(0);
-	s.wallet = 100000000;
+	s.wallet = 200_000_000;
 	for (const node of catalog) expect(buy(s, node.id)).toBe(true);
 	expect(skills(s).filter((n) => n.maxLevel > 1)).toHaveLength(19);
 	for (const node of catalog) {
@@ -102,7 +107,7 @@ test("every level spends the quoted amount and caps without blocking branches", 
 			const next = info();
 			expect(next.level).toBe(rank);
 			expect(next.path).toEqual([node.id]);
-			expect(next.price).toBe(node.price * 5 ** rank);
+			expect(next.price).toBe(node.price * [1, 5, 50, 500, 5000][rank]);
 			const before = { ...rates(s), holdRate: holdRate(s) };
 			const money = s.wallet;
 			expect(buy(s, node.id)).toBe(true);

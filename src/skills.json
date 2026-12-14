@@ -24,28 +24,28 @@
 		"id": "M3",
 		"name": "Cause of Death by Committee",
 		"requires": ["M2"],
-		"price": 750,
+		"price": 3500,
 		"effect": "Every fifth stamp pays triple"
 	},
 	{
 		"id": "M4",
 		"name": "Two-Handed Denial",
 		"requires": ["M3"],
-		"price": 3200,
+		"price": 15000,
 		"effect": "×2 manual"
 	},
 	{
 		"id": "M5",
 		"name": "Final Final Notice",
 		"requires": ["M4"],
-		"price": 14000,
+		"price": 90000,
 		"effect": "×4 manual"
 	},
 	{
 		"id": "M6",
 		"name": "The Last Word",
 		"requires": ["M5"],
-		"price": 60000,
+		"price": 300000,
 		"effect": "Add 6 to the fifth-stamp multiplier"
 	},
 	{
@@ -66,63 +66,63 @@
 		"id": "A3",
 		"name": "Pneumatic Tubes",
 		"requires": ["A2"],
-		"price": 800,
+		"price": 1000,
 		"effect": "+8 base per second"
 	},
 	{
 		"id": "A4",
 		"name": "Night Shift",
 		"requires": ["A3"],
-		"price": 2400,
+		"price": 3600,
 		"effect": "×2 automatic"
 	},
 	{
 		"id": "A5",
 		"name": "Graveyard Shift",
 		"requires": ["A4"],
-		"price": 7200,
+		"price": 15000,
 		"effect": "+36 base per second"
 	},
 	{
 		"id": "A6",
 		"name": "Mandatory Overtime",
 		"requires": ["A5"],
-		"price": 28800,
+		"price": 60000,
 		"effect": "×3 automatic"
 	},
 	{
 		"id": "B1",
 		"name": "Duplicate Originals",
 		"requires": ["M1", "A1"],
-		"price": 120,
+		"price": 500,
 		"effect": "+2 base per stamp and +2 base per second"
 	},
 	{
 		"id": "B2",
 		"name": "Supervisor Override",
 		"requires": ["M2", "A2"],
-		"price": 900,
+		"price": 5000,
 		"effect": "Each stamp also pays 0.1 seconds of automatic income"
 	},
 	{
 		"id": "B3",
 		"name": "Dead Letter Office",
 		"requires": ["M3", "A3"],
-		"price": 3600,
+		"price": 40000,
 		"effect": "×1.25 manual and automatic"
 	},
 	{
 		"id": "B4",
 		"name": "Working Lunch",
 		"requires": ["M4", "A4", "B2"],
-		"price": 18000,
+		"price": 120000,
 		"effect": "Add 0.1 seconds to each override"
 	},
 	{
 		"id": "B5",
 		"name": "Payroll Séance",
 		"requires": ["M5", "A5"],
-		"price": 72000,
+		"price": 400000,
 		"effect": "×1.25 manual and automatic"
 	},
 	{
@@ -150,21 +150,21 @@
 		"id": "F4",
 		"name": "Advance Directive",
 		"requires": ["M2"],
-		"price": 500,
+		"price": 1500,
 		"effect": "Start each future run with S owned"
 	},
 	{
 		"id": "F5",
 		"name": "Pre-Existing Condition",
 		"requires": ["F4", "M4"],
-		"price": 8000,
+		"price": 30000,
 		"effect": "Also start future runs with M1 and A1"
 	},
 	{
 		"id": "F6",
 		"name": "Hereditary Position",
 		"requires": ["F5", "B3"],
-		"price": 25000,
+		"price": 150000,
 		"effect": "Also start future runs with B1 and A2"
 	},
 	{
