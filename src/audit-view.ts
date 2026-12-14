@@ -8,10 +8,10 @@ export function auditView(actions: Actions) {
 		const a = m.audit;
 		const owned = m.skills.filter((s) => s.owned).map((s) => s.id);
 		const cards = m.skills
-			.filter((s) => s.id.startsWith("D"))
+			.filter((s) => s.id.startsWith("D") || s.id === "K3")
 			.map(
 				(s) =>
-					`<article><strong>${s.name}</strong><p>${s.effect}</p><div class="buttons"><button data-audit-buy="${s.id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : `${s.price.toLocaleString("en-US")} souls`}</button></div></article>`,
+					`<article><strong>${s.name}</strong><p>${s.effect}</p>${s.id === "K3" ? '<small>Requires Preparation Ledger and both Accounting upgrades.</small><div class="buttons"><button data-floor="accounting">Accounting ↗</button></div>' : ""}<div class="buttons"><button data-audit-buy="${s.id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : `${s.price.toLocaleString("en-US")} souls`}</button></div></article>`,
 			)
 			.join("");
 		let content = `<h3>Please account for eternity</h3><p>“We found a discrepancy,” says Auditor Seraphina. “We haven’t opened the file yet.”</p>

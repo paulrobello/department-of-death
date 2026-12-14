@@ -1,3 +1,4 @@
+import { newAccounting } from "./accounting";
 import { newAudit } from "./audit";
 import { newExecutive } from "./executive";
 import { newHell, clockRunning } from "./hell";
@@ -14,6 +15,7 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	fileBudget,
 	defend,
 	manage,
 	service,
@@ -113,6 +115,9 @@ function floorAction(apply: () => void): void {
 	save();
 }
 const render = mount({
+	budget(action) {
+		floorAction(() => fileBudget(state, action));
+	},
 	audit(action) {
 		floorAction(() => defend(state, action));
 	},
@@ -353,6 +358,8 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.accounting ??= newAccounting();
+					restored.accountingEarned ??= 0;
 					restored.audit ??= newAudit();
 					restored.executive ??= newExecutive();
 					restored.maintenance ??= newMaintenance();
@@ -479,6 +486,7 @@ setInterval(() => {
 	if (
 		now - lastRender >= 200 &&
 		(state.owned.includes("A1") ||
+			state.accounting.filed?.auto ||
 			state.staff.posts.auto ||
 			state.mail.live ||
 			clockRunning(state.hell) ||

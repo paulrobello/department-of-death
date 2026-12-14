@@ -1,0 +1,41 @@
+.accounts {padding:var(--margin);}
+.accounts .floor-banner {justify-content:space-between;align-items:center;}
+.accounts-intro svg {display:block;width:100%;height:auto;border:3px solid var(--ink);margin:.6em 0;}
+.budget-help {line-height:1.17;}
+.budget-request {margin:.65em 0;background:#ffedb8;padding:.55em .7em;border:2px solid var(--ink);border-left:8px solid var(--red);box-shadow:3px 3px #b69666;}
+.budget-request small {float:right;color:#822319;text-transform:uppercase;}
+.budget-request h3 {margin:0 0 .2em;}
+.budget-request p {clear:both;}
+.budget-sheet {border:3px solid var(--ink);background:#fff6d8;}
+.ledger-head,.budget-receipt {background:#144d48;color:var(--paper);padding:.42em .6em;display:flex;justify-content:space-between;text-transform:uppercase;}
+.budget-receipt {margin-top:.55em;}
+.ledger-head span {color:var(--gold);}
+.allocation {display:grid;grid-template-columns:1fr 1fr auto;align-items:center;padding:.42em .6em;gap:.55em;}
+.allocation+.allocation {border-top:2px dashed #9d7756;}
+.allocation strong {display:block;text-transform:uppercase;font:400 1.1em/1.25 var(--display);}
+.allocation span {font-variant-numeric:tabular-nums;font-size:.88em;}
+.allocation b {color:#99270d;}
+.balance {display:flex;gap:.3em;align-items:center;}
+.balance button {background:var(--gold);border:2px solid var(--ink);height:44px;width:44px;font:800 1.4em/1 var(--type);}
+.balance button:disabled {background:#e4d6b4;color:#71644c;}
+.balance output {width:1.2em;text-align:center;font:400 1.25em var(--display);}
+.budget-marks {display:flex;gap:4%;justify-content:center;}
+.budget-marks i {display:block;aspect-ratio:1;width:13%;max-width:24px;border:2px solid #9d7756;border-radius:50%;}
+.budget-marks .allocated {border-color:var(--ink);background:#e9ab28;box-shadow:inset 0 0 0 2px #fff0bf;}
+.accounts .buttons {margin:.6em 0;flex-wrap:wrap;}
+.accounts .buttons button {min-height:44px;flex:auto;}
+.accounts [data-budget=file]:enabled {background:var(--green);color:white;}
+.paid-requests summary {cursor:pointer;padding:.6em 0;text-decoration:underline;}
+.paid-requests p {display:flex;justify-content:space-between;border-bottom:1px dashed #9d7756;padding:.35em;}
+@media(min-width:700px){
+ .accounts-intro {display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:.85em;}
+ .budget-request {margin-top:.1em;}
+}
+@media(max-width:620px){
+ .accounts .floor-banner {gap:.25em;font-size:.9em;}
+ .allocation {grid-template-columns:1fr auto;gap:.15em;padding:.4em;}
+ .balance {grid-row:1/3;grid-column:2;}
+ .budget-marks {width:7em;justify-content:start;}
+ .budget-marks i {border-width:1px;}
+ .budget-request small {float:none;display:block;margin-bottom:.3em;}
+}

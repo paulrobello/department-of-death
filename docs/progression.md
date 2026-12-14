@@ -138,6 +138,20 @@ Restructuring returns the coupling, closes the third window and stands any exces
 
 **B4 · Unlisted floor.** Finish all three Records cases or combine the carbon copy from any Appeals ruling with the lift inspection sheet. The elevator keeps this stop permanently. Search the desks and interview Nell in either order to read Directive 04. Revisit any of the three entries from the same floor.
 
+## Accounting
+
+Senior Reaper opens Floor 8 at 10,000 gross souls. Allocate six reusable stamps, then file the budget for free. Any complete allocation unlocks training. Edits stay in the draft until filed. Clear empties the draft and Undo edits restores the live allocation. Both versions survive reload and restructuring.
+
+Each Intake unit adds 2 souls to normal and fifth stamps. Each Automation unit adds 1 soul per second during focused play. Each Appeals unit adds 10 souls per ruling after policy adjustments. These flat bonuses bypass multipliers and Supervisor Override.
+
+| Skill | Requires | Souls | This shift |
+| --- | --- | ---: | --- |
+| K1 · Ink Allowance | File a budget | 350 | Increase each Intake unit to 4 souls |
+| K2 · Night Accounts | File a budget | 500 | Increase each Automation unit to 3 souls/sec |
+| K3 · Clean Books | K1, K2 and Preparation Ledger (D1) | 1,200 | Increase each Appeals unit to 20 souls and add 6 souls/sec for a 2/2/2 split |
+
+Six optional requests award 150, 225, 300, 375, 450 and 600 souls once each. Request payments appear in the shift report under Accounting. Ongoing bonuses count toward their receiving desks. The paid ledger persists through restructuring, while training resets.
+
 ## Management and the final hearing
 
 **Floor 6 · Divine Audit.** Reach Acting Supervisor at 50,000 gross. Take a free snapshot of the stamp ledger, appeal docket and field log. Each finding uses that copy even if the player keeps working or restructures. The first answer activates the tree. A failed defense explains the rule and costs nothing. Each cleared finding awards one permanent commendation, up to three. The first unlocks the medallion and Clerical Immunity.
@@ -151,7 +165,7 @@ Restructuring returns the coupling, closes the third window and stands any exces
 | Open door | — | −15% | +50% |
 | Clerical immunity | +15% | +15% | −25% |
 
-Add the percentages in each column. Intake modifiers apply before override and flat bonuses. Appeals applies its modifier to the full ruling award and rounds down. Streamlined Docket and Open Door require Coalition Cabinet to run together.
+Add the percentages in each column. Intake modifiers apply before override and flat bonuses. Appeals rounds down after applying its modifier, then adds the flat Accounting bonus. Streamlined Docket and Open Door require Coalition Cabinet to run together.
 
 | Skill | Requires | Souls | This shift |
 | --- | --- | ---: | --- |

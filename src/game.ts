@@ -64,6 +64,13 @@ import {
 	type Field,
 	type FieldAction,
 } from "./field";
+import {
+	newAccounting,
+	accountingSkills,
+	budgetBonus,
+	allocate,
+} from "./accounting";
+import type { Accounting, BudgetAction } from "./accounting";
 import type { Audit, AuditAction } from "./audit";
 import type { Executive, ExecutiveAction } from "./executive";
 import { auditSkills, newAudit, review } from "./audit";
@@ -81,6 +88,8 @@ import { newMaintenance, maintenanceSkills, repair } from "./maintenance";
 import { newHell, hellSkills, routeHell, advanceHell, resetHell } from "./hell";
 import { newMystery } from "./unlisted";
 export interface State {
+	accounting: Accounting;
+	accountingEarned: number;
 	audit: Audit;
 	executive: Executive;
 	maintenance: Maintenance;
@@ -122,6 +131,8 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		accounting: newAccounting(),
+		accountingEarned: 0,
 		audit: newAudit(),
 		executive: newExecutive(),
 		maintenance: newMaintenance(),
@@ -165,6 +176,7 @@ export const gross = (s: State): number =>
 	s.autoEarned +
 	s.appealEarned +
 	s.recordsEarned +
+	s.accountingEarned +
 	s.repairEarned +
 	s.hellEarned +
 	s.fieldEarned;
@@ -275,14 +287,18 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 		(1 + bonus("A4", 1, 0.5)) *
 		(1 + bonus("A6", 2, 1)) *
 		multiplier;
+	const budget = budgetBonus(s.accounting.filed, s.owned);
 	const staff = bonuses(s.staff.posts, s.owned);
 	const extra =
-		staff.stamp + (auto * (bonus("B2", 2, 1) + bonus("B4", 2, 1))) / 20;
+		budget.stamp +
+		staff.stamp +
+		(auto * (bonus("B2", 2, 1) + bonus("B4", 2, 1))) / 20;
 	return {
 		manual: base + extra,
 		auto:
 			auto +
 			mailRate +
+			budget.auto +
 			staff.auto +
 			rank("F1") +
 			5 * rank("F2") +
@@ -304,6 +320,7 @@ function credit(
 		| "autoEarned"
 		| "appealEarned"
 		| "recordsEarned"
+		| "accountingEarned"
 		| "repairEarned"
 		| "hellEarned"
 		| "fieldEarned",
@@ -447,6 +464,7 @@ const recordSkills = [
 ];
 const allSkills = [
 	...lifeSkills,
+	...accountingSkills,
 	...auditSkills,
 	...executiveSkills,
 	...maintenanceSkills,
@@ -465,6 +483,8 @@ function offer(s: State, node: (typeof catalog)[number]) {
 	const available =
 		(!lifeSkills.includes(node) ||
 			(s.departments.length > 0 && s.lives.active)) &&
+		(!accountingSkills.includes(node) ||
+			(s.highest >= 2 && !!s.accounting.filed)) &&
 		(!auditSkills.includes(node) || (s.highest >= 3 && s.audit.active)) &&
 		(!executiveSkills.includes(node) || (suiteOpen(s) && s.executive.active)) &&
 		(!maintenanceSkills.includes(node) ||
@@ -528,7 +548,13 @@ export function skills(s: State): Skill[] {
 				(n) => n.id !== "N3" || s.departments.includes("Records"),
 			),
 		);
-	if (s.highest >= 2) visible.push(...fieldSkills);
+	if (s.highest >= 2)
+		visible.push(
+			...fieldSkills,
+			...accountingSkills.filter(
+				(skill) => skill.id !== "K3" || s.highest >= 3,
+			),
+		);
 	if (s.highest >= 3) visible.push(...maintenanceSkills, ...auditSkills);
 	if (suiteOpen(s)) visible.push(...executiveSkills);
 	if (s.departments.length) visible.push(...hellSkills);
@@ -659,14 +685,20 @@ function hearing(s: State) {
 		(s.owned.includes("R1") ? 10 * s.records.solved : 0) +
 		(s.posters.hung === "appeal" ? 25 : 0);
 	const appeal = policyEffects(s.executive.signed, s.owned).appeal;
-	if (!extra && !appeal) return petition;
+	const budget = budgetBonus(s.accounting.filed, s.owned).appeal;
+	if (!extra && !appeal && !budget) return petition;
 	return {
 		...petition,
 		outcomes: petition.outcomes.map((o) => ({
 			...o,
-			award: Math.floor(((o.award + extra) * (100 + appeal)) / 100),
+			award: Math.floor(((o.award + extra) * (100 + appeal)) / 100) + budget,
 		})),
 	};
+}
+export function fileBudget(s: State, action: BudgetAction): void {
+	if (s.highest < 2) return;
+	const award = allocate(s.accounting, action);
+	if (award) credit(s, award, "accountingEarned");
 }
 export function suiteOpen(s: State): boolean {
 	return (
@@ -843,6 +875,7 @@ export function reset(s: State): boolean {
 	s.lastShift = {
 		manual: s.manualEarned,
 		auto: s.autoEarned,
+		...(s.accountingEarned ? { accounting: s.accountingEarned } : {}),
 		...(s.repairEarned ? { repairs: s.repairEarned } : {}),
 		...(s.hellEarned ? { hell: s.hellEarned } : {}),
 		...(s.fieldEarned ? { field: s.fieldEarned } : {}),
@@ -857,7 +890,7 @@ export function reset(s: State): boolean {
 		s.maintenance.feedback =
 			"Tool Cart returned. Rotate the gears or buy the cart again.";
 	}
-	s.repairEarned = s.hellEarned = 0;
+	s.accountingEarned = s.repairEarned = s.hellEarned = 0;
 	s.lives.auto = false;
 	s.lives.inherit = false;
 	s.fieldEarned =
@@ -906,6 +939,8 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		accounting: s.accounting,
+		accountingEarned: s.accountingEarned,
 		audit: s.audit,
 		executive: s.executive,
 		maintenance: s.maintenance,

@@ -1,3 +1,4 @@
+import type { Accounting, BudgetAction } from "./accounting";
 import type { Audit, AuditAction } from "./audit";
 import type { Executive, ExecutiveAction } from "./executive";
 import type { Maintenance, MaintenanceAction } from "./maintenance";
@@ -39,6 +40,8 @@ import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
 import type { Casebook } from "./records";
 export interface Model {
+	accounting: Accounting;
+	accountingEarned: number;
 	audit: Audit;
 	executive: Executive;
 	maintenance: Maintenance;
@@ -90,6 +93,7 @@ export interface Model {
 		auto: number;
 		mail?: number;
 		records?: number;
+		accounting?: number;
 		repairs?: number;
 		hell?: number;
 		field?: number;
@@ -111,6 +115,7 @@ export interface Model {
 	};
 }
 export interface Actions {
+	budget(action: BudgetAction): void;
 	audit(action: AuditAction): void;
 	govern(action: ExecutiveAction): void;
 	repair(action: MaintenanceAction): void;
