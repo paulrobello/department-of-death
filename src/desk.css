@@ -441,6 +441,7 @@ dialog h2 { font: 400 clamp(22px,3vw,38px)/1.1 var(--display); }
 .report > .buttons { flex-wrap:wrap; }
 
 #cloud { display: grid; gap: .45em; padding-block: .65em; border-bottom: 2px solid var(--ink); }
+#cloud bdi { overflow-wrap: anywhere; }
 #cloud .buttons { flex-wrap: wrap; }
 #cloud button, #cloud summary { min-height: 44px; }
 #cloud summary { cursor: pointer; padding-top: .45em; }

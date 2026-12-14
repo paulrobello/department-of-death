@@ -53,11 +53,13 @@ async function routeRequest(
 		const path = url.pathname === "/" ? "/index.html" : url.pathname;
 		return route.fulfill({ path: `.local/cloud-dist${path}` });
 	}
-	if (url.origin === "https://accounts.google.com")
+	if (url.origin === "https://accounts.google.com") {
+		assert.equal(url.searchParams.get("prompt"), "select_account");
 		return route.fulfill({
 			contentType: "text/html",
 			body: "<title>Google mock</title>",
 		});
+	}
 	if (url.origin !== dbOrigin) return route.abort();
 	if (request.method() === "OPTIONS") return cors(route, {});
 	requests++;
@@ -70,13 +72,16 @@ async function routeRequest(
 			state: account.state,
 		});
 	}
+	const user = denied
+		? { userId: "other", email: "other.account.on.this.phone@example.test" }
+		: { userId: "account-1", email: "approved@example.test" };
 	if (url.pathname === "/auth/state") {
 		account.signedIn = true;
-		return cors(route, { status: "complete", user: { userId: "account-1" } });
+		return cors(route, { status: "complete", user });
 	}
 	if (url.pathname === "/auth/me")
 		return account.signedIn
-			? cors(route, { user: { userId: "account-1" } })
+			? cors(route, { user })
 			: cors(route, { error: { message: "unauthorized" } }, 401);
 	if (url.pathname === "/auth/logout") {
 		account.signedIn = false;
@@ -164,8 +169,31 @@ try {
 	};
 	const b = await setup(contextB, divergent);
 	await b.page.setViewportSize({ width: 390, height: 844 });
-	await b.page.click("[data-cloud='signin']");
-	await b.page.waitForSelector("[data-cloud='cloud']");
+	denied = true;
+	const beforeSwitch = mutations;
+	await b.page.tap("[data-cloud=signin]");
+	await b.page.getByText("other.account.on.this.phone@example.test").waitFor();
+	await b.page.locator("#cloud").scrollIntoViewIfNeeded();
+	await b.page.screenshot({ path: ".local/cloud-denied.png" });
+	await b.page.tap("[data-cloud=preview]");
+	await b.page.getByText(/Cloud access denied/).waitFor();
+	denied = false;
+	await b.page.getByRole("button", { name: "Switch Google account" }).tap();
+	await b.page.waitForSelector("[data-cloud=cloud]");
+	await b.page.getByText("approved@example.test").waitFor();
+	assert.equal(mutations, beforeSwitch);
+	assert.equal(
+		await b.page.evaluate(
+			(slot) => JSON.parse(localStorage.getItem(slot) ?? "{}").stamps,
+			saveSlot,
+		),
+		3,
+	);
+	assert.ok(
+		!(await b.page.evaluate(() =>
+			JSON.stringify(localStorage).includes("@example.test"),
+		)),
+	);
 	await b.page.locator("#cloud").scrollIntoViewIfNeeded();
 	await b.page.screenshot({ path: ".local/cloud-390.png", fullPage: true });
 	await b.page.click("[data-cloud='cloud']");
@@ -234,7 +262,7 @@ try {
 	await b.page.bringToFront();
 	denied = true;
 	await b.page.click("[data-cloud='signin']");
-	await b.page.getByText(/Cloud saves are in private testing/).waitFor();
+	await b.page.getByText(/Cloud access denied/).waitFor();
 	assert.equal(await b.page.locator("[data-cloud=local]").count(), 0);
 	assert.equal(
 		await b.page.evaluate(

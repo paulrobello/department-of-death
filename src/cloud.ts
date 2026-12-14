@@ -15,7 +15,8 @@ const messages: Record<Status, string> = {
 	offline:
 		"Couldn’t sync. Your local game is safe. Check your connection and allow sign-in popups.",
 	expired: "Google session changed. Sign in again to resume syncing.",
-	denied: "Cloud saves are in private testing. You can keep playing locally.",
+	denied:
+		"Cloud access denied. Choose the Google account approved for this preview. Your game stays on this device.",
 	ready: "Linked to Google · Checks for changes every 30 seconds while playing",
 	preview:
 		"Review the cloud copy. Loading it replaces progress on this device.",
@@ -97,8 +98,9 @@ export function setupCloud(
 	} catch {
 		return;
 	}
+	const auth = new GoogleAuth(origin, { selectAccount: true });
 	const saves = new GameSaves<State>({
-		auth: new GoogleAuth(origin),
+		auth,
 		transport: new ParTransport(origin, database, "department-of-death"),
 		storage,
 		key: `${slot}.link`,
@@ -131,7 +133,12 @@ export function setupCloud(
 		if (status !== "busy") {
 			if (!saves.connected || status === "expired")
 				controls.push(button("signin", "Sign in with Google"));
-			if (preview) {
+			if (status === "denied") {
+				controls.push(
+					button("signin", "Switch Google account"),
+					button("preview", "Retry access"),
+				);
+			} else if (preview) {
 				controls.push(
 					button("cancel-load", "Cancel"),
 					button("cloud", "Load on this device"),
@@ -142,7 +149,7 @@ export function setupCloud(
 				);
 				if (saves.other) controls.unshift(button("cloud", "Load cloud save"));
 				else controls.push(button("preview", "Check again"));
-			} else if (saves.connected && status !== "expired" && status !== "denied")
+			} else if (saves.connected && status !== "expired")
 				controls.push(
 					button("preview", "Load cloud save"),
 					button("sync", "Sync now"),
@@ -165,7 +172,9 @@ export function setupCloud(
 			choice && !saves.other
 				? "No cloud save yet. Upload this game to start syncing."
 				: messages[status];
-		return `<h3>Cloud saves</h3><p role="status">${message}${status === "ready" && saves.updatedAt ? ` · Last saved ${date(saves.updatedAt)}` : ""}</p>${compare}<div class="buttons">${controls.join("")}</div>${history}`;
+		const account = document.createElement("bdi");
+		account.textContent = auth.accountEmail;
+		return `<h3>Cloud saves</h3>${saves.connected && auth.accountEmail ? account.outerHTML : ""}<p role="status">${message}${status === "ready" && saves.updatedAt ? ` · Last saved ${date(saves.updatedAt)}` : ""}</p>${compare}<div class="buttons">${controls.join("")}</div>${history}`;
 	}
 	function act(command: string) {
 		if (!active()) return;
