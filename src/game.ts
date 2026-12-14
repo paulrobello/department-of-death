@@ -71,6 +71,16 @@ import {
 	allocate,
 } from "./accounting";
 import { newLegal, legalSkills, activeLegal, litigate } from "./legal";
+import {
+	newSwitchboard,
+	configure,
+	itSkills,
+	advanceSwitchboard,
+	holdBonus,
+	signal,
+	type Source,
+} from "./switchboard";
+import type { Switchboard, SwitchAction } from "./switchboard";
 import type { Legal, LegalAction } from "./legal";
 import type { Accounting, BudgetAction } from "./accounting";
 import type { Audit, AuditAction } from "./audit";
@@ -90,6 +100,8 @@ import { newMaintenance, maintenanceSkills, repair } from "./maintenance";
 import { newHell, hellSkills, routeHell, advanceHell, resetHell } from "./hell";
 import { newMystery } from "./unlisted";
 export interface State {
+	it: Switchboard;
+	itEarned: number;
 	legal: Legal;
 	legalEarned: number;
 	accounting: Accounting;
@@ -135,6 +147,8 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		it: newSwitchboard(),
+		itEarned: 0,
 		legal: newLegal(),
 		legalEarned: 0,
 		accounting: newAccounting(),
@@ -182,6 +196,7 @@ export const gross = (s: State): number =>
 	s.autoEarned +
 	s.appealEarned +
 	s.recordsEarned +
+	s.itEarned +
 	s.legalEarned +
 	s.accountingEarned +
 	s.repairEarned +
@@ -327,6 +342,7 @@ function credit(
 		| "autoEarned"
 		| "appealEarned"
 		| "recordsEarned"
+		| "itEarned"
 		| "legalEarned"
 		| "accountingEarned"
 		| "repairEarned"
@@ -347,6 +363,13 @@ export function settle(s: State, now: number, away: boolean): number {
 		return 0;
 	}
 	if (now <= s.time) return 0;
+	const paid = advanceSwitchboard(
+		s.it,
+		now - s.time,
+		s.owned,
+		s.hell.groups.some((t) => t.seated),
+	);
+	if (paid) credit(s, paid, "itEarned");
 	if (s.hell.active) advanceHell(s.hell, now - s.time);
 	advanceField(s.field, now - s.time);
 	const seconds = (now - s.time) / 1000;
@@ -360,7 +383,15 @@ export function settle(s: State, now: number, away: boolean): number {
 function indexBonus(s: State): number {
 	return s.owned.includes("R2") && (s.stamps + 1) % 10 === 0 ? 2 : 0;
 }
-export function stamp(s: State) {
+export function setRule(s: State, action: SwitchAction): void {
+	if (s.highest >= 2)
+		configure(s.it, action, s.owned, s.departments.length > 0);
+}
+function routeEvent(s: State, source: Source): void {
+	const amount = signal(s.it, source, s.owned);
+	if (amount) credit(s, amount, "itEarned");
+}
+export function stamp(s: State, direct = true) {
 	const batch = indexBonus(s);
 	const { manual, fifth } = rates(s);
 	s.stamps++;
@@ -397,7 +428,12 @@ export function stamp(s: State) {
 		s.returning = s.lives.pending;
 		s.lives.pending = null;
 	}
+	if (direct && holdBonus(s.it)) {
+		amount += holdBonus(s.it);
+		s.it.holdMs %= 60000;
+	}
 	credit(s, amount, "manualEarned");
+	if (s.stamps % 5 === 0) routeEvent(s, "intake");
 	return { amount, critical };
 }
 const appealSkills = [
@@ -472,6 +508,7 @@ const recordSkills = [
 ];
 const allSkills = [
 	...lifeSkills,
+	...itSkills,
 	...legalSkills,
 	...accountingSkills,
 	...auditSkills,
@@ -492,6 +529,10 @@ function offer(s: State, node: (typeof catalog)[number]) {
 	const available =
 		(!lifeSkills.includes(node) ||
 			(s.departments.length > 0 && s.lives.active)) &&
+		(!itSkills.includes(node) ||
+			(s.highest >= 2 &&
+				s.it.active &&
+				(node.id !== "I3" || (s.hell.active && s.departments.length > 0)))) &&
 		(!legalSkills.includes(node) || (s.highest >= 2 && activeLegal(s.legal))) &&
 		(!accountingSkills.includes(node) ||
 			(s.highest >= 2 && !!s.accounting.filed)) &&
@@ -560,6 +601,9 @@ export function skills(s: State): Skill[] {
 		);
 	if (s.highest >= 2)
 		visible.push(
+			...itSkills.filter(
+				(skill) => skill.id !== "I3" || s.departments.length > 0,
+			),
 			...legalSkills,
 			...fieldSkills,
 			...accountingSkills.filter(
@@ -714,7 +758,10 @@ export function fileClass(s: State, action: LegalAction): void {
 		s.owned,
 		s.accounting.filed?.stamp ?? 0,
 	);
-	if (award) credit(s, award, "legalEarned");
+	if (award) {
+		credit(s, award, "legalEarned");
+		routeEvent(s, "legal");
+	}
 }
 export function fileBudget(s: State, action: BudgetAction): void {
 	if (s.highest < 2) return;
@@ -766,7 +813,10 @@ export function service(s: State, action: MaintenanceAction): void {
 export function processQueue(s: State, action: HellAction): void {
 	if (!s.departments.length) return;
 	const amount = routeHell(s.hell, action, s.owned);
-	if (amount > 0) credit(s, amount, "hellEarned");
+	if (amount > 0) {
+		credit(s, amount, "hellEarned");
+		routeEvent(s, "hell");
+	}
 }
 export function operate(s: State, action: FieldAction): void {
 	if (s.highest < 2) return;
@@ -776,7 +826,10 @@ export function operate(s: State, action: FieldAction): void {
 			!stationed(s.staff, id),
 	);
 	const amount = fieldAction(s.field, action, s.owned, available);
-	if (amount > 0) credit(s, amount, "fieldEarned");
+	if (amount > 0) {
+		credit(s, amount, "fieldEarned");
+		routeEvent(s, "field");
+	}
 	if (s.field.recruit && !s.staff.hired.includes("scout"))
 		s.staff.hired.push("scout");
 }
@@ -850,6 +903,7 @@ export function issueRuling(s: State, outcome: string): boolean {
 	if (outcome === "exhibit") s.records.cited++;
 	d.history.push({ caseId: p.id, index: d.next, outcome, award: o.award });
 	credit(s, o.award, "appealEarned");
+	routeEvent(s, "appeals");
 	d.next = d.held ?? d.history.length;
 	d.held = undefined;
 	return true;
@@ -896,6 +950,7 @@ export function reset(s: State): boolean {
 	s.lastShift = {
 		manual: s.manualEarned,
 		auto: s.autoEarned,
+		...(s.itEarned ? { it: s.itEarned } : {}),
 		...(s.legalEarned ? { legal: s.legalEarned } : {}),
 		...(s.accountingEarned ? { accounting: s.accountingEarned } : {}),
 		...(s.repairEarned ? { repairs: s.repairEarned } : {}),
@@ -912,7 +967,16 @@ export function reset(s: State): boolean {
 		s.maintenance.feedback =
 			"Tool Cart returned. Rotate the gears or buy the cart again.";
 	}
-	s.legalEarned = s.accountingEarned = s.repairEarned = s.hellEarned = 0;
+	s.it.rules = s.it.rules.slice(0, 1);
+	s.it.holdMs = 0;
+	s.it.last = "";
+	s.it.message = "";
+	s.itEarned =
+		s.legalEarned =
+		s.accountingEarned =
+		s.repairEarned =
+		s.hellEarned =
+			0;
 	s.lives.auto = false;
 	s.lives.inherit = false;
 	s.fieldEarned =
@@ -961,6 +1025,8 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		it: s.it,
+		itEarned: s.itEarned,
 		legal: s.legal,
 		legalEarned: s.legalEarned,
 		accounting: s.accounting,

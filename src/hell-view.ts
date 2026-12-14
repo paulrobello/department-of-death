@@ -35,10 +35,10 @@ export function hellView(actions: Actions) {
 			})
 			.join("");
 		const courses = m.skills
-			.filter((s) => s.id.startsWith("Q"))
+			.filter((s) => s.id.startsWith("Q") || s.id === "I3")
 			.map(
 				(s) =>
-					`<article><strong>${s.name}</strong><p>${s.effect}</p><div class="buttons"><button data-hell-buy="${s.id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : `${s.price} souls`}</button></div></article>`,
+					`<article><strong>${s.name}</strong><p>${s.effect}</p>${s.id === "I3" ? '<small>Requires Hold Music and Queue Management.</small><div class="buttons"><button data-floor="it">IT ↗</button></div>' : ""}<div class="buttons"><button data-hell-buy="${s.id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : `${s.price} souls`}</button></div></article>`,
 			)
 			.join("");
 		return `<section class="queue"><div class="floor-banner"><button data-floor="elevator">↑ Elevator</button><span>Complaints</span><button data-floor="chart">Org chart ↗</button></div>
@@ -49,6 +49,7 @@ export function hellView(actions: Actions) {
  <p class="queue-result" role="status">${h.lastRoute || (h.active ? "Windows ready for another shift." : "First hearing opens training and starts the waiting clock.")}</p>
  <div class="tickets">${rows}</div>
  <p>Seated tickets gain ${owned.includes("Q3") ? 2 : 1} soul${owned.includes("Q3") ? "s" : ""}/sec for up to 30s of focused play.</p>
+ ${owned.includes("I3") ? '<p class="callback" id="hold-status"></p>' : ""}
  <section class="appeal-skills"><h3>Waiting room requisitions</h3>${courses}</section></section>`;
 	}
 	function tick(m: Model): void {

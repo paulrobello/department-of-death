@@ -60,6 +60,7 @@ browser: build
 	bun tests/management-browser.ts
 	bun tests/accounting-browser.ts
 	bun tests/legal-browser.ts
+	bun tests/switchboard-browser.ts
 	bun tests/mail-browser.ts
 	bun tests/funding-browser.ts
 	bun tests/posters-browser.ts

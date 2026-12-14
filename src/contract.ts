@@ -1,3 +1,4 @@
+import type { Switchboard, SwitchAction } from "./switchboard";
 import type { Legal, LegalAction } from "./legal";
 import type { Accounting, BudgetAction } from "./accounting";
 import type { Audit, AuditAction } from "./audit";
@@ -41,6 +42,8 @@ import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
 import type { Casebook } from "./records";
 export interface Model {
+	it: Switchboard;
+	itEarned: number;
 	legal: Legal;
 	legalEarned: number;
 	accounting: Accounting;
@@ -96,6 +99,7 @@ export interface Model {
 		auto: number;
 		mail?: number;
 		records?: number;
+		it?: number;
 		legal?: number;
 		accounting?: number;
 		repairs?: number;
@@ -119,6 +123,7 @@ export interface Model {
 	};
 }
 export interface Actions {
+	configure(action: SwitchAction): void;
 	litigate(action: LegalAction): void;
 	budget(action: BudgetAction): void;
 	audit(action: AuditAction): void;

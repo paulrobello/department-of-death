@@ -1,3 +1,4 @@
+import { newSwitchboard, banking } from "./switchboard";
 import { newLegal } from "./legal";
 import { newAccounting } from "./accounting";
 import { newAudit } from "./audit";
@@ -16,6 +17,7 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	setRule,
 	fileClass,
 	fileBudget,
 	defend,
@@ -91,14 +93,30 @@ function draw(event?: Feedback): void {
 	);
 	lastRender = Date.now();
 }
-function hit(): void {
+function repeatBlocked(): boolean {
+	return (
+		repeat &&
+		state.it.guard &&
+		!!(state.returning || state.appeals.pending?.ready)
+	);
+}
+function hit(direct = false): void {
+	if (!direct && repeatBlocked()) {
+		repeat = false;
+		draw({ type: "notice", text: "IT paused Repeat for a special file." });
+		return;
+	}
 	if (!active || document.hidden || performance.now() - lastHit < 250) return;
 	lastHit = performance.now();
 	settle(state, Date.now(), false);
-	const result = stamp(state);
+	const result = stamp(state, direct);
+	const stopped = repeatBlocked();
+	if (stopped) repeat = false;
 	stampRate.record(lastHit, result.amount);
 	if (state.sound) play(result.critical ? "critical" : "stamp");
 	draw({ type: "stamp", ...result });
+	if (stopped)
+		draw({ type: "notice", text: "IT paused Repeat for a special file." });
 	save();
 }
 function change(action: () => boolean, event: Feedback): void {
@@ -117,6 +135,9 @@ function floorAction(apply: () => void): void {
 	save();
 }
 const render = mount({
+	configure(action) {
+		floorAction(() => setRule(state, action));
+	},
 	litigate(action) {
 		floorAction(() => fileClass(state, action));
 	},
@@ -177,7 +198,7 @@ const render = mount({
 			repeat = false;
 			const rate = holdRate(state);
 			held = rate > 0;
-			hit();
+			hit(true);
 			if (held) nextHeldHit = performance.now() + 1000 / rate;
 		}
 	},
@@ -363,6 +384,8 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.it ??= newSwitchboard();
+					restored.itEarned ??= 0;
 					restored.legal ??= newLegal();
 					restored.legalEarned ??= 0;
 					restored.accounting ??= newAccounting();
@@ -496,6 +519,12 @@ setInterval(() => {
 			state.accounting.filed?.auto ||
 			state.staff.posts.auto ||
 			state.mail.live ||
+			state.it.jobs.length > 0 ||
+			banking(
+				state.owned,
+				state.hell.groups.some((t) => t.seated),
+				state.it,
+			) ||
 			clockRunning(state.hell) ||
 			state.field.jobs.length > 0 ||
 			stampRate.pending)

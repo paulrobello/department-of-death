@@ -166,6 +166,30 @@ Each claimant pays 20 souls. Each argument is available once per docket. Flat Fe
 
 Legal pays the shared wallet and appears separately on shift reports. Restructuring keeps the selection, docket, sealed amounts and perfect count. Recalculate unsealed payouts with current training and the live budget. Starting another docket replaces the closed one and retains its total.
 
+## IT switchboard
+
+Floor 10 opens at Senior Reaper. Test a draft for free against three events spaced five or twenty seconds apart. The simulation uses an empty line and pays nothing. Connect the first rule for free to activate training. Updating a route only affects future events. Disconnecting stops new tickets, and pending work keeps its agreed amount and remaining time.
+
+| Completed event | Express | Hold 15s | With Hold Music |
+| --- | ---: | ---: | ---: |
+| Every fifth Intake stamp | 10 | 20 | 30 |
+| Appeals ruling | 20 | 40 | 60 |
+| Field report claimed | 35 | 70 | 105 |
+| Legal class sealed | 30 | 60 | 90 |
+| Hell hearing | 15 | 30 | 45 |
+
+Express pays immediately. Hold accepts one outstanding ticket per event. A match on a busy hold line earns no extra ticket. All underlying work still pays normally. Tickets settle in the shared wallet under IT, including in the shift report. They cannot trigger more rules. Switching away from the game freezes all processing.
+
+| Skill | Requires | Souls | This shift |
+| --- | --- | ---: | --- |
+| I1 · Hold Music | First connection | 500 | Triple the express rate for new delayed tickets |
+| I2 · Second Line | First connection | 850 | Connect two distinct events |
+| I3 · Your Call Is Important to Us | I1 and Hell’s Queue Management (Q1) | 1,500 | Bank 50 per focused minute with a seated ticket, up to 150 |
+
+The hold clock runs once regardless of seat count and pauses when all tickets stand. It is independent of Hell’s 30-second per-ticket limit. A click, tap or Space press collects whole minutes as manual stamp income. The fraction carries over. Repeat and subsequent held stamps never collect the bonus. The optional Repeat guard stops at amended and reincarnated files.
+
+Restructuring keeps IT participation, the draft, the first live rule, the Repeat guard and pending tickets. It clears the second line, skill purchases and banked hold time.
+
 ## Management and the final hearing
 
 **Floor 6 · Divine Audit.** Reach Acting Supervisor at 50,000 gross. Take a free snapshot of the stamp ledger, appeal docket and field log. Each finding uses that copy even if the player keeps working or restructures. The first answer activates the tree. A failed defense explains the rule and costs nothing. Each cleared finding awards one permanent commendation, up to three. The first unlocks the medallion and Clerical Immunity.

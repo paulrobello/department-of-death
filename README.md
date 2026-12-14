@@ -46,6 +46,7 @@ The Department has a backlog that stretches through a giant mouth and disappears
 * **Maintenance** opens at Acting Supervisor. Repair a demonstration rig and the lift, then connect training with Field Operations to shorten trips.
 * **Hell** opens with either department. Trade seats for service windows and match complaints for joint hearings.
 * **The missing stop** can be investigated through Records or a combination of Appeals and Maintenance. Keep the evidence through restructuring.
+* **IT** opens at Senior Reaper. Compare express and delayed processing, connect event rules, pause Repeat for special files and bank a manual stamp bonus with Hell.
 * **Legal** opens at Senior Reaper. Match three groups of claims to three settlement arguments. Earn 150 extra souls for the best combination and connect Legal with Accounting through Court Costs.
 * **Accounting** opens at Senior Reaper. Allocate six reusable stamps, match optional budget requests and unlock Clean Books with Divine Audit.
 * **Divine Audit** opens at Acting Supervisor. Defend a frozen copy of your decisions in three findings. The first commendation earns a medallion and unlocks Clerical Immunity.

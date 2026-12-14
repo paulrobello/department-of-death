@@ -1,0 +1,30 @@
+.switchboard {padding:var(--margin);}
+.switchboard .floor-banner {align-items:center;justify-content:space-between;}
+.it-intro {display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:.7em;margin:.65em 0;}
+.switchboard-art {display:block;width:100%;border:3px solid var(--ink);}
+.switchboard h3 {margin:.7em 0 .35em;}
+.it-intro h3 {margin-top:0;}
+.patch-panel {background:#174842;color:var(--paper);border:3px solid var(--ink);padding:.7em;box-shadow:3px 3px #987249;}
+.patch-panel h4 {font:400 1em var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0 0 .35em;}
+.patch-panel p {font-size:.9em;margin:.6em 0 0;}
+.patch-inputs,.patch-outputs {display:grid;grid-template-columns:repeat(3,1fr);gap:.35em;}
+.patch-inputs {margin-bottom:.7em;}
+.patch-outputs {grid-template-columns:1fr 1fr;}
+.patch-panel button,.lines-it button {background:#fff0c5;color:var(--ink);padding:.45em .3em;min-height:44px;border:2px solid var(--ink);line-height:1.1;}
+.patch-panel button:disabled {color:#595342;background:#d0b994;}
+.patch-panel [aria-pressed=true] {background:var(--gold);box-shadow:inset 0 -4px var(--red);}
+.patch-panel [aria-pressed=true]::before {content:"✓ ";}
+.switchboard .buttons {flex-wrap:wrap;margin:.65em 0;}
+.switchboard .buttons button {min-height:44px;flex:auto;}
+.switchboard [data-it=apply]:enabled,.switchboard [data-it=guard][aria-pressed=true] {background:var(--green);color:white;}
+.lines-it article {display:flex;align-items:center;justify-content:space-between;gap:.45em;padding:.45em;background:#fff2ce;border:2px solid var(--ink);}
+.lines-it small {display:block;color:#842619;}
+.lines-it button {background:var(--gold);}
+.it-log {background:var(--ink);color:var(--gold);padding:.55em;margin:.5em 0;}
+#it-pending {color:var(--paper);}
+@media(max-width:620px){.switchboard .floor-banner {font-size:.9em;gap:.25em;}.it-intro {grid-template-columns:1fr;gap:.5em;}.patch-inputs {grid-template-columns:1fr 1fr;}.patch-inputs button:last-child {grid-column:1/-1;}}
+.test-card {padding:.65em;background:#fff4d2;border:2px solid var(--ink);box-shadow:3px 3px #96704b;}
+.test-card h3 {margin-top:0;}
+.test-card table {width:100%;margin-top:.45em;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums;}
+.test-card td,.test-card th {padding:.3em;border:1px solid var(--ink);}
+.test-card .chosen {background:var(--gold);}

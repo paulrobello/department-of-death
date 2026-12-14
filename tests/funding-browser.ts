@@ -70,7 +70,7 @@ try {
 				first &&
 				first.x >= viewport.x - 1 &&
 				Math.abs(first.width - far.width) < 1 &&
-				far.width > (viewport.width / 18) * 0.84 &&
+				far.width > (viewport.width / 19) * 0.84 &&
 				far.x + far.width - first.x > viewport.width * 0.97 &&
 				far.x + far.width <= viewport.x + viewport.width + 1,
 		);
