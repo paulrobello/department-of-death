@@ -65,10 +65,10 @@ The original Death Is a Team Effort poster is free. Each new print is a permanen
 
 | Poster | Souls | Effect |
 | --- | ---: | --- |
-| Beat the Deadline | 250 | +25% to base stamp payouts, including the fifth |
-| That’s the Spirit | 500 | +25% to Intake automation before flat bonuses and staffing |
-| Rest in Pieces | 750 | Two additional base payouts every fifth stamp |
-| Give Death a Second Chance | 1,000 | +25 souls per Appeals ruling |
+| Beat the Deadline | 2,500 | +25% to base stamp payouts, including the fifth |
+| That’s the Spirit | 5,000 | +25% to Intake automation before flat bonuses and staffing |
+| Rest in Pieces | 7,500 | Two additional base payouts every fifth stamp |
+| Give Death a Second Chance | 10,000 | +25 souls per Appeals ruling |
 
 ## Appeals
 

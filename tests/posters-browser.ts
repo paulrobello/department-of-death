@@ -34,8 +34,8 @@ try {
 				saveSlot,
 				saved: {
 					...fresh(Date.now()),
-					wallet: 2500,
-					manualEarned: 2500,
+					wallet: 25000,
+					manualEarned: 25000,
 					highest: 1,
 					posters: undefined,
 				},

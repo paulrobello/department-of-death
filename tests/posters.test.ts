@@ -13,9 +13,13 @@ test("posters spend once, swap one bonus at a time, persist and leave gross inta
 	expect(choosePoster(s, "deadline")).toBe(false);
 	s.manualEarned = 250000;
 	s.highest = 3;
-	s.wallet = 2500;
+	s.wallet = 2499;
+	expect(choosePoster(s, "deadline")).toBe(false);
+	expect(s.wallet).toBe(2499);
+	s.wallet = 25000;
 	s.owned = ["A1"];
 	expect(choosePoster(s, "deadline")).toBe(true);
+	expect(s.wallet).toBe(22500);
 	expect(rates(s).manual).toBe(1.25);
 	choosePoster(s, "spirit");
 	expect(rates(s).auto).toBe(1.25);

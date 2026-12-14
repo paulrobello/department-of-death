@@ -6,22 +6,22 @@ export const posters = {
 	},
 	deadline: {
 		name: "Beat the Deadline",
-		price: 250,
+		price: 2500,
 		effect: "+25% to Intake stamp earnings before staff and overrides.",
 	},
 	spirit: {
 		name: "That’s the Spirit",
-		price: 500,
+		price: 5000,
 		effect: "+25% to Intake automation before staff and flat bonuses.",
 	},
 	break: {
 		name: "Rest in Pieces",
-		price: 750,
+		price: 7500,
 		effect: "Every fifth stamp earns two extra base payouts.",
 	},
 	appeal: {
 		name: "Give Death a Second Chance",
-		price: 1000,
+		price: 10000,
 		effect: "+25 souls for each Appeals ruling.",
 	},
 } as const;

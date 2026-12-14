@@ -81,6 +81,7 @@ try {
 		[393, 852, 59, 34, 0],
 		[852, 393, 0, 21, 59],
 		[393, 852, 0, 0, 0],
+		[1920, 1080, 0, 0, 0],
 	] as const) {
 		await page.setViewportSize({ width, height });
 		await cdp.send("Emulation.setSafeAreaInsetsOverride", {
@@ -101,14 +102,20 @@ try {
 		await page.screenshot({ path: `.local/safe-${width}-${top}.png` });
 		await page.click("#chart");
 		const dialog = await page.locator("#file").boundingBox();
+		assert.deepEqual(dialog, {
+			x: side,
+			y: top,
+			width: width - 2 * side,
+			height: height - top - bottom,
+		});
+		const frame = await page.locator("#chart-frame").boundingBox();
 		assert.ok(
-			dialog &&
-				dialog.y >= top &&
-				dialog.y + dialog.height <= height - bottom &&
-				dialog.x >= side &&
-				dialog.x + dialog.width <= width - side,
-			JSON.stringify(dialog),
+			frame &&
+				frame.height >= 140 &&
+				Math.abs(frame.y + frame.height - height + bottom) < 1,
+			JSON.stringify(frame),
 		);
+		await page.screenshot({ path: `.local/full-chart-${width}-${top}.png` });
 		await page.click("#close");
 	}
 	assert.deepEqual(errors, []);
