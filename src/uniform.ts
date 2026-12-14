@@ -53,17 +53,17 @@ function logoChoices(selected: Logo): string {
 function logoSvg(id: string): string {
 	switch (id) {
 		case "ghost":
-			return `<svg viewBox="0 0 40 40"><path d="M8 32V17Q8 6 20 6t12 11v15l-6-4-6 4-6-4z"/><circle cx="15" cy="18" r="2.5" fill="#f7edca"/><circle cx="25" cy="18" r="2.5" fill="#f7edca"/><path d="M16 25q4 3 8 0" fill="none" stroke="#f7edca" stroke-width="2"/></svg>`;
+			return `<svg viewBox="0 0 40 40"><path d="M8 32V17Q8 6 20 6t12 11v15l-6-4-6 4-6-4z"/><circle cx="15" cy="18" r="2.5" fill="var(--logo-detail, #f7edca)"/><circle cx="25" cy="18" r="2.5" fill="var(--logo-detail, #f7edca)"/><path d="M16 25q4 3 8 0" fill="none" stroke="var(--logo-detail, #f7edca)" stroke-width="2"/></svg>`;
 		case "stamp":
 			return `<svg viewBox="0 0 40 40"><path d="M12 30h16v5H12zM10 27h20v4H10zM16 27v-8h8v8zM14 18h12l-3-5h-6z"/></svg>`;
 		case "heart":
 			return `<svg viewBox="0 0 40 40"><path d="M20 34 7 21Q1 14 7 8q6-5 13 2 7-7 13-2 6 6 0 13z"/></svg>`;
 		case "clock":
-			return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><path d="M20 11v10l7 4" fill="none" stroke="#f7edca" stroke-width="3"/><path d="M20 3v4M20 33v4M3 20h4M33 20h4" fill="none" stroke="#191816" stroke-width="3"/></svg>`;
+			return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><path d="M20 11v10l7 4" fill="none" stroke="var(--logo-detail, #f7edca)" stroke-width="3"/><path d="M20 3v4M20 33v4M3 20h4M33 20h4" fill="none" stroke="currentColor" stroke-width="3"/></svg>`;
 		case "star":
 			return `<svg viewBox="0 0 40 40"><path d="m20 4 4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1z"/></svg>`;
 		default:
-			return `<svg viewBox="0 0 40 40"><path d="M20 4Q7 4 7 18v10l6-3 7 5 7-5 6 3V18Q33 4 20 4Z"/><circle cx="15" cy="18" r="3" fill="#f7edca"/><circle cx="25" cy="18" r="3" fill="#f7edca"/><path d="m14 26 3 3 3-3 3 3 3-3" fill="none" stroke="#f7edca" stroke-width="2"/></svg>`;
+			return `<svg viewBox="0 0 40 40"><path d="M20 4Q7 4 7 18v10l6-3 7 5 7-5 6 3V18Q33 4 20 4Z"/><circle cx="15" cy="18" r="3" fill="var(--logo-detail, #f7edca)"/><circle cx="25" cy="18" r="3" fill="var(--logo-detail, #f7edca)"/><path d="m14 26 3 3 3-3 3 3 3-3" fill="none" stroke="var(--logo-detail, #f7edca)" stroke-width="2"/></svg>`;
 	}
 }
 

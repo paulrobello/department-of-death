@@ -35,6 +35,32 @@ try {
 			await p.getAttribute("button[data-logo=skull]", "aria-pressed"),
 			"true",
 		);
+		for (const logo of ["skull", "ghost", "clock", "heart", "stamp", "star"]) {
+			const button = p.locator(`button[data-logo=${logo}]`);
+			await button.click();
+			assert.equal(await button.getAttribute("aria-pressed"), "true");
+			const colors = await button.evaluate((el) => {
+				const icon = el.querySelector("svg");
+				if (!icon) throw new Error("Missing mug logo");
+				const style = getComputedStyle(icon);
+				const detail = icon.querySelector(`[fill]:not([fill="none"]),[stroke]`);
+				return {
+					background: getComputedStyle(el).backgroundColor,
+					body: style.fill,
+					detail: detail
+						? getComputedStyle(detail).getPropertyValue(
+								detail.hasAttribute("stroke") ? "stroke" : "fill",
+							)
+						: null,
+				};
+			});
+			assert.notEqual(colors.body, colors.background);
+			if (["skull", "ghost", "clock"].includes(logo))
+				assert.equal(colors.detail, colors.background, logo);
+			await p
+				.locator(".logo-choices")
+				.screenshot({ path: `.local/logos-${width}-${logo}.png` });
+		}
 		await p.click("button[data-visor=blue]");
 		await p.click("button[data-logo=heart]");
 		await p.screenshot({ path: `.local/customize-${width}.png` });
