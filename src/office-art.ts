@@ -1,3 +1,6 @@
+import type { Decor } from "./decor";
+import { newDecor } from "./decor";
+
 const ink = "#191816";
 const paper = "#f7edca";
 const red = "#c83a2b";
@@ -35,7 +38,53 @@ function reward(id: string): string {
 }
 
 /** Render the private office and its earned reward shelf as responsive inline SVG. */
-export function officeArt(slots: readonly (string | null)[]): string {
+export function officeArt(
+	slots: readonly (string | null)[],
+	decor: Decor = newDecor(),
+): string {
+	const windowFill =
+		{
+			afterlife: "#de5b36",
+			storm: "#334d67",
+			city: "#492d55",
+			garden: "#3d6b4d",
+		}[decor.window] ?? "#de5b36";
+	const windowView =
+		decor.window === "storm"
+			? '<circle cx="104" cy="35" r="25" fill="#d8e9e4"/><path d="M12 36 44 8m-8 51 47-51m-8 76 54-70m-4 93 40-57" stroke="#d8e9e4" stroke-width="4" opacity=".7"/><path d="M8 105q36-20 72 0t72 0v14H8Z" fill="#203c50" stroke="none"/>'
+			: decor.window === "city"
+				? '<circle cx="112" cy="31" r="18" fill="#ffdc63"/><path fill="#edb84d" stroke="none" d="M14 111V75h15v36H14zm22 0V53h18v58H36zm26 0V69h13v42H62zm21 0V43h19v68H83zm27 0V63h18v48h-18z"/><path d="M14 84h15m7-15h18m8 13h13m8-22h19m8 15h18" stroke="#fff0a0" stroke-width="3"/>'
+				: decor.window === "garden"
+					? '<circle cx="112" cy="29" r="19" fill="#ffe39a"/><path fill="#b5d76b" stroke="none" d="M8 112q34-42 67 0 33-47 79 0Z"/><path d="M44 112V83m0 7-13-9m13 18 15-13m45 26V78m0 15-13-9m13 16 14-12" stroke="#244d3d" stroke-width="4"/><circle cx="30" cy="89" r="5" fill="#e85b47"/><circle cx="133" cy="91" r="5" fill="#e85b47"/>'
+					: "";
+	const windowScene =
+		decor.window === "afterlife"
+			? '<circle cx="100" cy="55" r="35" fill="#ffdc63" stroke="none"/><path fill="#612c34" d="M8 119V86h17V60h19v24h8V48h13V34h8v15h7v47h12V72h18v-9h9v7h8V47h10v-7h6v21h11v58Z"/><path stroke="#fcd571" stroke-width="5" d="M31 70h5m-5 10h5m24-21h3m6 0h3m-12 12h3m6 0h3m-12 12h3m42 3h4m6 0h4m15-17h3m-3 10h3"/>'
+			: windowView;
+	const lightingWash =
+		decor.lighting === "red-alert"
+			? '<rect width="800" height="370" fill="#c83a2b" opacity=".12"/>'
+			: decor.lighting === "moon-lantern"
+				? '<rect width="800" height="370" fill="#385c8e" opacity=".13"/>'
+				: decor.lighting === "halo-lamp"
+					? '<rect width="800" height="370" fill="#e4ae32" opacity=".1"/>'
+					: "";
+	const lightingFixture =
+		decor.lighting === "fluorescent"
+			? ""
+			: decor.lighting === "halo-lamp"
+				? '<path d="M352 61h96l-10 18h-76z" fill="#fff0c3"/><circle cx="400" cy="72" r="26" fill="#ffe27b" opacity=".22" stroke="none"/>'
+				: decor.lighting === "moon-lantern"
+					? '<path d="M382 42q18-20 36 0v28h-36z" fill="#e4ae32"/><circle cx="400" cy="57" r="10" fill="#fff0c3"/><path d="M376 70h48M400 42V28" fill="none"/>'
+					: '<path d="M365 52h70v12h-70z" fill="#c83a2b"/><circle cx="400" cy="58" r="9" fill="#ffdb62" stroke="none"/>';
+	const defaultFurniture =
+		'<path d="M210 370v-47h370v47" fill="#291f1c"/><path d="M261 370v-24q0-21 21-21h228q21 0 21 21v24" fill="#c43722"/><path d="M277 367v-21q0-7 9-7h220q10 0 10 7v21" fill="none" stroke="#ff9050"/><path d="M12 322h183v43H12ZM598 322h190v43H598Z" fill="#aa5831"/><path d="M66 336h66v11H66ZM660 336h66v11h-66Z" fill="#e8b452"/>';
+	const furnitureMarkup =
+		decor.furniture === "velvet-sofa"
+			? '<path d="M72 370v-41q0-27 27-27h602q27 0 27 27v41Z" fill="#7c2430"/><path d="M91 328q0-18 22-18h574q22 0 22 18v28H91Z" fill="#a8323b"/><path d="M112 328h576M112 354h576" stroke="#e3a04b" stroke-width="4"/><g fill="#f2c05b" stroke="#191816" stroke-width="2"><circle cx="170" cy="341" r="5"/><circle cx="250" cy="341" r="5"/><circle cx="330" cy="341" r="5"/><circle cx="410" cy="341" r="5"/><circle cx="490" cy="341" r="5"/><circle cx="570" cy="341" r="5"/><circle cx="650" cy="341" r="5"/></g>'
+			: decor.furniture === "bone-desk"
+				? '<path d="M64 325h672v45H64Z" fill="#e6c88b"/><path d="M92 370v-45m616 45v-45" stroke="#fff0c3" stroke-width="13"/><path d="M312 325q18-35 42 0h92q24-35 42 0" fill="#fff0c3" stroke="#191816" stroke-width="4"/><path d="M393 318h18v-28h-18z" fill="#191816"/><path d="M382 290q20-18 40 0" fill="#c83a2b" stroke="#191816" stroke-width="3"/><path d="M400 278v-8m-10 12-6-7m20 7 6-7" stroke="#e4ae32" stroke-width="3"/>'
+				: '<path d="M135 370v-63h530v63Z" fill="#2c2526"/><path d="m150 307 250-55 250 55Z" fill="#4b2929"/><path d="M185 307h430" stroke="#e4ae32" stroke-width="6"/><path d="M400 287v-39" stroke="#fff0c3" stroke-width="5"/><path d="M388 248q12-18 24 0v16h-24z" fill="#e4ae32"/><path d="M335 333q65-66 130 0" fill="none" stroke="#c83a2b" stroke-width="9"/><circle cx="400" cy="315" r="12" fill="#ffe27b"/>';
 	const rewards = slots
 		.slice(0, 3)
 		.map(
@@ -60,17 +109,18 @@ export function officeArt(slots: readonly (string | null)[]): string {
 <rect width="800" height="370" fill="#177672"/>
 <path fill="#115651" d="M0 0h800v24H0zM0 0l138 370H0zM267 0l190 370H320L160 0"/>
 <path fill="#fece65" opacity=".22" d="M622 62h161L520 370H145Z"/>
+${lightingWash}
 <g stroke="${ink}" stroke-width="4" stroke-linejoin="round">
  <path d="M236 0v23M524 0v23" fill="none"/>
  <path d="M178 21h410l-17 27H194Z" fill="#f3be53"/><path d="M195 32h375l-9 16H204Z" fill="#fff9cd"/>
  <path stroke="#f7e68d" stroke-width="6" d="M214 54h337"/>
+ ${lightingFixture}
  <g transform="translate(604 20)">
   <rect x="6" y="6" width="162" height="127" fill="#143d3d"/>
   <rect width="162" height="127" fill="#ffe4a1"/>
-  <rect x="8" y="8" width="146" height="111" fill="#de5b36"/>
-  <circle cx="100" cy="55" r="35" fill="#ffdc63" stroke="none"/>
-  <path fill="#612c34" d="M8 119V86h17V60h19v24h8V48h13V34h8v15h7v47h12V72h18v-9h9v7h8V47h10v-7h6v21h11v58Z"/>
-  <path stroke="#fcd571" stroke-width="5" d="M31 70h5m-5 10h5m24-21h3m6 0h3m-12 12h3m6 0h3m-12 12h3m42 3h4m6 0h4m15-17h3m-3 10h3"/>
+  <rect x="8" y="8" width="146" height="111" fill="${windowFill}"/>
+  ${windowView}
+  ${windowScene}
   <path d="M8 110h146M84 8v111M8 21h146M8 29h146M8 37h146" stroke-width="5"/>
  </g>
  <g transform="translate(31 18) rotate(-4 64 60)">
@@ -91,11 +141,7 @@ export function officeArt(slots: readonly (string | null)[]): string {
  <rect x="0" y="282" width="800" height="15" fill="#f5b74c"/>
  <path d="M0 302h800" stroke-width="8"/>
  <path d="M0 312h800v58H0Z" fill="#7c3c2b"/>
- <path d="M210 370v-47h370v47" fill="#291f1c"/>
- <path d="M261 370v-24q0-21 21-21h228q21 0 21 21v24" fill="#c43722"/>
- <path d="M277 367v-21q0-7 9-7h220q10 0 10 7v21" fill="none" stroke="#ff9050"/>
- <path d="M12 322h183v43H12ZM598 322h190v43H598Z" fill="#aa5831"/>
- <path d="M66 336h66v11H66ZM660 336h66v11h-66Z" fill="#e8b452"/>
+ ${decor.furniture === "filing-cabinet" ? defaultFurniture : furnitureMarkup}
 </g>
 ${rewards}
 <rect width="800" height="370" fill="url(#office-dots)" pointer-events="none"/>

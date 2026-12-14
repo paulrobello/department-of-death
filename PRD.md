@@ -223,7 +223,7 @@ Temporal Affairs records the last minute of focused automatic production. Arm a 
 
 ## 6. The office and the mystery
 
-**Personal office.** The first version has a furnished office and three display spaces for eleven collectibles. Longer-term plans include upgrading the furniture and lighting. Place desks, animated pets, investigation trophies, cursed artifacts, paintings and windows overlooking the afterlife. Let the player preview, move, store and restore objects without loss. Gary has strong opinions about the executive bathroom. Decorations survive restructuring. They confer no required production benefit.
+**Personal office.** The first version has a furnished office and three display spaces for eleven collectibles. Players can preview furniture, lighting and window scenes. Buy each once and re-equip it free. Place desks, animated pets, investigation trophies, cursed artifacts, paintings and windows overlooking the afterlife. Let the player preview, move, store and restore objects without loss. Gary has strong opinions about the executive bathroom. Decorations survive restructuring. They confer no required production benefit.
 
 **Recurring cast.** Gary handles onboarding and increasingly implausible denials. Give each floor a recognizable host, a different comic voice and reactions to earlier decisions. Let dialogue be skipped and reread. Reuse the same person's identity across a certificate, hearing, assignment and later cameo.
 
@@ -280,6 +280,7 @@ Each release must be playable with an existing save. Later floors cannot be prer
 | P13 · Temporal Affairs | Focused production ledger and one-use stamp bonus. | Arm and collect a past interval once, excluding time away. |
 | P14 · Parallel Offices | Staffing drafts, snapshots, optimization and forecasts. | Review then swap two legal plans while respecting field assignments. |
 | P15 · Entropy | Reversible retirement and salvage. | Trade output, keep dependencies and restore the system without cash refunds. |
+| P16 · Office and continuity | Illustrated elevator, prior files, staff reactions and office decor. | Review a linked case without stamping, recall a dismissed note and restore purchased decor without paying again. |
 
 Floors 8–15 are optional expansions. The main campaign concludes in P7. Recover Directive 04 and visit the Executive Suite to call the hearing. The three resolutions change the boardroom, lift directory and dialogue. Each grants one permanent office souvenir. Continuing returns to Intake on the same save. Reopening the hearing replaces the current resolution and preserves the collection. See [management progression](docs/progression.md#management-and-the-final-hearing) for policy and reset rules.
 

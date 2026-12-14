@@ -16,6 +16,7 @@ import { busy } from "./field";
 import { staffPortrait } from "./staff-art";
 import { dispatch } from "./mailroom";
 import { officeArt } from "./office-art";
+import { decorChoices, type DecorAction } from "./decor";
 import "./people.css";
 
 const number = (amount: number) =>
@@ -29,12 +30,16 @@ export function peopleView(actions: Actions) {
 	let shelf: Shelf = [];
 	let item: Trophy | null = null;
 	let saved = false;
+	let preview: DecorAction | null = null;
+	let category: DecorAction["kind"] | null = null;
 
 	function begin(model: Model): void {
 		post = undefined;
 		shelf = [...model.staff.shelf];
 		item = null;
 		saved = false;
+		preview = null;
+		category = null;
 	}
 	function roster(model: Model): string {
 		const staff = model.staff;
@@ -117,8 +122,26 @@ export function peopleView(actions: Actions) {
 					`<button data-item="${id}" aria-pressed="${id === item}" ${model.trophies.includes(id) ? "" : "disabled"}>${trophies[id][0]}<small>${!model.trophies.includes(id) ? trophies[id][1] : shelf.includes(id) ? "On display" : "In storage"}</small></button>`,
 			)
 			.join("");
+		const decor = preview
+			? { ...model.decor, [preview.kind]: preview.id }
+			: model.decor;
+		const offer = preview
+			? decorChoices[preview.kind].find(([id]) => id === preview?.id)
+			: null;
+		const cost = offer && !model.decor.owned.includes(offer[0]) ? offer[2] : 0;
+		const decorSection = (kind: DecorAction["kind"], title: string) =>
+			`<fieldset class="decor-group"><legend>${title}</legend><div class="decor-choices">${decorChoices[
+				kind
+			]
+				.map(([id, name, cost]) => {
+					const owned = decor.owned.includes(id);
+					return `<button data-decor-kind="${kind}" data-decor-id="${id}" aria-pressed="${decor[kind] === id}" >${name}<small>${owned && cost ? "Owned · equip free" : cost ? `${cost} souls` : "Free"}</small></button>`;
+				})
+				.join("")}</div></fieldset>`;
 		return `<section class="people office-room"><div class="floor-banner">${lift}<span>Personal effects</span><button data-floor="personnel" ${model.departments.includes("Personnel") ? "" : "disabled"}>Personnel ↗</button></div>
- <div class="office-scene">${officeArt(shelf)}</div>
+ <div class="office-scene">${officeArt(shelf, decor)}</div>
+ <div class="buttons decor-tabs">${(["furniture", "lighting", "window"] as const).map((kind) => `<button data-decor-tab="${kind}" aria-pressed="${category === kind}">${kind}</button>`).join("")}</div>
+ ${category ? `<section class="decor-panel" aria-label="Office decoration">${decorSection(category, `Preview · ${category}`)}${offer ? `<div class="buttons"><button data-cost="${cost}" id="equip" ${model.wallet < cost ? "disabled" : ""}>${cost ? `Buy · ${cost} souls` : "Equip free"} · ${offer[1]}</button><button id="undo-preview">Cancel</button></div>` : ""}</section>` : ""}
  <div class="postings">${positions}</div>
  <p class="shelf-message" aria-live="polite">${saved ? "Display saved." : item ? `Choose a spot for the ${trophies[item][0].toLowerCase()}. Any item there returns to storage.` : "Select a trophy, then a spot. Select an occupied spot alone to store it."}</p>
  <div class="collection">${inventory}</div><div class="buttons"><button id="save-office" ${dirty ? "" : "disabled"}>Save display</button>
@@ -136,7 +159,24 @@ export function peopleView(actions: Actions) {
 			actions.assign(clerk, target);
 		} else if (id === "hire-clerk") actions.hire(clerk);
 		else if (d.course) actions.buy(d.course);
-		else if (d.item) {
+		else if (
+			d.decorTab === "furniture" ||
+			d.decorTab === "lighting" ||
+			d.decorTab === "window"
+		) {
+			category = category === d.decorTab ? null : d.decorTab;
+			preview = null;
+		} else if (category && d.decorKind === category && d.decorId) {
+			preview =
+				model.decor[category] === d.decorId
+					? null
+					: { kind: category, id: d.decorId };
+		} else if (id === "undo-preview") preview = null;
+		else if (id === "equip" && preview) {
+			const choice = preview;
+			preview = null;
+			actions.decorate(choice);
+		} else if (d.item) {
 			saved = false;
 			item = item === d.item ? null : (d.item as Trophy);
 		} else if (d.slot !== undefined) {

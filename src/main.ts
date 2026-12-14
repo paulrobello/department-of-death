@@ -1,3 +1,4 @@
+import { newDecor } from "./decor";
 import { newHeaven } from "./heaven";
 import { newTemporal } from "./temporal";
 import { newParallel } from "./parallel";
@@ -23,6 +24,7 @@ import type { Feedback } from "./contract";
 import {
 	buy,
 	admit,
+	furnish,
 	reviewTime,
 	planOffice,
 	recycle,
@@ -145,6 +147,21 @@ function floorAction(apply: () => void): void {
 	save();
 }
 const render = mount({
+	decorate(action) {
+		floorAction(() => furnish(state, action));
+	},
+	toggleHost(page) {
+		floorAction(() => {
+			state.hiddenHosts = state.hiddenHosts.includes(page)
+				? state.hiddenHosts.filter((p) => p !== page)
+				: [...state.hiddenHosts, page];
+		});
+	},
+	toggleLift() {
+		floorAction(() => {
+			state.plainLift = !state.plainLift;
+		});
+	},
 	temporal(action) {
 		floorAction(() => reviewTime(state, action));
 	},
@@ -409,6 +426,9 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.decor ??= newDecor();
+					restored.hiddenHosts ??= [];
+					restored.plainLift ??= false;
 					restored.temporal ??= newTemporal();
 					restored.parallel ??= newParallel();
 					restored.entropy ??= newEntropy();

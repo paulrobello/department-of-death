@@ -1,3 +1,5 @@
+import type { Decor, DecorAction } from "./decor";
+import type { Link } from "./linked";
 import type { Temporal, TemporalAction } from "./temporal";
 import type { Parallel, ParallelAction } from "./parallel";
 import type { Entropy, EntropyAction } from "./entropy";
@@ -49,6 +51,9 @@ import type { Casebook } from "./records";
 export interface Model {
 	alternate: { manual: number; auto: number; appeal: number; mailRate: number };
 	reclaimed: { manual: number; auto: number; fifth: number };
+	decor: Decor;
+	hiddenHosts: string[];
+	plainLift: boolean;
 	temporal: Temporal;
 	parallel: Parallel;
 	entropy: Entropy;
@@ -100,7 +105,11 @@ export interface Model {
 	title: string;
 	nextGoal: number;
 	current: Case;
-	archive: { length: number; at(index: number): Case };
+	archive: {
+		length: number;
+		at(index: number): Case;
+		link(index: number): Link | null;
+	};
 	skills: Skill[];
 	packages: number;
 	payout: number; // 0 until 250k
@@ -139,6 +148,9 @@ export interface Model {
 	};
 }
 export interface Actions {
+	decorate(action: DecorAction): void;
+	toggleHost(page: string): void;
+	toggleLift(): void;
 	temporal(action: TemporalAction): void;
 	parallel(action: ParallelAction): void;
 	entropy(action: EntropyAction): void;

@@ -92,6 +92,10 @@ import {
 } from "./temporal";
 import { newParallel, editParallel, parallelSkills } from "./parallel";
 import { newEntropy, retire, salvage, entropySkills } from "./entropy";
+import { newDecor, decorate } from "./decor";
+import { appealLink, lifeLink } from "./linked";
+import type { Decor, DecorAction } from "./decor";
+import type { Link } from "./linked";
 import type { Temporal, TemporalAction } from "./temporal";
 import type { Parallel, ParallelAction } from "./parallel";
 import type { Entropy, EntropyAction } from "./entropy";
@@ -117,6 +121,9 @@ import { newMaintenance, maintenanceSkills, repair } from "./maintenance";
 import { newHell, hellSkills, routeHell, advanceHell, resetHell } from "./hell";
 import { newMystery } from "./unlisted";
 export interface State {
+	decor: Decor;
+	hiddenHosts: string[];
+	plainLift: boolean;
 	temporal: Temporal;
 	parallel: Parallel;
 	entropy: Entropy;
@@ -171,6 +178,9 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		decor: newDecor(),
+		hiddenHosts: [],
+		plainLift: false,
 		temporal: newTemporal(),
 		parallel: newParallel(),
 		entropy: newEntropy(),
@@ -425,6 +435,9 @@ export function settle(s: State, now: number, away: boolean): number {
 }
 function indexBonus(s: State): number {
 	return s.owned.includes("R2") && (s.stamps + 1) % 10 === 0 ? 2 : 0;
+}
+export function furnish(s: State, action: DecorAction): void {
+	if (s.highest >= 1) s.wallet -= decorate(s.decor, action, s.wallet);
 }
 export function reviewTime(s: State, action: TemporalAction): void {
 	if (s.highest >= 3) editTime(s.temporal, action, s.owned);
@@ -1116,6 +1129,16 @@ export function model(s: State): Model {
 	const prior = s.owned.includes("C2") ? precedent(d) : undefined;
 	const archive = {
 		length: s.seen,
+		link: (index: number): Link | null => {
+			if (index === s.seen) {
+				if (s.returning) return lifeLink(s.returning);
+				return d.pending?.ready ? appealLink(d, d.pending.index) : null;
+			}
+			const amended = d.amendments.find((entry) => entry.position === index);
+			if (amended) return appealLink(d, amended.index);
+			const visit = s.returns.visits.find(([pos]) => pos === index);
+			return visit ? lifeLink(s.returns.files[visit[1]]) : null;
+		},
 		at: (index: number) => {
 			let original = index;
 			for (const entry of d.amendments) {
@@ -1134,6 +1157,9 @@ export function model(s: State): Model {
 	return {
 		...rates(s),
 		alternate: alternateOffice(s),
+		decor: s.decor,
+		hiddenHosts: s.hiddenHosts,
+		plainLift: s.plainLift,
 		temporal: s.temporal,
 		parallel: s.parallel,
 		entropy: s.entropy,

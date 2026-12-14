@@ -21,6 +21,14 @@
 .collection { grid-template-columns: repeat(5,minmax(0,1fr)); }
 .people button { min-height: 44px; }
 .office-room .postings { margin-top: 0; }
+.decor-tabs {margin:.6em 0;}.decor-tabs button {flex:1;min-width:0;}.decor-tabs button[aria-pressed=true],#equip:enabled {background:var(--green);color:white;}
+.decor-panel { display: grid; grid-template-columns:1fr; gap: .5em; margin: .7em 0; }
+.decor-group { min-width: 0; border: 2px solid var(--ink); padding: .35em; background: #fff4d3; }
+.decor-group legend { padding: 0 .25em; font: 400 1em var(--display); text-transform: uppercase; }
+.decor-choices { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); gap: .3em; }
+.decor-choices button { min-height: 44px; padding: .25em; border: 1px solid var(--ink); background: #fff9df; text-align: left; line-height: 1.05; }
+.decor-choices button[aria-pressed=true] { background: var(--gold); box-shadow: 2px 2px var(--red); }
+.decor-choices button:disabled { opacity: .58; }
 @media (max-width: 580px) {
  .people .floor-banner { gap: .25em; }
  .people .floor-banner span { font-size: 1em; }
@@ -28,4 +36,5 @@
  .badges:has([data-clerk=scout]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
  .badges button,.postings button { padding: .2em; font-size: .92em; }
  .forecast { font-size: .94em; }
+ .decor-panel { grid-template-columns: 1fr; }
 }

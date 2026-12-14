@@ -1,0 +1,55 @@
+.host-strip {
+	display: flex;
+	align-items: center;
+	gap: 0.65em;
+	margin:.55em 0;
+	padding: 0.55em 0.7em;
+	border: 3px solid var(--ink);
+	background: var(--grain), #ffdf60;
+	box-shadow: 3px 3px var(--ink);
+	line-height: 1.05;
+	text-transform: none;
+}
+.host-strip p {
+	min-width: 0;
+	flex: 1;
+	font-size: clamp(0.9rem, 2.7cqw, 1.15rem);
+}
+.host-strip b {
+	text-transform: uppercase;
+	font-family: var(--display);
+	font-weight: 400;
+}
+.host-strip small {
+	font-size: 0.78em;
+	text-transform: uppercase;
+}
+.host-strip span {
+	display: inline-block;
+	margin-top: 0.18em;
+}
+.host-strip button {
+ min-height:44px;
+	flex: none;
+	padding: 0.35em 0.45em;
+	border: 2px solid var(--ink);
+	font-size: 0.72em;
+}
+.host-strip--hidden {
+	justify-content: flex-end;
+	background: var(--paper);
+	box-shadow: none;
+}
+@media (max-width: 420px) {
+	.host-strip {
+		margin-inline: 3%;
+		gap: 0.35em;
+		padding: 0.45em 0.5em;
+	}
+	.host-strip p {
+		font-size: 0.9rem;
+	}
+	.host-strip small {
+		display: block;
+	}
+}

@@ -273,6 +273,12 @@ One clerk per post, one post per clerk. Confirming a replacement puts the previo
 
 Junior Reaper opens the private office and awards the golden stamp. Reach Senior Reaper for the clock, rule on Bernard’s appeal for the cookie, fulfil a clerk’s ambition for the mug and hire Kevin for the ghost. Select an earned item and a spot to preview a move. Select an occupied spot alone to store its item. Save the display to retain it. Trophies are cosmetic. Hires, posts, fulfilled ambitions, training access and the saved display persist through restructuring.
 
+## Directory and earlier encounters
+
+Switch between the illustrated building and compact directory in the elevator. The choice and each room’s hidden staff notes persist. Staff react to saved outcomes. Show Staff Note restores a hidden message. The Prior File button on an amended or reincarnated certificate opens its original appeal or release details. Viewing this record stops Repeat. Prior files also remain accessible in the archive.
+
+In the private office choose Furniture, Lighting or Window to preview a change. Only the Buy button spends souls. Once purchased, a decoration can be equipped for free, including after restructuring. The three display slots and current income stay unchanged.
+
 ## Mailroom
 
 Senior Reaper opens B1 at 10,000 gross souls. Fill the missing belt between the chute and Gold, test, then apply the route for free. Only an applied layout earns souls or opens purchases. Tap a tool and a square to place a part. Rotate turns it clockwise. Tubes jump one square. A splitter sends the straight branch to Gold and the clockwise branch to Teal. Draft edits, undo and tests leave the last applied layout running.

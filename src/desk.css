@@ -85,6 +85,11 @@ button:hover:enabled { filter: brightness(1.1); }
   clip-path: polygon(33% 0,64% 0,63% 27%,87% 25%,100% 95%,4% 100%,0% 86%,10% 37%,37% 32%);
   background: var(--grain), #ffdf61;
 }
+#linked-case {position:absolute;left:36%;top:55%;width:21%;min-height:10%;color:var(--paper);background:var(--green);border:calc(5 * var(--u)) solid var(--ink);box-shadow:calc(5 * var(--u)) calc(5 * var(--u)) var(--ink);font:400 calc(37 * var(--u))/1.1 var(--display);pointer-events:auto;}
+.records .previous {color:var(--green);text-decoration:underline;min-height:44px;}
+.previous-file li {margin:.45em 0;}
+.lift-mode {background:var(--ink);color:var(--gold);display:flex;align-items:center;justify-content:space-between;gap:.4em;padding:.35em .7em;}
+.lift-mode button {background:var(--gold);color:var(--ink);padding:.4em .6em;min-height:44px;}
 #stamp {
   left: 54.8%; top: 68.4%; width: 44.8%; height: 31.6%; touch-action: none;
   pointer-events: auto; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
