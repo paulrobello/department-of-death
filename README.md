@@ -47,6 +47,9 @@ The Department has a backlog that stretches through a giant mouth and disappears
 * **Hell** opens with either department. Trade seats for service windows and match complaints for joint hearings.
 * **The missing stop** can be investigated through Records or a combination of Appeals and Maintenance. Keep the evidence through restructuring.
 * **Public Relations** opens at Senior Reaper. Draft and publish a response to each scandal, then follow the fallout.
+* **Temporal Affairs** records up to a minute of automatic earnings for a once-per-shift stamp bonus.
+* **Parallel Offices** lets you preview and swap alternate Personnel rosters.
+* **Entropy** lets you retire and restore machines, trading manual and automatic output.
 * **Heaven** opens with either department. Allocate scarce amenities to match residents’ preferences before you welcome them.
 * **IT** opens at Senior Reaper. Compare express and delayed processing, connect event rules, pause Repeat for special files and bank a manual stamp bonus with Hell.
 * **Legal** opens at Senior Reaper. Match three groups of claims to three settlement arguments. Earn 150 extra souls for the best combination and connect Legal with Accounting through Court Costs.

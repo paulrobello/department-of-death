@@ -1,4 +1,7 @@
 import { newHeaven } from "./heaven";
+import { newTemporal } from "./temporal";
+import { newParallel } from "./parallel";
+import { newEntropy } from "./entropy";
 import { newPress } from "./press";
 import { newSwitchboard, banking } from "./switchboard";
 import { newLegal } from "./legal";
@@ -20,6 +23,9 @@ import type { Feedback } from "./contract";
 import {
 	buy,
 	admit,
+	reviewTime,
+	planOffice,
+	recycle,
 	issueStatement,
 	setRule,
 	fileClass,
@@ -139,6 +145,15 @@ function floorAction(apply: () => void): void {
 	save();
 }
 const render = mount({
+	temporal(action) {
+		floorAction(() => reviewTime(state, action));
+	},
+	parallel(action) {
+		floorAction(() => planOffice(state, action));
+	},
+	entropy(action) {
+		floorAction(() => recycle(state, action));
+	},
 	publish(action) {
 		floorAction(() => issueStatement(state, action));
 	},
@@ -394,6 +409,9 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.temporal ??= newTemporal();
+					restored.parallel ??= newParallel();
+					restored.entropy ??= newEntropy();
 					restored.press ??= newPress();
 					restored.heaven ??= newHeaven();
 					restored.pressEarned ??= 0;
@@ -529,7 +547,9 @@ setInterval(() => {
 	const now = Date.now();
 	if (
 		now - lastRender >= 200 &&
-		(state.owned.includes("A1") ||
+		((state.temporal.active && !state.temporal.used) ||
+			state.entropy.retired.length > 0 ||
+			state.owned.includes("A1") ||
 			state.accounting.filed?.auto ||
 			state.staff.posts.auto ||
 			state.mail.live ||

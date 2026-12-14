@@ -6,7 +6,7 @@ You start with a rubber stamp and a dead man who replied all. By the end, you ru
 
 [Current game](#1-current-game) · [Player journey](#2-player-journey) · [Economy](#3-one-wallet-for-the-entire-building) · [Skills](#4-the-org-chart) · [Floors](#5-the-building) · [Mystery](#6-the-office-and-the-mystery) · [Restructuring](#7-restructuring-and-continuity) · [Experience](#8-presentation-and-controls) · [Delivery](#9-release-plan) · [Verification](#10-acceptance-and-playtesting)
 
-Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, three Records investigations, Reincarnation, Field Operations, Maintenance, Hell, the B4 investigation, Divine Audit, the Executive Suite, three replayable endings, Accounting, Legal, IT, Public Relations, Heaven, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
+Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, three Records investigations, Reincarnation, Field Operations, Maintenance, Hell, the B4 investigation, Divine Audit, the Executive Suite, three replayable endings, Accounting, Legal, IT, Public Relations, Heaven, three experimental offices, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
 
 ## 1. Current game
 
@@ -105,6 +105,9 @@ The elevator opens onto an illustrated cutaway. Every destination shows its curr
 
 | Floor | Department | Proposed access | Free action that activates its tree |
 | --- | --- | --- | --- |
+| 15 | Entropy | Reach Acting Supervisor | Inspect the machinery |
+| 14 | Parallel Offices | Own Personnel | Copy the live roster |
+| 13 | Temporal Affairs | Reach Acting Supervisor | Start the ledger |
 | 12 | Heaven | Open either package department | Welcome the first group |
 | 11 | Public Relations | Reach Senior Reaper | Publish a statement |
 | 10 | IT | Reach Senior Reaper | Connect a processing rule |
@@ -214,9 +217,9 @@ Draft a response to a scandal. Preview its effect on public trust and the depart
 
 Match new residents to limited amenities. Compare the consequences before welcoming the group. A poor match still earns progress. Preserve the current plan and settled groups through restructuring.
 
-### Future wings
+### 13–15 · Experimental offices
 
-Later, **Temporal Affairs** can revisit a bounded slice of a shift, **Parallel Offices** can compare alternate staffing plans and **Entropy** can retire obsolete systems for new options. These are exploration directions. Each needs a playable prototype, a free orientation and a safe interaction with the shared economy before becoming a requirement. No current ending depends on them.
+Temporal Affairs records the last minute of focused automatic production. Arm a shorter slice or the full minute for one direct stamp per shift. Parallel Offices compares a draft roster against the live one without duplicating workers. Entropy temporarily trades a purchased machine’s output for a different kind of production. Each experiment has a free orientation. No ending depends on them.
 
 ## 6. The office and the mystery
 
@@ -274,8 +277,11 @@ Each release must be playable with an existing save. Later floors cannot be prer
 | P10 · IT | Switchboard, rule tests, Repeat guard and shared hold bonus. | Compare both routes, process a delayed ticket once, pause on blur and collect banked hold time with a direct press. |
 | P11 · Public Relations | Scandals and statement drafting. | Publish a response and observe its consequences in the next edition. |
 | P12 · Heaven | Resident preferences and scarce amenities. | Preview assignments and welcome residents without exceeding capacity or duplicating rewards. |
+| P13 · Temporal Affairs | Focused production ledger and one-use stamp bonus. | Arm and collect a past interval once, excluding time away. |
+| P14 · Parallel Offices | Staffing drafts, snapshots, optimization and forecasts. | Review then swap two legal plans while respecting field assignments. |
+| P15 · Entropy | Reversible retirement and salvage. | Trade output, keep dependencies and restore the system without cash refunds. |
 
-Accounting, Legal, IT, Public Relations and Heaven are optional expansions. The main campaign concludes in P7. Recover Directive 04 and visit the Executive Suite to call the hearing. The three resolutions change the boardroom, lift directory and dialogue. Each grants one permanent office souvenir. Continuing returns to Intake on the same save. Reopening the hearing replaces the current resolution and preserves the collection. See [management progression](docs/progression.md#management-and-the-final-hearing) for policy and reset rules.
+Floors 8–15 are optional expansions. The main campaign concludes in P7. Recover Directive 04 and visit the Executive Suite to call the hearing. The three resolutions change the boardroom, lift directory and dialogue. Each grants one permanent office souvenir. Continuing returns to Intake on the same save. Reopening the hearing replaces the current resolution and preserves the collection. See [management progression](docs/progression.md#management-and-the-final-hearing) for policy and reset rules.
 
 **P1 content target.** Deliver three authored petitions including Bernard, at least two materially different outcomes per case, one delayed callback, two local skills and one joint skill. Provide a repeatable docket after the authored cases. Reused templates need distinct case identities and must never pay twice for the same ruling. Defer staff simulation, office decorating and the full mystery until their phases.
 

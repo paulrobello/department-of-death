@@ -1,3 +1,6 @@
+import type { Temporal, TemporalAction } from "./temporal";
+import type { Parallel, ParallelAction } from "./parallel";
+import type { Entropy, EntropyAction } from "./entropy";
 import type { Press, PressAction } from "./press";
 import type { Heaven, HeavenAction } from "./heaven";
 import type { Switchboard, SwitchAction } from "./switchboard";
@@ -44,6 +47,11 @@ import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
 import type { Casebook } from "./records";
 export interface Model {
+	alternate: { manual: number; auto: number; appeal: number; mailRate: number };
+	reclaimed: { manual: number; auto: number; fifth: number };
+	temporal: Temporal;
+	parallel: Parallel;
+	entropy: Entropy;
 	press: Press;
 	heaven: Heaven;
 	pressEarned: number;
@@ -131,6 +139,9 @@ export interface Model {
 	};
 }
 export interface Actions {
+	temporal(action: TemporalAction): void;
+	parallel(action: ParallelAction): void;
+	entropy(action: EntropyAction): void;
 	publish(action: PressAction): void;
 	heaven(action: HeavenAction): void;
 	configure(action: SwitchAction): void;

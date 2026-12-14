@@ -82,6 +82,19 @@ import {
 } from "./switchboard";
 import { newHeaven, heavenSkills, welcome } from "./heaven";
 import { newPress, pressSkills, publish } from "./press";
+import {
+	newTemporal,
+	recordTime,
+	editTime,
+	collectTime,
+	resetTime,
+	temporalSkills,
+} from "./temporal";
+import { newParallel, editParallel, parallelSkills } from "./parallel";
+import { newEntropy, retire, salvage, entropySkills } from "./entropy";
+import type { Temporal, TemporalAction } from "./temporal";
+import type { Parallel, ParallelAction } from "./parallel";
+import type { Entropy, EntropyAction } from "./entropy";
 import type { Press, PressAction } from "./press";
 import type { Heaven, HeavenAction } from "./heaven";
 import type { Switchboard, SwitchAction } from "./switchboard";
@@ -104,6 +117,9 @@ import { newMaintenance, maintenanceSkills, repair } from "./maintenance";
 import { newHell, hellSkills, routeHell, advanceHell, resetHell } from "./hell";
 import { newMystery } from "./unlisted";
 export interface State {
+	temporal: Temporal;
+	parallel: Parallel;
+	entropy: Entropy;
 	press: Press;
 	heaven: Heaven;
 	pressEarned: number;
@@ -155,6 +171,9 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		temporal: newTemporal(),
+		parallel: newParallel(),
+		entropy: newEntropy(),
 		press: newPress(),
 		heaven: newHeaven(),
 		pressEarned: 0,
@@ -293,7 +312,9 @@ function production(s: State) {
 	return { mailRate: route?.rate ?? 0, cover: route?.cover ?? false };
 }
 export function rates(s: State, mailRate = production(s).mailRate) {
-	const rank = (id: string) => level(s, id);
+	const reclaimed = salvage(s.entropy, (id) => level(s, id));
+	const rank = (id: string) =>
+		s.entropy.retired.some((key) => key === id) ? 0 : level(s, id);
 	const bonus = (id: string, base: number, extra: number) =>
 		rank(id) ? base + (rank(id) - 1) * extra : 0;
 	const multiplier =
@@ -326,6 +347,7 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 	const budget = budgetBonus(s.accounting.filed, s.owned);
 	const staff = bonuses(s.staff.posts, s.owned);
 	const extra =
+		reclaimed.stamp +
 		budget.stamp +
 		staff.stamp +
 		(auto * (bonus("B2", 2, 1) + bonus("B4", 2, 1))) / 20;
@@ -334,12 +356,14 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 		auto:
 			auto +
 			mailRate +
+			reclaimed.auto +
 			budget.auto +
 			staff.auto +
 			rank("F1") +
 			5 * rank("F2") +
 			20 * rank("F3"),
 		fifth:
+			reclaimed.fifth +
 			base *
 				(1 +
 					(hung === "break" ? 2 : 0) +
@@ -388,16 +412,38 @@ export function settle(s: State, now: number, away: boolean): number {
 	if (paid) credit(s, paid, "itEarned");
 	if (s.hell.active) advanceHell(s.hell, now - s.time);
 	advanceField(s.field, now - s.time);
-	const seconds = (now - s.time) / 1000;
+	const elapsed = now - s.time;
+	const seconds = elapsed / 1000;
 	s.time = now;
 	const { mailRate } = production(s);
 	s.mailEarned += seconds * mailRate;
-	const amount = seconds * rates(s, mailRate).auto;
+	const rate = rates(s, mailRate).auto;
+	const amount = seconds * rate;
+	if (s.highest >= 3) recordTime(s.temporal, elapsed, rate);
 	credit(s, amount, "autoEarned");
 	return amount;
 }
 function indexBonus(s: State): number {
 	return s.owned.includes("R2") && (s.stamps + 1) % 10 === 0 ? 2 : 0;
+}
+export function reviewTime(s: State, action: TemporalAction): void {
+	if (s.highest >= 3) editTime(s.temporal, action, s.owned);
+}
+export function recycle(s: State, action: EntropyAction): void {
+	if (s.highest >= 3) retire(s.entropy, action, s.owned);
+}
+export function planOffice(s: State, action: ParallelAction): void {
+	if (!s.departments.includes("Personnel")) return;
+	const staff = s.staff;
+	if (editParallel(s.parallel, action, staff, s.field, s.owned)) {
+		for (const post of postIds) {
+			const clerk = staff.posts[post];
+			if (!clerk) continue;
+			staff.active = true;
+			if (candidates[clerk].goal === post && !staff.fulfilled.includes(clerk))
+				staff.fulfilled.push(clerk);
+		}
+	}
 }
 export function issueStatement(s: State, action: PressAction): void {
 	if (s.highest < 2) return;
@@ -454,6 +500,7 @@ export function stamp(s: State, direct = true) {
 		s.returning = s.lives.pending;
 		s.lives.pending = null;
 	}
+	if (direct && s.highest >= 3) amount += collectTime(s.temporal);
 	if (direct && holdBonus(s.it)) {
 		amount += holdBonus(s.it);
 		s.it.holdMs %= 60000;
@@ -534,6 +581,9 @@ const recordSkills = [
 ];
 const allSkills = [
 	...lifeSkills,
+	...temporalSkills,
+	...parallelSkills,
+	...entropySkills,
 	...pressSkills,
 	...heavenSkills,
 	...itSkills,
@@ -557,6 +607,10 @@ function offer(s: State, node: (typeof catalog)[number]) {
 	const available =
 		(!lifeSkills.includes(node) ||
 			(s.departments.length > 0 && s.lives.active)) &&
+		(!temporalSkills.includes(node) || (s.highest >= 3 && s.temporal.active)) &&
+		(!entropySkills.includes(node) || (s.highest >= 3 && s.entropy.active)) &&
+		(!parallelSkills.includes(node) ||
+			(s.departments.includes("Personnel") && s.parallel.active)) &&
 		(!pressSkills.includes(node) || (s.highest >= 2 && s.press.active)) &&
 		(!heavenSkills.includes(node) ||
 			(s.departments.length > 0 && s.heaven.active)) &&
@@ -619,7 +673,7 @@ export function skills(s: State): Skill[] {
 	const before = rates(s);
 	const visible = [...(s.highest >= 1 ? juniorSkills : catalog)];
 	const hasStaff = s.departments.includes("Personnel");
-	if (hasStaff) visible.push(...personnelSkills);
+	if (hasStaff) visible.push(...personnelSkills, ...parallelSkills);
 	if (s.departments.includes("Records"))
 		visible.push(...(s.highest ? recordSkills : recordSkills.slice(0, 2)));
 	if (s.highest >= 2)
@@ -642,7 +696,13 @@ export function skills(s: State): Skill[] {
 				(skill) => skill.id !== "K3" || s.highest >= 3,
 			),
 		);
-	if (s.highest >= 3) visible.push(...maintenanceSkills, ...auditSkills);
+	if (s.highest >= 3)
+		visible.push(
+			...maintenanceSkills,
+			...auditSkills,
+			...temporalSkills,
+			...entropySkills,
+		);
 	if (suiteOpen(s)) visible.push(...executiveSkills);
 	if (s.departments.length) visible.push(...hellSkills, ...heavenSkills);
 	return visible.map((node) => {
@@ -660,8 +720,9 @@ export function skills(s: State): Skill[] {
 			advance(future, id);
 		}
 		const after = rates(future);
-		const effect =
-			next.owned && next.maxLevel > 1
+		const effect = s.entropy.retired.some((id) => id === node.id)
+			? "Retired on Floor 15. Upgrades improve reclaimed output until restored."
+			: next.owned && next.maxLevel > 1
 				? upgrades[node.id][next.available ? 1 : 2]
 				: node.effect;
 		const diff = [
@@ -995,6 +1056,9 @@ export function reset(s: State): boolean {
 		...(s.appealEarned ? { appeals: s.appealEarned } : {}),
 	};
 	s.executive.signed = s.executive.signed.slice(0, 1);
+	resetTime(s.temporal);
+	s.entropy.draft = [];
+	s.entropy.retired = [];
 	resetHell(s.hell);
 	if (!s.maintenance.elevator && s.maintenance.bypass !== null) {
 		s.maintenance.bypass = null;
@@ -1037,6 +1101,14 @@ export function unlock(s: State, d: Department): boolean {
 	s.departments.push(d);
 	return true;
 }
+function alternateOffice(s: State) {
+	const future = s.parallel.draft
+		? { ...s, staff: { ...s.staff, posts: s.parallel.draft } }
+		: s;
+	const { mailRate } = production(future);
+	const { manual, auto } = rates(future, mailRate);
+	return { manual, auto, mailRate, appeal: hearing(future).outcomes[0].award };
+}
 export function model(s: State): Model {
 	const reward = payout(s);
 	const d = s.appeals;
@@ -1061,6 +1133,14 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		alternate: alternateOffice(s),
+		temporal: s.temporal,
+		parallel: s.parallel,
+		entropy: s.entropy,
+		reclaimed: rates({
+			...s,
+			entropy: { ...s.entropy, retired: s.entropy.draft },
+		}),
 		press: s.press,
 		heaven: s.heaven,
 		pressEarned: s.pressEarned,

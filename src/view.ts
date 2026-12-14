@@ -7,6 +7,10 @@ import { applyUniform, uniformForm, type Uniform } from "./uniform";
 import { mailView } from "./mail-view";
 import { recordsPage } from "./records-view";
 import { livesView } from "./lives-view";
+import { entropyView } from "./entropy-view";
+import { temporalView } from "./temporal-view";
+import { parallelView } from "./parallel-view";
+import { timeBonus } from "./temporal";
 import { pressView } from "./press-view";
 import { heavenView } from "./heaven-view";
 import { switchboardView, holdStatus } from "./switchboard-view";
@@ -53,6 +57,9 @@ const text = (id: string, value: string): void => {
 };
 
 const relatedSkills: Record<string, string[]> = {
+	Z: ["Z1", "Z2", "Z3", "G1", "G2", "V1", "M1"],
+	G: ["G1", "G2", "G3", "Z1", "A1", "M1", "A2"],
+	O: ["O1", "O2", "O3", "P1", "P2", "P3", "M1"],
 	V: ["V1", "V2", "V3", "Y1", "I1", "M1", "A1", "B1"],
 	W: ["W1", "W2", "W3", "N1", "N2", "Q1", "A1", "M1"],
 	I: ["I1", "I2", "I3", "Q1", "Y1", "M1", "A1", "B1"],
@@ -72,6 +79,15 @@ const symbols: Record<string, string> = {
 	N1: "vortex",
 	N2: "ghosts",
 	N3: "copies",
+	Z1: "calendar",
+	Z2: "gears",
+	Z3: "vortex",
+	G1: "vortex",
+	G2: "gears",
+	G3: "stamp",
+	O1: "office",
+	O2: "ghosts",
+	O3: "copies",
 	V1: "megaphone",
 	V2: "copies",
 	V3: "office",
@@ -216,13 +232,16 @@ function tree(
 		audit = it + has("D1"),
 		accounts = audit + has("K1"),
 		legal = accounts + has("Y1"),
-		left = legal + has("V1");
+		press = legal + has("V1"),
+		temporal = press + has("Z1"),
+		left = temporal + has("G1");
 	const mail = 7 + has("P1"),
 		field = mail + has("L1");
 	const workshop = field + has("X1");
 	const suite = workshop + has("T1");
 	const heaven = suite + has("E1");
-	const columns = left + heaven + has("W1");
+	const parallel = heaven + has("W1");
+	const columns = left + parallel + has("O1");
 	map.style.setProperty("--columns", String(columns));
 	function position(id: string): [number, number] {
 		if (id.startsWith("N"))
@@ -234,9 +253,15 @@ function tree(
 			return [-accounts, id === "K1" ? 1 : id === "K3" ? 2 : 3];
 		if (id.startsWith("Y"))
 			return [-legal, id === "Y3" ? 1 : id === "Y1" ? 2 : 3];
+		if (id.startsWith("O"))
+			return [parallel, id === "O1" ? 2 : id === "O2" ? 1 : 3];
+		if (id.startsWith("Z"))
+			return [-temporal, id === "Z1" ? 2 : id === "Z2" ? 1 : 3];
+		if (id.startsWith("G"))
+			return [-left, id === "G1" ? 2 : id === "G2" ? 1 : 3];
 		if (id.startsWith("V") || id.startsWith("W"))
 			return [
-				id.startsWith("V") ? -left : heaven,
+				id.startsWith("V") ? -press : heaven,
 				id.endsWith("1") ? 2 : id.endsWith("2") ? 1 : 3,
 			];
 		if (id.startsWith("E")) return [suite, Number(id.slice(1))];
@@ -375,6 +400,9 @@ export function mount(
 	const people = peopleView(actions);
 	const nursery = livesView(actions);
 	const annex = fieldView(actions);
+	const clock = temporalView(actions),
+		offices = parallelView(actions),
+		furnace = entropyView(actions);
 	const pressRoom = pressView(actions),
 		paradise = heavenView(actions);
 	const board = switchboardView(actions);
@@ -427,7 +455,7 @@ export function mount(
       <h3>${s.name}</h3>
       <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}${tapped === s.id && s.affordable ? " · Tap again to buy" : ""}</p>
       <p>${s.effect}${rates}</p>
-      <small>${s.id.startsWith("V") && !model.press.active ? "Publish a statement · " : ""}${s.id.startsWith("W") && !model.heaven.active ? "Welcome residents · " : ""}${s.id.startsWith("I") && !model.it.active ? "Connect a rule on Floor 10 · " : ""}${s.id.startsWith("Y") && !activeLegal(model.legal) ? "Seal a class on Floor 9 · " : ""}${s.id.startsWith("K") && !model.accounting.filed ? "File a budget on Floor 8 · " : ""}${s.id.startsWith("D") && !model.audit.active ? "Answer a Divine Audit finding · " : ""}${s.id.startsWith("E") && !model.executive.active ? "Sign a policy on Floor 7 · " : ""}${s.id.startsWith("T") && !model.maintenance.active ? "Restore the B2 demonstration · " : ""}${s.id.startsWith("Q") && !model.hell.active ? "Route a group in Hell · " : ""}${s.id.startsWith("N") && !model.lives.active ? "Release a soul on Floor 5 · " : ""}${s.id.startsWith("X") && !model.field.active ? "Dispatch your first team · " : ""}${s.id.startsWith("R") && !model.records.active ? "Link two Records exhibits · " : ""}${s.id.startsWith("L") && !model.mail.live ? "File a Mailroom route · " : ""}${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
+      <small>${s.id.startsWith("Z") && !model.temporal.active ? "Inspect the time ledger · " : ""}${s.id.startsWith("G") && !model.entropy.active ? "Inspect the machinery · " : ""}${s.id.startsWith("O") && !model.parallel.active ? "Draft an alternate roster · " : ""}${s.id.startsWith("V") && !model.press.active ? "Publish a statement · " : ""}${s.id.startsWith("W") && !model.heaven.active ? "Welcome residents · " : ""}${s.id.startsWith("I") && !model.it.active ? "Connect a rule on Floor 10 · " : ""}${s.id.startsWith("Y") && !activeLegal(model.legal) ? "Seal a class on Floor 9 · " : ""}${s.id.startsWith("K") && !model.accounting.filed ? "File a budget on Floor 8 · " : ""}${s.id.startsWith("D") && !model.audit.active ? "Answer a Divine Audit finding · " : ""}${s.id.startsWith("E") && !model.executive.active ? "Sign a policy on Floor 7 · " : ""}${s.id.startsWith("T") && !model.maintenance.active ? "Restore the B2 demonstration · " : ""}${s.id.startsWith("Q") && !model.hell.active ? "Route a group in Hell · " : ""}${s.id.startsWith("N") && !model.lives.active ? "Release a soul on Floor 5 · " : ""}${s.id.startsWith("X") && !model.field.active ? "Dispatch your first team · " : ""}${s.id.startsWith("R") && !model.records.active ? "Link two Records exhibits · " : ""}${s.id.startsWith("L") && !model.mail.live ? "File a Mailroom route · " : ""}${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
     </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
@@ -613,7 +641,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		if (page === "new-game")
 			return '<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff, posters and office rewards.</p><p>Sound and music settings stay. This cannot be undone.</p><p id="restart-error" role="alert" hidden>Could not save a new game. Your current game is unchanged.</p><div class="buttons"><button id="cancel-new-game">Keep playing</button><button class="danger" id="confirm-new-game">Erase and start over</button></div></div>';
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
-      <p>Keep your archive, title, settings, packages, departments, staff, posters, casebook, Mailroom layouts, office, discoveries, expeditions, repairs, budgets, Legal dockets, press history, Heaven assignments and B4 evidence. Audit findings, endings and your first signed policy stay. Other policies expire. IT keeps its first rule and pending tickets. The second line and hold bonus clear. Waiting tickets keep their time. Excess seats and tools are released. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
+      <p>Keep your archive, title, settings, packages, departments, staff, posters, casebook, Mailroom layouts, office, discoveries, expeditions, repairs, budgets, Legal dockets, press history, Heaven assignments and B4 evidence. Audit findings, endings and your first signed policy stay. Other policies expire. IT keeps its first rule and pending tickets. The second line and hold bonus clear. The time ledger clears and retired systems return to service. Alternate staffing drafts stay. Waiting tickets keep their time. Excess seats and tools are released. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
       <p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
       <p class="other-losses">You also lose gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
@@ -660,6 +688,9 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		const budgeting = model.skills.some((s) => s.id === "K1");
 		const management = model.skills.some((s) => s.id === "E1");
 		return `<div class="directory"><h3>Department directory</h3><p>Passenger lift · Capacity 8 souls</p>
+ <button data-floor="entropy" ${supervisor ? "" : "disabled"}><b>15</b><strong>Entropy</strong><small>${supervisor ? (model.entropy.retired.length ? `${model.entropy.retired.length} retired` : "Inspect machinery") : "Acting Supervisor"}</small></button>
+ <button data-floor="${model.departments.includes("Personnel") ? "parallel" : "shift"}"><b>14</b><strong>Parallel Offices</strong><small>${model.departments.includes("Personnel") ? "Compare rosters" : "Open Personnel"}</small></button>
+ <button data-floor="temporal" ${supervisor ? "" : "disabled"}><b>13</b><strong>Temporal Affairs</strong><small>${supervisor ? (model.temporal.used ? "Collected" : model.temporal.armed ? "Armed" : "Inspect time") : "Acting Supervisor"}</small></button>
  <button data-floor="${model.departments.length ? "heaven" : "shift"}"><b>12</b><strong>Heaven</strong><small>${model.departments.length ? (model.heaven.active ? "Review arrivals" : "Match amenities") : "Open Records or Personnel"}</small></button>
  <button data-floor="press" ${pressOpen ? "" : "disabled"}><b>11</b><strong>Public Relations</strong><small>${pressOpen ? (model.press.active ? "News desk" : "Draft a statement") : "Senior Reaper · 10,000 gross"}</small></button>
  <button data-floor="it" ${itOpen ? "" : "disabled"}><b>10</b><strong>IT</strong><small>${itOpen ? (model.it.rules.length ? `Live rules · ${model.it.rules.length}` : "Connect a rule") : "Senior Reaper · 10,000 gross"}</small></button>
@@ -722,7 +753,13 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 	}
 	function refresh(): void {
 		if (!page) return;
-		if (page === "press") get("contents").innerHTML = pressRoom.render(model);
+		if (page === "entropy") get("contents").innerHTML = furnace.render(model);
+		else if (page === "temporal")
+			get("contents").innerHTML = clock.render(model);
+		else if (page === "parallel")
+			get("contents").innerHTML = offices.render(model);
+		else if (page === "press")
+			get("contents").innerHTML = pressRoom.render(model);
 		else if (page === "heaven")
 			get("contents").innerHTML = paradise.render(model);
 		else if (page === "it") get("contents").innerHTML = board.render(model);
@@ -772,6 +809,9 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 	}
 	function open(name: string): void {
 		const entries: Record<string, string> = {
+			entropy: "G1",
+			temporal: "Z1",
+			parallel: "O1",
 			press: "V1",
 			heaven: "W1",
 			it: "I1",
@@ -781,6 +821,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			"executive-suite": "E1",
 		};
 		const entry = name === "chart" ? (entries[page] ?? "") : "";
+		if (name === "parallel") offices.begin();
 		if (name === "executive-suite") suite.begin();
 		tapped = "";
 		preview = entry;
@@ -806,22 +847,29 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 					name === "appeals" ||
 					name === "elevator"
 					? name
-					: name === "press"
-						? "personnel"
-						: name === "heaven"
-							? "reincarnation"
-							: name === "it"
-								? "hell"
-								: name === "legal"
-									? "appeals"
-									: name === "accounting" || name === "archive"
-										? "records"
-										: name === "chart"
-											? "chart"
-											: "desk",
+					: name === "temporal"
+						? "unlisted"
+						: name === "entropy"
+							? "maintenance"
+							: name === "parallel" || name === "press"
+								? "personnel"
+								: name === "heaven"
+									? "reincarnation"
+									: name === "it"
+										? "hell"
+										: name === "legal"
+											? "appeals"
+											: name === "accounting" || name === "archive"
+												? "records"
+												: name === "chart"
+													? "chart"
+													: "desk",
 			);
 		dialog.className = name === "records" ? "investigation-room" : name;
 		const titles: Record<string, string> = {
+			entropy: "Entropy · 15",
+			temporal: "Temporal · 13",
+			parallel: "Parallel · 14",
 			press: "Public Relations · 11",
 			heaven: "Heaven · 12",
 			it: "IT · Floor 10",
@@ -871,6 +919,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		get(`${prefix}music`).setAttribute("aria-pressed", String(model.music));
 	}
 	function updateNumbers(): void {
+		if (page === "temporal") clock.tick(model);
 		if (page === "it") board.tick(model);
 		if (
 			(page === "it" || page === "hell") &&
@@ -994,7 +1043,8 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			(model.appeals.amended ? model.manual : 0) +
 			model.batchBonus * model.manual +
 			(model.returning?.bonus ?? 0) +
-			holdBonus(model.it);
+			holdBonus(model.it) +
+			(model.temporal.armed ? Math.floor(timeBonus(model.temporal)) : 0);
 		const label = `+${fmt(amount)} soul${amount === 1 ? "" : "s"}`;
 		text("earn", label);
 		get("earn").style.fontSize =
@@ -1053,6 +1103,12 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			model.departments.join(),
 			[...model.field.jobs].map((j) => j.stage).join(),
 			model.reports,
+			model.temporal.active,
+			model.temporal.used,
+			model.temporal.armed,
+			model.entropy.active,
+			model.entropy.retired.join(),
+			model.parallel.active,
 			model.press.active,
 			model.heaven.active,
 			model.it.active,
@@ -1206,6 +1262,9 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		)
 			return;
 		if (
+			(page === "temporal" && clock.click(button)) ||
+			(page === "parallel" && offices.click(button)) ||
+			(page === "entropy" && furnace.click(button)) ||
 			(page === "press" && pressRoom.click(button)) ||
 			(page === "heaven" && paradise.click(button)) ||
 			(page === "it" && board.click(button)) ||

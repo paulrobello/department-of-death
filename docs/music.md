@@ -4,7 +4,7 @@ The [Suno session](suno.md) has the exact Style, exclusions and settings for eac
 
 ## Playback
 
-Intake rotates 01–03. The archive and Accounting use 04, the chart uses 05, and Legal shares 09 with Appeals. IT shares 16 with Hell. Public Relations shares 10 with Personnel, and Heaven shares 13 with Reincarnation. Promotion and restructuring briefly replace the music with 06 or 07, then resume the current room. The Shift selector can override automatic room changes for the session. Sound is the master switch. Music can be muted separately. Only the active tab plays after interaction.
+Intake rotates 01–03. The archive and Accounting use 04, the chart uses 05, and Legal shares 09 with Appeals. IT shares 16 with Hell. Public Relations shares 10 with Personnel, and Heaven shares 13 with Reincarnation. Temporal Affairs uses 17, Parallel Offices uses 10 and Entropy uses 15. Promotion and restructuring briefly replace the music with 06 or 07, then resume the current room. The Shift selector can override automatic room changes for the session. Sound is the master switch. Music can be muted separately. Only the active tab plays after interaction.
 
 ## Masters
 

@@ -205,6 +205,26 @@ Floor 12 opens with either package department. Each group has four guests and fo
 | W2 · Preference Forms | W1 | 900 | Draft the highest-scoring seating plan |
 | W3 · Cloud Concierge | W1 | 1,500 | Add 40 for each first choice |
 
+## Experimental offices
+
+**Floor 13 · Temporal Affairs.** Acting Supervisor unlocks the time ledger. Start recording for free. The ledger stores 60 completed seconds of focused automatic production, including flat additions. Discrete awards never enter it. Arm the last 10 seconds for a whole-soul bonus on one direct stamp per shift. The amount updates until collection unless locked. Repeat and held ticks skip it. Restructuring clears the tape and restores the collection.
+
+**Floor 14 · Parallel Offices.** Own Personnel and copy the live roster. Edit without changing real earnings. Compare stamps, automatic production including Mailroom coverage and the first available Appeals ruling. Review and confirm to swap the live and proposed posts. Busy or unavailable clerks cannot be applied. Drafts and snapshots persist across shifts. Snapshot controls return after repurchasing training.
+
+**Floor 15 · Entropy.** Acting Supervisor opens the workshop. Inspect for free, then preview retiring a purchased system. The effect replaces its normal production while keeping skill ownership, upgrade eligibility and Repeat. Probationary Ink and Rubber of Authority convert to 2 and 5 souls/sec per level respectively. Unpaid Intern and Auto-Stamp convert to 3 and 8 souls per stamp per level. Reclaimed production bypasses multipliers. Keep All followed by Apply restores every system for free. Restructuring clears retirements.
+
+| Skill | Requires | Souls | Effect |
+| --- | --- | ---: | --- |
+| Z1 · Yesterday’s Deadline | Start ledger | 450 | Select 30 seconds |
+| Z2 · Minute Hand | Z1 | 900 | Select 60 seconds |
+| Z3 · Freeze Frame | Z1 | 1,800 | Lock the amount when arming |
+| O1 · Snapshots | Copy live roster | 500 | Save and recall an extra draft |
+| O2 · Optimizer | O1 | 800 | Suggest assignments for one priority |
+| O3 · Forecasts | O1 | 1,200 | Compare five minutes of automatic production |
+| G1 · Salvage Crew | Inspect | 750 | Increase reclaimed production by 50% |
+| G2 · Second Furnace | G1 | 1,250 | Retire two systems |
+| G3 · Heat Recovery | G1 | 2,200 | Add 10 per retired system to fifth stamps |
+
 ## Management and the final hearing
 
 **Floor 6 · Divine Audit.** Reach Acting Supervisor at 50,000 gross. Take a free snapshot of the stamp ledger, appeal docket and field log. Each finding uses that copy even if the player keeps working or restructures. The first answer activates the tree. A failed defense explains the rule and costs nothing. Each cleared finding awards one permanent commendation, up to three. The first unlocks the medallion and Clerical Immunity.

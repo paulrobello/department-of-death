@@ -62,6 +62,7 @@ browser: build
 	bun tests/legal-browser.ts
 	bun tests/switchboard-browser.ts
 	bun tests/wings-browser.ts
+	bun tests/experiments-browser.ts
 	bun tests/mail-browser.ts
 	bun tests/funding-browser.ts
 	bun tests/posters-browser.ts
