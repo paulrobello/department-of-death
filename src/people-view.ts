@@ -12,6 +12,7 @@ import {
 	move,
 	trophies,
 } from "./personnel";
+import { busy } from "./field";
 import { staffPortrait } from "./staff-art";
 import { dispatch } from "./mailroom";
 import { officeArt } from "./office-art";
@@ -46,19 +47,23 @@ export function peopleView(actions: Actions) {
 			post === undefined ? staff.posts : move(staff, clerk, post);
 		const after = bonuses(proposed, owned);
 		const change = model.mail.live
-			? dispatch(model.mail.live, owned, proposed).rate - model.mailRate
+			? dispatch(model.mail.live, owned, proposed, busy(model.field, "mabel"))
+					.rate - model.mailRate
 			: 0;
 		const replaced = post && staff.posts[post];
 		const figures = (value: number, delta: number) =>
 			`${number(value)}${delta ? ` → ${number(value + delta)}` : ""}`;
 		const profiles = clerks
+			.filter((id) => id !== "scout" || staff.hired.includes(id))
 			.map((id) => {
 				const position = stationed(staff, id);
-				const tag = position
-					? posts[position]
-					: staff.hired.includes(id)
-						? "On call"
-						: `${number(candidates[id].price)} souls`;
+				const tag = busy(model.field, id)
+					? "In field"
+					: position
+						? posts[position]
+						: staff.hired.includes(id)
+							? "On call"
+							: `${number(candidates[id].price)} souls`;
 				return `<button data-clerk="${id}" aria-pressed="${id === clerk}">${staffPortrait(id)}<strong>${candidates[id].name}</strong><small>${tag}</small></button>`;
 			})
 			.join("");
@@ -81,14 +86,16 @@ export function peopleView(actions: Actions) {
  <section class="folder"><h3>${person.name} · ${person.title}</h3><p>${person.bio}</p>
  <p class="wish">${staff.fulfilled.includes(clerk) ? person.story : `“${person.wish}”`}</p>
  ${
-		hired
-			? `<p>${staff.active ? "Choose a post to preview the move." : "Give Mabel her first assignment to open Personnel skills. It’s free."}</p>
+		busy(model.field, clerk)
+			? '<p>On assignment. Collect the field report to release this clerk.</p><div class="buttons"><button data-floor="field-operations">Field Operations</button></div>'
+			: hired
+				? `<p>${staff.active ? "Choose a post to preview the move." : "Give Mabel her first assignment to open Personnel skills. It’s free."}</p>
  <div class="postings">${locations}</div>
  <div class="forecast" aria-live="polite"><div>Per stamp<strong>${figures(model.manual, after.stamp - before.stamp)}</strong></div><div>Per second<strong>${figures(model.auto, after.auto - before.auto + change)}</strong></div><div>Ruling bonus<strong>${figures(before.appeal, after.appeal - before.appeal)}</strong></div></div>
  ${change ? `<p>Union Break coverage ${change > 0 ? "starts" : "ends"} with this move.</p>` : ""}
  ${replaced ? `<p>${candidates[replaced].name} will return to the relief pool.</p>` : ""}
  <div class="buttons">${current ? `<button data-post="bench">Take off duty</button>` : ""}${post !== undefined ? `<button id="confirm-post">${post ? `Assign to ${posts[post]}` : "Confirm removal"}</button>` : ""}</div>`
-			: `<p>Stamp +${person.stamp} · Sorting +${person.auto}/sec · Appeals +${person.appeal}</p>
+				: `<p>Stamp +${person.stamp} · Sorting +${person.auto}/sec · Appeals +${person.appeal}</p>
  <div class="buttons"><button id="hire-clerk" ${!staff.active || model.wallet < person.price ? "disabled" : ""}>Hire permanently · ${person.price} souls</button></div>
  ${staff.active ? "" : "Assign Mabel first."}`
  }

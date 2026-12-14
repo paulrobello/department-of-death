@@ -81,12 +81,18 @@ function nextIndex(
 	return nextRow * WIDTH + nextCol;
 }
 
-export function dispatch(grid: Grid, owned: string[], posts: Staff["posts"]) {
+export function dispatch(
+	grid: Grid,
+	owned: string[],
+	posts: Staff["posts"],
+	onAssignment = false,
+) {
 	const route = inspect(grid, owned);
 	const cover =
 		route.valid &&
 		route.paths.length === 2 &&
 		owned.includes("L3") &&
+		!onAssignment &&
 		!Object.values(posts).includes("mabel");
 	return { ...route, cover, rate: route.rate + (cover ? 10 : 0) };
 }

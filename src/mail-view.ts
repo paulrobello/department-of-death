@@ -1,4 +1,5 @@
 import type { Actions, Model } from "./contract";
+import { busy } from "./field";
 import { dispatch, quoteParts, partPrices, type Tile } from "./mailroom";
 import "./mail.css";
 
@@ -57,7 +58,12 @@ export function mailView(actions: Actions) {
 	function render(model: Model): string {
 		const { draft, live, undo } = model.mail;
 		const owned = model.skills.filter((s) => s.owned).map((s) => s.id);
-		const result = dispatch(draft, owned, model.staff.posts);
+		const result = dispatch(
+			draft,
+			owned,
+			model.staff.posts,
+			busy(model.field, "mabel"),
+		);
 		const { cost, extras } = quoteParts(model.mail);
 		const bill = extras
 			.map(({ tool, count }) => `${count} × ${tools[tool][0]}`)

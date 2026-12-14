@@ -5,6 +5,18 @@ export const posts = {
 };
 export type Post = keyof typeof posts;
 export const candidates = {
+	scout: {
+		name: "Scout",
+		title: "Field correspondent",
+		price: 0,
+		stamp: 7,
+		auto: 7,
+		appeal: 22,
+		bio: "Finds missing persons. Often one of them.",
+		goal: "appeal",
+		wish: "Let me interview a witness who stayed put.",
+		story: "Scout interviewed a filing cabinet. It gave a full statement.",
+	},
 	mabel: {
 		name: "Mabel",
 		title: "Relief clerk",
@@ -57,6 +69,7 @@ export const candidates = {
 } as const;
 export type Clerk = keyof typeof candidates;
 export const trophies = {
+	compass: ["Lost compass", "Recover it on a field assignment"],
 	ledger: ["Vane ledger", "Solve The Double Death"],
 	stamp: ["Golden stamp", "Reach Junior Reaper"],
 	cookie: ["Fortune cookie", "Rule on Bernard’s appeal"],

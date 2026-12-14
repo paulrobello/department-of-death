@@ -4,6 +4,7 @@
 .people .floor-banner button:disabled { color: #75654d; text-decoration: none; }
 .badges,.postings,.collection,.forecast { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .4em; margin: .7em 0; }
 .badges button,.postings button,.collection button { padding: .4em; border: 2px solid var(--ink); box-shadow: 2px 2px var(--ink); background: #fff5d7; line-height: 1.1; }
+.badges:has([data-clerk=scout]) { grid-template-columns: repeat(5,minmax(0,1fr)); }
 .badges svg { display: block; width: 100%; max-width: 6.4em; margin: 0 auto .35em; }
 .people small { display: block; text-transform: none; margin-top: .2em; font-size: .82em; }
 .people [aria-pressed=true] { background: var(--gold); box-shadow: 3px 3px var(--red); }
@@ -24,6 +25,7 @@
  .people .floor-banner { gap: .25em; }
  .people .floor-banner span { font-size: 1em; }
  .collection { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .badges:has([data-clerk=scout]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
  .badges button,.postings button { padding: .2em; font-size: .92em; }
  .forecast { font-size: .94em; }
 }

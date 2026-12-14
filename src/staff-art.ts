@@ -7,6 +7,11 @@ const frame = (name: string, art: string, bg: string): string =>
 	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="${name} personnel portrait" preserveAspectRatio="xMidYMid meet"><rect width="100" height="100" rx="3" fill="${bg}"/><path fill="#fff1c7" d="M8 8h84v84H8z"/><path fill="${bg}" d="M8 8h84v12H8z"/><path fill="${ink}" opacity=".16" d="M8 20h84v2H8z"/>${speckle}<path fill="none" stroke="${ink}" stroke-width="4" d="M8 8h84v84H8z"/>${art}<path fill="${ink}" d="M13 13h17v3H13zm57 0h17v3H70z"/></svg>`;
 
 const portraits: Record<string, string> = {
+	scout: frame(
+		"Scout, field correspondent",
+		`<path fill="#22584e" stroke="${ink}" stroke-width="4" d="M15 91Q15 66 50 68T85 91Z"/><path fill="#ffe4b3" stroke="${ink}" stroke-width="4" d="M27 32h48v26Q49 89 27 58Z"/><path fill="#bc3826" stroke="${ink}" stroke-width="4" d="M15 41l9-6L34 14l19 6 16-6 10 20 11 7Z"/><path fill="${ink}" d="M27 34h50l-7-8H32Z"/><circle cx="39" cy="51" r="8" fill="#fff3d2" stroke="${ink}" stroke-width="3"/><circle cx="61" cy="51" r="8" fill="#fff3d2" stroke="${ink}" stroke-width="3"/><path d="M47 51h6M37 50v4M59 50v4M49 65h9" stroke="${ink}" stroke-width="3"/><path fill="#ffd062" d="M34 70l18 9 18-9-9 18H42Z"/>`,
+		"#ffcd4a",
+	),
 	mabel: frame(
 		"Mabel, relief clerk",
 		`<path fill="#b93b2b" stroke="${ink}" stroke-width="3.5" d="M29 40Q17 25 28 17Q38 7 53 14Q69 6 78 22Q86 38 73 46L66 42H34Z"/><path fill="#f4d9aa" stroke="${ink}" stroke-width="3.5" d="M28 40Q24 21 47 18Q72 17 73 42L66 61Q51 72 35 60Z"/><path fill="#d58d57" stroke="${ink}" stroke-width="3" d="M35 60Q49 73 66 61L71 89H26Z"/><path fill="#f4d9aa" stroke="${ink}" stroke-width="3" d="M37 41Q42 35 47 41Q42 47 37 41ZM56 41Q62 35 67 41Q62 47 56 41Z"/><path fill="none" stroke="${ink}" stroke-width="2.5" d="M47 52q6 4 12 0M43 47h9M56 47h11M52 47v5"/><path fill="#171716" d="M27 31Q31 17 48 16L43 25L34 32zM65 29q8-7 10 5l-5 7z"/><path fill="#d94835" stroke="${ink}" stroke-width="2.5" d="M31 74h39l10 18H21Z"/><path fill="none" stroke="#fff1c7" stroke-width="2" d="M49 78v12M59 78v12"/><path fill="#ffdb52" stroke="${ink}" stroke-width="2" d="M73 69q8-8 13 1v20H73z"/><path fill="none" stroke="${ink}" stroke-width="2" d="M77 78h6M80 75v12"/>`,

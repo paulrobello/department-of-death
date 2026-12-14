@@ -6,7 +6,7 @@ You start with a rubber stamp and a dead man who replied all. By the end, you ru
 
 [Current game](#1-current-game) · [Player journey](#2-player-journey) · [Economy](#3-one-wallet-for-the-entire-building) · [Skills](#4-the-org-chart) · [Floors](#5-the-building) · [Mystery](#6-the-office-and-the-mystery) · [Restructuring](#7-restructuring-and-continuity) · [Experience](#8-presentation-and-controls) · [Delivery](#9-release-plan) · [Verification](#10-acceptance-and-playtesting)
 
-Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, three Records investigations, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
+Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, three Records investigations, Reincarnation, Field Operations, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
 
 ## 1. Current game
 
@@ -193,7 +193,7 @@ Later, **Temporal Affairs** can revisit a bounded slice of a shift, **Parallel O
 
 ## 6. The office and the mystery
 
-**Personal office.** The first version has a furnished office and three display spaces for six collectibles. Longer-term plans include upgrading the furniture and lighting. Place desks, animated pets, investigation trophies, cursed artifacts, paintings and windows overlooking the afterlife. Let the player preview, move, store and restore objects without loss. Gary has strong opinions about the executive bathroom. Decorations survive restructuring. They confer no required production benefit.
+**Personal office.** The first version has a furnished office and three display spaces for seven collectibles. Longer-term plans include upgrading the furniture and lighting. Place desks, animated pets, investigation trophies, cursed artifacts, paintings and windows overlooking the afterlife. Let the player preview, move, store and restore objects without loss. Gary has strong opinions about the executive bathroom. Decorations survive restructuring. They confer no required production benefit.
 
 **Recurring cast.** Gary handles onboarding and increasingly implausible denials. Give each floor a recognizable host, a different comic voice and reactions to earlier decisions. Let dialogue be skipped and reread. Reuse the same person's identity across a certificate, hearing, assignment and later cameo.
 
@@ -239,7 +239,7 @@ Each release must be playable with an existing save. Later floors cannot be prer
 | P2 · People and place | Personnel, staff assignment, private office and first persistent trophies. | Reassign a clerk, observe the changed rates, display a reward and retain both through restructuring. |
 | P3 · Automation | Mailroom grid, draft testing, passive throughput and a Personnel connection. | Build and improve a route, leave the room, reload and reconcile the exact income. |
 | P4 · Investigations | Records, evidence links, casebook, returning cast and the first missing-floor leads. | Resolve a multi-case investigation from a small archive and use the result in Appeals. |
-| P5 · New lives and fieldwork | Reincarnation, encyclopedia, expeditions and associated joint skills. | Recognize a former soul and complete both active and unattended assignments without duplicate rewards. |
+| P5 · New lives and fieldwork | Reincarnation, encyclopedia, expeditions and Carbon Reincarnation. Hazard Pay follows with Maintenance in P6. | Recognize a former soul and complete both active and unattended assignments without duplicate rewards. |
 | P6 · Below stairs | Maintenance, Hell and the unlisted floor. | Restore machinery, reorganize a queue and reach B4 through either evidence path. |
 | P7 · Management | Divine Audit, Executive Suite, policies and endings. | Defend a decision, change policy, resolve the mystery and continue playing after the credits. |
 

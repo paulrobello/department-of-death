@@ -5,6 +5,7 @@ import {
 	gross,
 	model,
 	applyMail,
+	operate,
 	settle,
 	unlock,
 	reset,
@@ -115,6 +116,15 @@ test("one station bonus per bin, staff cross-training and a rotating bypass", ()
 	assign(s, "mabel", null);
 	expect(model(s).mailRate).toBe(70);
 	expect(settle(s, 1000, false)).toBe(70);
+	const trip = structuredClone(s);
+	trip.highest = 2;
+	operate(trip, { type: "team", id: "mabel" });
+	operate(trip, { type: "dispatch" });
+	expect(model(trip).mailRate).toBe(60);
+	settle(trip, 31000, false);
+	expect(model(trip).mailRate).toBe(60);
+	operate(trip, { type: "claim", id: trip.field.jobs[0].id });
+	expect(model(trip).mailRate).toBe(70);
 	editMail(m, 8, "rotate");
 	editMail(m, 8, "rotate");
 	expect(inspect(m.draft, []).message).toContain("loops");

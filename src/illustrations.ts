@@ -1,3 +1,4 @@
+import { lifeArt } from "./life-art";
 import { animalPortrait } from "./animals";
 import type { Case } from "./contract";
 import { femaleNames } from "./names";
@@ -5,6 +6,7 @@ import { humanPortrait } from "./people";
 
 const ink = "#161615";
 export function portrait(file: Case): string {
+	if (file.form) return lifeArt(file.form);
 	if (file.animal) return animalPortrait(file.animal);
 	if (file.name === "Harold Jenkins") return "";
 	if (file.name === "Gary") return '<span class="gary"></span>';

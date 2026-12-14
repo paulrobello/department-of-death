@@ -1,0 +1,23 @@
+.expeditions,.lives {padding:var(--margin);}
+.expeditions .floor-banner,.lives .floor-banner {align-items:center;justify-content:space-between;}
+.expeditions .floor-banner button:last-child,.lives .floor-banner button:last-child {margin:0;}
+.postcards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;margin:.85em 0;}
+.postcard {background:#fff4cf;border:2px solid var(--ink);box-shadow:3px 3px var(--ink);padding:.25em;display:flex;flex-direction:column;gap:.25em;align-items:center;}
+.postcard svg {width:100%;border:1px solid var(--ink);}
+.postcard strong {font:400 1em var(--display);}
+.expeditions .buttons,.lives .buttons {flex-wrap:wrap;margin:.45em 0;}
+.expeditions .buttons button,.lives .buttons button {min-height:44px;flex:auto;}
+.expeditions [aria-pressed=true],.lives [aria-pressed=true] {color:var(--paper);background:#124e49;}
+.postcard[aria-pressed=true] {box-shadow:4px 4px var(--red);}
+.dispatch-form,.assignment {padding:.75em;border:3px solid var(--ink);background:#fff2d4;margin:.75em 0;}
+.dispatch-form p {font-size:.9em;margin:.45em 0 .85em;}
+.expeditions .dispatch-buttons button:enabled {background:var(--green);color:white;}
+.assignment {border-top:7px solid var(--red);}
+.assignment small {color:#8f2f20;text-transform:uppercase;}
+.assignment p {margin-top:.3em;}
+@media(max-width:540px){
+ .postcards {gap:.32em;}
+ .postcard strong {font-size:.9em;}
+ .expeditions .floor-banner,.lives .floor-banner {font-size:.9em;gap:.3em;}
+ .dispatch-form .buttons button {font-size:.9em;}
+}

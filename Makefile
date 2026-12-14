@@ -55,6 +55,7 @@ browser: build
 	bun tests/appeals-browser.ts
 	bun tests/people-browser.ts
 	bun tests/records-browser.ts
+	bun tests/phase5-browser.ts
 	bun tests/mail-browser.ts
 	bun tests/funding-browser.ts
 	bun tests/posters-browser.ts

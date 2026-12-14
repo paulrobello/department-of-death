@@ -1,3 +1,5 @@
+import { newLives } from "./lives";
+import { newField } from "./field";
 import { newCasebook } from "./records";
 import { editMail, newMailroom } from "./mailroom";
 import { coffeeGhost } from "./illustrations";
@@ -7,6 +9,8 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	operate,
+	reincarnate,
 	investigate,
 	buyPath,
 	invest,
@@ -93,6 +97,20 @@ function change(action: () => boolean, event: Feedback): void {
 	save();
 }
 const render = mount({
+	field(action) {
+		if (!active) return;
+		settle(state, Date.now(), false);
+		operate(state, action);
+		draw();
+		save();
+	},
+	life(action) {
+		if (!active) return;
+		settle(state, Date.now(), false);
+		reincarnate(state, action);
+		draw();
+		save();
+	},
 	investigate(action, index) {
 		if (!active) return;
 		settle(state, Date.now(), false);
@@ -304,6 +322,11 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.field ??= newField();
+					restored.fieldEarned ??= 0;
+					restored.lives ??= newLives();
+					restored.returns ??= { files: [], visits: [] };
+					restored.returning ??= null;
 					restored.records ??= newCasebook(
 						restored.departments.includes("Records"),
 					);
@@ -420,6 +443,7 @@ setInterval(() => {
 		(state.owned.includes("A1") ||
 			state.staff.posts.auto ||
 			state.mail.live ||
+			state.field.jobs.length > 0 ||
 			stampRate.pending)
 	) {
 		settle(state, now, false);

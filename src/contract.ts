@@ -4,7 +4,10 @@ import type { Petition, Ruling } from "./appeals";
 import type { Clerk, Post, Staff, Shelf, Trophy } from "./personnel";
 import type { Collection, Poster } from "./posters";
 import type { Uniform } from "./uniform";
+import type { Field, FieldAction } from "./field";
+import type { Lives, Life, LifeAction } from "./lives";
 export interface Case {
+	form?: Life["form"];
 	animal?: Animal;
 	name: string;
 	cause: string;
@@ -30,6 +33,11 @@ import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
 import type { Casebook } from "./records";
 export interface Model {
+	field: Field;
+	fieldEarned: number;
+	reports: number;
+	lives: Lives;
+	returning: Life | null;
 	records: Casebook;
 	recordsEarned: number;
 	batchBonus: number;
@@ -69,6 +77,7 @@ export interface Model {
 		auto: number;
 		mail?: number;
 		records?: number;
+		field?: number;
 		appeals?: number;
 	} | null;
 	blocked: boolean; // another tab owns save
@@ -87,6 +96,8 @@ export interface Model {
 	};
 }
 export interface Actions {
+	field(action: FieldAction): void;
+	life(action: LifeAction): void;
 	investigate(
 		action: "link" | "hint" | "conclude" | "next",
 		index: number,

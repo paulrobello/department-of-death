@@ -94,6 +94,28 @@ Select two related cards to connect them. Link all required pairs and choose the
 | R2 · Duplicate Index | Active Records | 600 | Each tenth stamp adds two ordinary stamp payouts without advancing the cycle twice |
 | R3 · Chain of Custody | R1 and Right of Reply | 900 | Cite the oldest unused finding in Appeals for a special ruling worth 250 before bonuses |
 
+## Reincarnation
+
+Either package department opens Floor 5. Release a soul for free to activate training and record one of 96 occupation, regret and animal combinations. The soul waits behind the current file and any pending amendment. Stamping the returned certificate pays 5 extra souls, plus 5 for matching the regret to the form. The encyclopedia can reload any discovery.
+
+| Skill | Requires | Souls | This shift |
+| --- | --- | ---: | --- |
+| N1 · Previous Life | First release | 250 | Optionally inherit the last trait for another 5 souls |
+| N2 · Repeat Filing | First release | 600 | Automatically queue a known recipe every ten ordinary stamps if space permits |
+| N3 · Carbon Reincarnation | N1 and R2 | 1,000 | The inherited soul becomes its own next of kin for another 10 souls |
+
+## Field Operations
+
+Senior Reaper opens the annex. Dispatch the free training team or an unposted clerk to activate training. Each site offers one playable investigation and repeatable timed trips. Follow a witness, choose a route and submit evidence to save the clue in the notebook. A timed trip leaves the investigation available. Travel advances only during focused play. Claim each report once to earn souls and free the team.
+
+| Destination | Time | Base souls | Matching gear | First report |
+| --- | ---: | ---: | --- | --- |
+| Mournington Cemetery | 30s | 120 | Compass | Lost compass for the private office |
+| The Last Resort | 45s | 180 | Lantern | Gary’s room service invoice |
+| Terminus Station | 60s | 240 | Evidence kit | Scout joins the staff |
+
+Matching equipment adds 30 souls and a hired clerk adds 15. Survey Team (X1, 500 souls) marks the matching gear and raises base rewards by 25%. Field Kit (X2, 800) requires X1, cuts duration by 25% rounded up to whole seconds and adds 25 souls. Parallel Assignments (X3, 1,200) requires X2 and opens a second slot for a different team. Restructuring keeps discoveries, reports, team commitments and dispatch terms. Repurchase training each shift.
+
 ## Personnel and the private office
 
 Spend a Severance Package in Shift to open Floor 3. The existing ×2 Intake bonus applies immediately. Mabel is free. Give her a post to activate training, even at zero souls. Saves that owned Personnel before this update start with training active and no new assignments.
@@ -104,6 +126,7 @@ Spend a Severance Package in Shift to open Floor 3. The existing ×2 Intake bonu
 | Brenda | 450 | +2 | +4/sec | +30 per ruling |
 | Kevin | 650 | +1 | +12/sec | +5 per ruling |
 | Dave | 900 | +15 | +3/sec | +4 per ruling |
+| Scout | Terminus Station | +7 | +7/sec | +22 per ruling |
 
 One clerk per post, one post per clerk. Confirming a replacement puts the previous clerk on call. Reassignment costs nothing. Staff additions apply after Intake multipliers. The counter adds the same flat amount to normal and fifth stamps. Sorting contributes to automatic earnings during focused play. Staff production does not feed Supervisor Override. The bench changes the displayed award before a ruling. Hiring and training spend the shared wallet without lowering gross earnings.
 

@@ -45,7 +45,32 @@ import {
 	newCasebook,
 	investigations,
 } from "./records";
+import {
+	newLives,
+	lifeAction,
+	repeatLife,
+	lifeSkills,
+	type Lives,
+	type Life,
+	type LifeAction,
+} from "./lives";
+import {
+	newField,
+	fieldAction,
+	advanceField,
+	ready,
+	busy,
+	fieldSkills,
+	type Field,
+	type FieldAction,
+} from "./field";
 export interface State {
+	field: Field;
+	fieldEarned: number;
+	lives: Lives;
+	returning: Life | null;
+	returns: { files: Life[]; visits: [position: number, file: number][] };
+
 	records: Casebook;
 	recordsEarned: number;
 	funding: Record<Fund, number>;
@@ -74,6 +99,11 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		field: newField(),
+		fieldEarned: 0,
+		lives: newLives(),
+		returning: null,
+		returns: { files: [], visits: [] },
 		records: newCasebook(),
 		recordsEarned: 0,
 		funding: { stamp: 0, auto: 0 },
@@ -101,7 +131,11 @@ export function fresh(time: number): State {
 	};
 }
 export const gross = (s: State): number =>
-	s.manualEarned + s.autoEarned + s.appealEarned + s.recordsEarned;
+	s.manualEarned +
+	s.autoEarned +
+	s.appealEarned +
+	s.recordsEarned +
+	s.fieldEarned;
 const titles = [
 	"Unpaid Intern",
 	"Junior Reaper",
@@ -173,7 +207,9 @@ export function applyMail(s: State): boolean {
 	return true;
 }
 function production(s: State) {
-	const route = s.mail.live && dispatch(s.mail.live, s.owned, s.staff.posts);
+	const route =
+		s.mail.live &&
+		dispatch(s.mail.live, s.owned, s.staff.posts, busy(s.field, "mabel"));
 	return { mailRate: route?.rate ?? 0, cover: route?.cover ?? false };
 }
 export function rates(s: State, mailRate = production(s).mailRate) {
@@ -228,7 +264,12 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 function credit(
 	s: State,
 	amount: number,
-	kind: "manualEarned" | "autoEarned" | "appealEarned" | "recordsEarned",
+	kind:
+		| "manualEarned"
+		| "autoEarned"
+		| "appealEarned"
+		| "recordsEarned"
+		| "fieldEarned",
 ): void {
 	s[kind] += amount;
 	s.wallet += amount;
@@ -244,6 +285,7 @@ export function settle(s: State, now: number, away: boolean): number {
 		return 0;
 	}
 	if (now <= s.time) return 0;
+	advanceField(s.field, now - s.time);
 	const seconds = (now - s.time) / 1000;
 	s.time = now;
 	const { mailRate } = production(s);
@@ -263,11 +305,35 @@ export function stamp(s: State) {
 	const critical = s.stamps % 5 === 0 && fifth > manual;
 	let amount = (critical ? fifth : manual) + batch * manual;
 	const d = s.appeals;
-	if (d.pending?.ready) {
+	const regular = !s.returning && !d.pending?.ready;
+	if (s.returning) {
+		const life = s.returning;
+		let file = s.returns.files.findIndex(
+			(entry) =>
+				entry.name === life.name &&
+				entry.cause === life.cause &&
+				entry.last === life.last &&
+				entry.form === life.form,
+		);
+		if (file < 0) file = s.returns.files.push(life) - 1;
+		s.returns.visits.push([s.seen - 1, file]);
+		amount += life.bonus;
+		s.returning = null;
+	} else if (d.pending?.ready) {
 		amount += manual;
 		d.amendments.push({ position: s.seen - 1, index: d.pending.index });
 		d.pending = undefined;
-	} else if (d.pending) d.pending.ready = true;
+	}
+	if (
+		regular &&
+		(s.seen - d.amendments.length - s.returns.visits.length) % 10 === 0
+	)
+		repeatLife(s.lives, s.owned);
+	if (d.pending) d.pending.ready = true;
+	else if (s.lives.pending) {
+		s.returning = s.lives.pending;
+		s.lives.pending = null;
+	}
 	credit(s, amount, "manualEarned");
 	return { amount, critical };
 }
@@ -342,6 +408,8 @@ const recordSkills = [
 	},
 ];
 const allSkills = [
+	...lifeSkills,
+	...fieldSkills,
 	...juniorSkills,
 	...personnelSkills,
 	...mailSkills,
@@ -353,6 +421,9 @@ function offer(s: State, node: (typeof catalog)[number]) {
 	const maxLevel = upgrades[node.id]?.[0] ?? 1;
 	const price = node.price * 5 ** Math.min(owned, maxLevel - 1);
 	const available =
+		(!lifeSkills.includes(node) ||
+			(s.departments.length > 0 && s.lives.active)) &&
+		(!fieldSkills.includes(node) || (s.highest >= 2 && s.field.active)) &&
 		(!recordSkills.includes(node) ||
 			(s.departments.includes("Records") && s.records.active)) &&
 		(!mailSkills.includes(node) || (s.highest >= 2 && !!s.mail.live)) &&
@@ -403,6 +474,13 @@ export function skills(s: State): Skill[] {
 		visible.push(...(s.highest ? recordSkills : recordSkills.slice(0, 2)));
 	if (s.highest >= 2)
 		visible.push(...(hasStaff ? mailSkills : mailSkills.slice(0, 2)));
+	if (s.departments.length)
+		visible.push(
+			...lifeSkills.filter(
+				(n) => n.id !== "N3" || s.departments.includes("Records"),
+			),
+		);
+	if (s.highest >= 2) visible.push(...fieldSkills);
 	return visible.map((node) => {
 		const next = offer(s, node);
 		const missing = next.available ? [node.id] : path(s, node.id);
@@ -535,11 +613,27 @@ function hearing(s: State) {
 		outcomes: petition.outcomes.map((o) => ({ ...o, award: o.award + extra })),
 	};
 }
+export function operate(s: State, action: FieldAction): void {
+	if (s.highest < 2) return;
+	const available = s.staff.hired.filter(
+		(id) =>
+			(id === "scout" || s.departments.includes("Personnel")) &&
+			!stationed(s.staff, id),
+	);
+	const amount = fieldAction(s.field, action, s.owned, available);
+	if (amount > 0) credit(s, amount, "fieldEarned");
+	if (s.field.recruit && !s.staff.hired.includes("scout"))
+		s.staff.hired.push("scout");
+}
+export function reincarnate(s: State, action: LifeAction): void {
+	if (s.departments.length) lifeAction(s.lives, action, s.owned);
+}
 export function hire(s: State, clerk: Clerk): boolean {
 	const staff = s.staff;
 	if (
 		!s.departments.includes("Personnel") ||
 		!staff.active ||
+		clerk === "scout" ||
 		!Object.hasOwn(candidates, clerk) ||
 		staff.hired.includes(clerk) ||
 		s.wallet < candidates[clerk].price
@@ -554,6 +648,7 @@ export function assign(s: State, clerk: Clerk, post: Post | null): boolean {
 	if (
 		!s.departments.includes("Personnel") ||
 		!staff.hired.includes(clerk) ||
+		busy(s.field, clerk) ||
 		(post !== null && !postIds.includes(post)) ||
 		(stationed(staff, clerk) ?? null) === post
 	)
@@ -568,6 +663,7 @@ function earned(s: State): Trophy[] {
 	const items: Trophy[] = [];
 	if (s.highest >= 1) items.push("stamp");
 	if (s.records.solved) items.push("ledger");
+	if (s.field.compass) items.push("compass");
 	if (s.highest >= 2) items.push("clock");
 	if (s.appeals.history.some((r) => r.index === 0)) items.push("cookie");
 	if (s.staff.fulfilled.length) items.push("cup");
@@ -642,11 +738,15 @@ export function reset(s: State): boolean {
 	s.lastShift = {
 		manual: s.manualEarned,
 		auto: s.autoEarned,
+		...(s.fieldEarned ? { field: s.fieldEarned } : {}),
 		...(s.recordsEarned ? { records: s.recordsEarned } : {}),
 		...(s.mailEarned ? { mail: s.mailEarned } : {}),
 		...(s.appealEarned ? { appeals: s.appealEarned } : {}),
 	};
-	s.recordsEarned =
+	s.lives.auto = false;
+	s.lives.inherit = false;
+	s.fieldEarned =
+		s.recordsEarned =
 		s.mailEarned =
 		s.stamps =
 		s.wallet =
@@ -681,11 +781,21 @@ export function model(s: State): Model {
 				if (entry.position === index) return amendment(entry.index);
 				original--;
 			}
+			for (const [position, file] of s.returns.visits) {
+				if (position > index) break;
+				if (position === index) return s.returns.files[file];
+				original--;
+			}
 			return intakeFile(original, s.caseSeed);
 		},
 	};
 	return {
 		...rates(s),
+		field: s.field,
+		fieldEarned: s.fieldEarned,
+		reports: ready(s.field),
+		lives: s.lives,
+		returning: s.returning,
 		records: s.records,
 		recordsEarned: s.recordsEarned,
 		batchBonus: indexBonus(s),
@@ -707,9 +817,14 @@ export function model(s: State): Model {
 		music: s.music,
 		title: titles[s.highest],
 		nextGoal: goals.find((goal) => goal > gross(s)) ?? 250000 * 4 ** reward,
-		current: d.pending?.ready
-			? amendment(d.pending.index)
-			: intakeFile(s.seen - d.amendments.length, s.caseSeed),
+		current:
+			s.returning ??
+			(d.pending?.ready
+				? amendment(d.pending.index)
+				: intakeFile(
+						s.seen - d.amendments.length - s.returns.visits.length,
+						s.caseSeed,
+					)),
 		appealEarned: s.appealEarned,
 		appeals: {
 			unlocked: s.highest >= 1,
