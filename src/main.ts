@@ -1,3 +1,5 @@
+import { newHeaven } from "./heaven";
+import { newPress } from "./press";
 import { newSwitchboard, banking } from "./switchboard";
 import { newLegal } from "./legal";
 import { newAccounting } from "./accounting";
@@ -17,6 +19,8 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	admit,
+	issueStatement,
 	setRule,
 	fileClass,
 	fileBudget,
@@ -135,6 +139,12 @@ function floorAction(apply: () => void): void {
 	save();
 }
 const render = mount({
+	publish(action) {
+		floorAction(() => issueStatement(state, action));
+	},
+	heaven(action) {
+		floorAction(() => admit(state, action));
+	},
 	configure(action) {
 		floorAction(() => setRule(state, action));
 	},
@@ -384,6 +394,10 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.press ??= newPress();
+					restored.heaven ??= newHeaven();
+					restored.pressEarned ??= 0;
+					restored.heavenEarned ??= 0;
 					restored.it ??= newSwitchboard();
 					restored.itEarned ??= 0;
 					restored.legal ??= newLegal();

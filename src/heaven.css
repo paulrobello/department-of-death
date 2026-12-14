@@ -1,0 +1,18 @@
+.heaven-room {padding:var(--margin);}
+.heaven-room .floor-banner {align-items:center;justify-content:space-between;}
+.welcome-party {display:grid;grid-template-columns:1.35fr 1fr;align-items:center;margin:.65em 0;gap:.7em;}
+.welcome-party svg {width:100%;display:block;border:3px solid var(--ink);}
+.welcome-party h3 {font-size:1.35em;margin-bottom:.25em;}
+.heaven-score {display:flex;justify-content:space-between;background:var(--ink);color:var(--gold);text-transform:uppercase;padding:.5em;}
+.cloud-plan {width:100%;table-layout:fixed;border-collapse:collapse;background:#fff4cf;border:2px solid var(--ink);}
+.cloud-plan thead {background:#164b45;color:var(--paper);}
+.cloud-plan th {padding:.3em;line-height:1.1;}
+.cloud-plan small {display:block;font-size:.82em;}
+.cloud-plan td {padding:.22em .12em;}
+.cloud-plan button {width:100%;min-height:44px;border:2px solid var(--ink);background:var(--gold);font:400 1em var(--display);}
+.cloud-plan button:disabled {color:#6e6047;background:#dbc8a3;}
+.cloud-plan [aria-pressed=true],.heaven-room [data-heaven-welcome]:enabled {background:var(--green);color:white;}
+.cloud-plan tr+tr {border-top:1px dashed #835738;}
+.heaven-room .buttons {margin-top:.65em;flex-wrap:wrap;}
+.heaven-room .buttons button {flex:auto;min-height:44px;}
+@media(max-width:650px){.welcome-party {grid-template-columns:1fr;gap:.4em;}.cloud-plan th {font-size:.91em;}}

@@ -1,0 +1,112 @@
+.press-room {
+	padding: var(--margin);
+}
+.press-room .floor-banner {
+	justify-content: space-between;
+	align-items: center;
+}
+.press-brief {
+	display: grid;
+	grid-template-columns: 1.35fr 1fr;
+	gap: 0.7em;
+	align-items: center;
+	margin: 0.65em 0;
+}
+.press-brief svg {
+	display: block;
+	width: 100%;
+	border: 3px solid var(--ink);
+}
+.press-brief h3 {
+	margin: 0 0 0.2em;
+	font-size: 1.35em;
+}
+.press-record {
+	display: flex;
+	justify-content: space-between;
+	padding: 0.38em 0.55em;
+	color: var(--paper);
+	background: var(--ink);
+	text-transform: uppercase;
+}
+.press-record span {
+	color: var(--gold);
+}
+.press-pieces {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.45em;
+}
+.press-pieces button {
+	min-height: 100px;
+	padding: 0.5em;
+	text-align: left;
+	border: 2px solid var(--ink);
+	background: #fff3cf;
+	box-shadow: 2px 2px var(--ink);
+}
+.press-pieces button[aria-pressed="true"] {
+	color: var(--paper);
+	background: var(--ink);
+}
+.press-pieces strong,
+.press-pieces small,
+.press-pieces em {
+	display: block;
+}
+.press-pieces small {
+	margin-top: 0.35em;
+}
+.press-pieces em {
+	margin-top: 0.5em;
+	font-size: 0.82em;
+	color: #7d2b20;
+}
+.press-pieces button[aria-pressed="true"] em {
+	color: var(--gold);
+}
+.press-draft {
+	margin: 0.7em 0;
+	padding: 0.65em;
+	border: 2px solid var(--ink);
+	border-left: 7px solid var(--red);
+	background: #fff2cb;
+}
+.press-draft p {
+	margin: 0.25em 0;
+}
+.press-draft small {
+	display: block;
+	margin-top: 0.35em;
+}
+.press-room .buttons button {
+	flex: 1;
+	min-height: 44px;
+}
+.press-draft .buttons button:first-child:enabled {
+	color: white;
+	background: var(--green);
+}
+@media (max-width: 650px) {
+	.press-room .floor-banner {
+		gap: 0.25em;
+		font-size: 0.9em;
+	}
+	.press-brief {
+		grid-template-columns: 1fr;
+		gap: 0.5em;
+	}
+	.press-brief h3 {
+		font-size: 1.15em;
+	}
+	.press-pieces {
+		grid-template-columns: 1fr;
+	}
+	.press-pieces button {
+		min-height: 76px;
+	}
+}
+.press-tip {margin:.55em 0;}
+.press-room .callback {margin:.55em 0;}
+.press-room .buttons {margin-top:.55em;}
+.press-room .press-pieces button[aria-pressed=true] strong::before {content:"✓ ";}

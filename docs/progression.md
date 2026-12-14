@@ -190,6 +190,21 @@ The hold clock runs once regardless of seat count and pauses when all tickets st
 
 Restructuring keeps IT participation, the draft, the first live rule, the Repeat guard and pending tickets. It clears the second line, skill purchases and banked hold time.
 
+## Public Relations and Heaven
+
+Floor 11 opens at Senior Reaper. Choose two lines per statement. Additional selections replace the oldest line. The five scandals cycle through new editions, each with a unique payout and a reader response. Reputation starts at zero and stays between −5 and +5. Each point changes the next edition’s readership by 5 souls from a base of 25. Facts pay 20, spin pays 35 and quotes pay 25. A statement with spin costs one reputation point. A statement without spin earns one.
+
+Floor 12 opens with either package department. Each group has four guests and four seats across three amenities. First choices vary from 95 to 125 souls per guest. Second choices earn 60, and the remaining placements earn 25. Match every guest before collecting the previewed award. The result shows the best possible score. Both floors retain drafts and receipts through restructuring. Their skill purchases reset each shift.
+
+| Skill | Requires | Souls | This shift |
+| --- | --- | ---: | --- |
+| V1 · Rumor Desk | Publish once | 300 | Add 10 per edition and 5 per positive reputation point |
+| V2 · Fact Checkers | V1 | 750 | Facts add 20 and cancel the reputation loss from spin |
+| V3 · Spin Department | V1 | 1,400 | Spin adds 35 |
+| W1 · Welcome Desk | Welcome a group | 500 | Add 10 per guest |
+| W2 · Preference Forms | W1 | 900 | Draft the highest-scoring seating plan |
+| W3 · Cloud Concierge | W1 | 1,500 | Add 40 for each first choice |
+
 ## Management and the final hearing
 
 **Floor 6 · Divine Audit.** Reach Acting Supervisor at 50,000 gross. Take a free snapshot of the stamp ledger, appeal docket and field log. Each finding uses that copy even if the player keeps working or restructures. The first answer activates the tree. A failed defense explains the rule and costs nothing. Each cleared finding awards one permanent commendation, up to three. The first unlocks the medallion and Clerical Immunity.

@@ -80,6 +80,10 @@ import {
 	signal,
 	type Source,
 } from "./switchboard";
+import { newHeaven, heavenSkills, welcome } from "./heaven";
+import { newPress, pressSkills, publish } from "./press";
+import type { Press, PressAction } from "./press";
+import type { Heaven, HeavenAction } from "./heaven";
 import type { Switchboard, SwitchAction } from "./switchboard";
 import type { Legal, LegalAction } from "./legal";
 import type { Accounting, BudgetAction } from "./accounting";
@@ -100,6 +104,10 @@ import { newMaintenance, maintenanceSkills, repair } from "./maintenance";
 import { newHell, hellSkills, routeHell, advanceHell, resetHell } from "./hell";
 import { newMystery } from "./unlisted";
 export interface State {
+	press: Press;
+	heaven: Heaven;
+	pressEarned: number;
+	heavenEarned: number;
 	it: Switchboard;
 	itEarned: number;
 	legal: Legal;
@@ -147,6 +155,10 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		press: newPress(),
+		heaven: newHeaven(),
+		pressEarned: 0,
+		heavenEarned: 0,
 		it: newSwitchboard(),
 		itEarned: 0,
 		legal: newLegal(),
@@ -196,6 +208,8 @@ export const gross = (s: State): number =>
 	s.autoEarned +
 	s.appealEarned +
 	s.recordsEarned +
+	s.pressEarned +
+	s.heavenEarned +
 	s.itEarned +
 	s.legalEarned +
 	s.accountingEarned +
@@ -342,6 +356,8 @@ function credit(
 		| "autoEarned"
 		| "appealEarned"
 		| "recordsEarned"
+		| "pressEarned"
+		| "heavenEarned"
 		| "itEarned"
 		| "legalEarned"
 		| "accountingEarned"
@@ -382,6 +398,16 @@ export function settle(s: State, now: number, away: boolean): number {
 }
 function indexBonus(s: State): number {
 	return s.owned.includes("R2") && (s.stamps + 1) % 10 === 0 ? 2 : 0;
+}
+export function issueStatement(s: State, action: PressAction): void {
+	if (s.highest < 2) return;
+	const award = publish(s.press, action, s.owned);
+	if (award > 0) credit(s, award, "pressEarned");
+}
+export function admit(s: State, action: HeavenAction): void {
+	if (!s.departments.length) return;
+	const award = welcome(s.heaven, action, s.owned);
+	if (award > 0) credit(s, award, "heavenEarned");
 }
 export function setRule(s: State, action: SwitchAction): void {
 	if (s.highest >= 2)
@@ -508,6 +534,8 @@ const recordSkills = [
 ];
 const allSkills = [
 	...lifeSkills,
+	...pressSkills,
+	...heavenSkills,
 	...itSkills,
 	...legalSkills,
 	...accountingSkills,
@@ -529,6 +557,9 @@ function offer(s: State, node: (typeof catalog)[number]) {
 	const available =
 		(!lifeSkills.includes(node) ||
 			(s.departments.length > 0 && s.lives.active)) &&
+		(!pressSkills.includes(node) || (s.highest >= 2 && s.press.active)) &&
+		(!heavenSkills.includes(node) ||
+			(s.departments.length > 0 && s.heaven.active)) &&
 		(!itSkills.includes(node) ||
 			(s.highest >= 2 &&
 				s.it.active &&
@@ -601,6 +632,7 @@ export function skills(s: State): Skill[] {
 		);
 	if (s.highest >= 2)
 		visible.push(
+			...pressSkills,
 			...itSkills.filter(
 				(skill) => skill.id !== "I3" || s.departments.length > 0,
 			),
@@ -612,7 +644,7 @@ export function skills(s: State): Skill[] {
 		);
 	if (s.highest >= 3) visible.push(...maintenanceSkills, ...auditSkills);
 	if (suiteOpen(s)) visible.push(...executiveSkills);
-	if (s.departments.length) visible.push(...hellSkills);
+	if (s.departments.length) visible.push(...hellSkills, ...heavenSkills);
 	return visible.map((node) => {
 		const next = offer(s, node);
 		const missing = next.available ? [node.id] : path(s, node.id);
@@ -950,6 +982,8 @@ export function reset(s: State): boolean {
 	s.lastShift = {
 		manual: s.manualEarned,
 		auto: s.autoEarned,
+		...(s.pressEarned ? { press: s.pressEarned } : {}),
+		...(s.heavenEarned ? { heaven: s.heavenEarned } : {}),
 		...(s.itEarned ? { it: s.itEarned } : {}),
 		...(s.legalEarned ? { legal: s.legalEarned } : {}),
 		...(s.accountingEarned ? { accounting: s.accountingEarned } : {}),
@@ -971,7 +1005,9 @@ export function reset(s: State): boolean {
 	s.it.holdMs = 0;
 	s.it.last = "";
 	s.it.message = "";
-	s.itEarned =
+	s.pressEarned =
+		s.heavenEarned =
+		s.itEarned =
 		s.legalEarned =
 		s.accountingEarned =
 		s.repairEarned =
@@ -1025,6 +1061,10 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		press: s.press,
+		heaven: s.heaven,
+		pressEarned: s.pressEarned,
+		heavenEarned: s.heavenEarned,
 		it: s.it,
 		itEarned: s.itEarned,
 		legal: s.legal,

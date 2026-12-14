@@ -1,3 +1,5 @@
+import type { Press, PressAction } from "./press";
+import type { Heaven, HeavenAction } from "./heaven";
 import type { Switchboard, SwitchAction } from "./switchboard";
 import type { Legal, LegalAction } from "./legal";
 import type { Accounting, BudgetAction } from "./accounting";
@@ -42,6 +44,10 @@ import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
 import type { Casebook } from "./records";
 export interface Model {
+	press: Press;
+	heaven: Heaven;
+	pressEarned: number;
+	heavenEarned: number;
 	it: Switchboard;
 	itEarned: number;
 	legal: Legal;
@@ -99,6 +105,8 @@ export interface Model {
 		auto: number;
 		mail?: number;
 		records?: number;
+		press?: number;
+		heaven?: number;
 		it?: number;
 		legal?: number;
 		accounting?: number;
@@ -123,6 +131,8 @@ export interface Model {
 	};
 }
 export interface Actions {
+	publish(action: PressAction): void;
+	heaven(action: HeavenAction): void;
 	configure(action: SwitchAction): void;
 	litigate(action: LegalAction): void;
 	budget(action: BudgetAction): void;
