@@ -43,6 +43,9 @@ The Department has a backlog that stretches through a giant mouth and disappears
 * **Records** opens on Floor 2 for one Severance Package. Connect evidence in three investigations, collect the Vane ledger and use your findings in Appeals.
 * **Reincarnation** opens with either department. Discover 96 recipes, pass on traits and meet returning souls at Intake.
 * **Field Operations** opens at Senior Reaper. Investigate three locations yourself or dispatch teams while you work elsewhere in the building.
+* **Maintenance** opens at Acting Supervisor. Repair a demonstration rig and the lift, then connect training with Field Operations to shorten trips.
+* **Hell** opens with either department. Trade seats for service windows and match complaints for joint hearings.
+* **The missing stop** can be investigated through Records or a combination of Appeals and Maintenance. Keep the evidence through restructuring.
 * **Private office** opens at Junior Reaper. Earn seven collectibles, pick three to display and save the arrangement. Staff and trophies survive restructuring.
 * **Corporate restructuring** with permanent bonuses from Records and Personnel. Once both are open, reinvest spare packages in stamping or automation.
 * **An animated office** inspired by 1960s safety posters. Keep an eye on the coffee.

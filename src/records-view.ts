@@ -64,7 +64,7 @@ export function recordsPage(model: Model): string {
 		const last = solved.at(-1);
 		body = `<section class="finding"><strong>Case closed · +${last?.award} souls</strong><h3>${last?.title}</h3><p>${last?.finding}</p><small>${book.cited === book.solved ? "Cited in Appeals" : "Exhibit on file"}</small>
  ${book.solved === 1 ? "<p>The Vane ledger is ready for your office shelf.</p>" : ""}
- ${file ? `<div class="buttons"><button id="next-file">Next file · ${file.title}</button></div>` : "<p><b>Open lead · B4</b> Who authorized the extra stop? The service level remains sealed.</p>"}</section>`;
+ ${file ? `<div class="buttons"><button id="next-file">Next file · ${file.title}</button></div>` : '<div class="buttons"><button data-floor="unlisted">Follow the service lift to B4</button></div>'}</section>`;
 	}
 	return `<div class="investigations"><div class="floor-banner"><button data-floor="elevator">↑ Elevator</button><span>Casebook · ${book.solved}/3</span><button data-floor="chart">Org chart ↗</button></div>
  ${body}

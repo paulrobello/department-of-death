@@ -1,3 +1,6 @@
+import { newHell, clockRunning } from "./hell";
+import { newMaintenance } from "./maintenance";
+import { newMystery, examine } from "./unlisted";
 import { newLives } from "./lives";
 import { newField } from "./field";
 import { newCasebook } from "./records";
@@ -9,6 +12,8 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	service,
+	processQueue,
 	operate,
 	reincarnate,
 	investigate,
@@ -96,7 +101,23 @@ function change(action: () => boolean, event: Feedback): void {
 	draw(event);
 	save();
 }
+function floorAction(apply: () => void): void {
+	if (!active) return;
+	settle(state, Date.now(), false);
+	apply();
+	draw();
+	save();
+}
 const render = mount({
+	repair(action) {
+		floorAction(() => service(state, action));
+	},
+	routeHell(action) {
+		floorAction(() => processQueue(state, action));
+	},
+	examine(lead) {
+		floorAction(() => examine(state, lead));
+	},
 	field(action) {
 		if (!active) return;
 		settle(state, Date.now(), false);
@@ -322,6 +343,11 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.maintenance ??= newMaintenance();
+					restored.hell ??= newHell();
+					restored.mystery ??= newMystery();
+					restored.repairEarned ??= 0;
+					restored.hellEarned ??= 0;
 					restored.field ??= newField();
 					restored.fieldEarned ??= 0;
 					restored.lives ??= newLives();
@@ -443,6 +469,7 @@ setInterval(() => {
 		(state.owned.includes("A1") ||
 			state.staff.posts.auto ||
 			state.mail.live ||
+			clockRunning(state.hell) ||
 			state.field.jobs.length > 0 ||
 			stampRate.pending)
 	) {

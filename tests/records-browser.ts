@@ -111,6 +111,13 @@ try {
 		assert.equal((await read()).records.solved, 3);
 		assert.equal((await read()).recordsEarned, 195);
 		assert.equal((await read()).wallet, 4895);
+		await page.click("[data-floor=unlisted]");
+		await page.click("[data-lead=witness]");
+		await page.click("[data-lead=desk]");
+		await page.click("[data-lead=directive]");
+		assert.equal((await read()).mystery.directive, true);
+		await page.click("[data-floor=elevator]");
+		await page.click("[data-floor=records]");
 		assert.ok(
 			await page
 				.locator("#contents")

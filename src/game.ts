@@ -64,7 +64,18 @@ import {
 	type Field,
 	type FieldAction,
 } from "./field";
+import type { Maintenance, MaintenanceAction } from "./maintenance";
+import type { Hell, HellAction } from "./hell";
+import type { Mystery } from "./unlisted";
+import { newMaintenance, maintenanceSkills, repair } from "./maintenance";
+import { newHell, hellSkills, routeHell, advanceHell, resetHell } from "./hell";
+import { newMystery } from "./unlisted";
 export interface State {
+	maintenance: Maintenance;
+	hell: Hell;
+	mystery: Mystery;
+	repairEarned: number;
+	hellEarned: number;
 	field: Field;
 	fieldEarned: number;
 	lives: Lives;
@@ -99,6 +110,11 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		maintenance: newMaintenance(),
+		hell: newHell(),
+		mystery: newMystery(),
+		repairEarned: 0,
+		hellEarned: 0,
 		field: newField(),
 		fieldEarned: 0,
 		lives: newLives(),
@@ -135,6 +151,8 @@ export const gross = (s: State): number =>
 	s.autoEarned +
 	s.appealEarned +
 	s.recordsEarned +
+	s.repairEarned +
+	s.hellEarned +
 	s.fieldEarned;
 const titles = [
 	"Unpaid Intern",
@@ -269,6 +287,8 @@ function credit(
 		| "autoEarned"
 		| "appealEarned"
 		| "recordsEarned"
+		| "repairEarned"
+		| "hellEarned"
 		| "fieldEarned",
 ): void {
 	s[kind] += amount;
@@ -285,6 +305,7 @@ export function settle(s: State, now: number, away: boolean): number {
 		return 0;
 	}
 	if (now <= s.time) return 0;
+	if (s.hell.active) advanceHell(s.hell, now - s.time);
 	advanceField(s.field, now - s.time);
 	const seconds = (now - s.time) / 1000;
 	s.time = now;
@@ -409,6 +430,8 @@ const recordSkills = [
 ];
 const allSkills = [
 	...lifeSkills,
+	...maintenanceSkills,
+	...hellSkills,
 	...fieldSkills,
 	...juniorSkills,
 	...personnelSkills,
@@ -423,6 +446,10 @@ function offer(s: State, node: (typeof catalog)[number]) {
 	const available =
 		(!lifeSkills.includes(node) ||
 			(s.departments.length > 0 && s.lives.active)) &&
+		(!maintenanceSkills.includes(node) ||
+			(s.highest >= 3 && s.maintenance.active)) &&
+		(!hellSkills.includes(node) ||
+			(s.departments.length > 0 && s.hell.active)) &&
 		(!fieldSkills.includes(node) || (s.highest >= 2 && s.field.active)) &&
 		(!recordSkills.includes(node) ||
 			(s.departments.includes("Records") && s.records.active)) &&
@@ -481,6 +508,8 @@ export function skills(s: State): Skill[] {
 			),
 		);
 	if (s.highest >= 2) visible.push(...fieldSkills);
+	if (s.highest >= 3) visible.push(...maintenanceSkills);
+	if (s.departments.length) visible.push(...hellSkills);
 	return visible.map((node) => {
 		const next = offer(s, node);
 		const missing = next.available ? [node.id] : path(s, node.id);
@@ -613,6 +642,16 @@ function hearing(s: State) {
 		outcomes: petition.outcomes.map((o) => ({ ...o, award: o.award + extra })),
 	};
 }
+export function service(s: State, action: MaintenanceAction): void {
+	if (s.highest < 3) return;
+	const amount = repair(s.maintenance, action, s.owned);
+	if (amount > 0) credit(s, amount, "repairEarned");
+}
+export function processQueue(s: State, action: HellAction): void {
+	if (!s.departments.length) return;
+	const amount = routeHell(s.hell, action, s.owned);
+	if (amount > 0) credit(s, amount, "hellEarned");
+}
 export function operate(s: State, action: FieldAction): void {
 	if (s.highest < 2) return;
 	const available = s.staff.hired.filter(
@@ -738,11 +777,20 @@ export function reset(s: State): boolean {
 	s.lastShift = {
 		manual: s.manualEarned,
 		auto: s.autoEarned,
+		...(s.repairEarned ? { repairs: s.repairEarned } : {}),
+		...(s.hellEarned ? { hell: s.hellEarned } : {}),
 		...(s.fieldEarned ? { field: s.fieldEarned } : {}),
 		...(s.recordsEarned ? { records: s.recordsEarned } : {}),
 		...(s.mailEarned ? { mail: s.mailEarned } : {}),
 		...(s.appealEarned ? { appeals: s.appealEarned } : {}),
 	};
+	resetHell(s.hell);
+	if (!s.maintenance.elevator && s.maintenance.bypass !== null) {
+		s.maintenance.bypass = null;
+		s.maintenance.feedback =
+			"Tool Cart returned. Rotate the gears or buy the cart again.";
+	}
+	s.repairEarned = s.hellEarned = 0;
 	s.lives.auto = false;
 	s.lives.inherit = false;
 	s.fieldEarned =
@@ -791,6 +839,11 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		maintenance: s.maintenance,
+		hell: s.hell,
+		mystery: s.mystery,
+		repairEarned: s.repairEarned,
+		hellEarned: s.hellEarned,
 		field: s.field,
 		fieldEarned: s.fieldEarned,
 		reports: ready(s.field),

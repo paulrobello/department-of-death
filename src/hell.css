@@ -1,0 +1,13 @@
+.queue { padding:var(--margin); }
+.queue .floor-banner { align-items:center; justify-content:space-between; }
+.queue-art { display:block; width:100%; margin-top:.7em; }
+.queue-status,.queue-result { padding:.5em; background:var(--ink); color:var(--gold); text-align:center; }
+.queue-result { margin:.6em 0; background:#892418; color:white; }
+.queue .buttons { flex-wrap:wrap; margin:.5em 0; }
+.queue .buttons button { flex:auto; min-height:44px; }
+.tickets {display:grid; grid-template-columns:1fr 1fr; gap:.6em; margin-bottom:.5em;}
+.ticket {border:2px solid var(--ink); background:#fff2cb; padding:.55em; box-shadow:3px 3px #a57846;}
+.ticket h4 {margin:0 0 .25em;text-transform:uppercase;color:#88291b;}
+.ticket .buttons {margin-bottom:0;}
+.ticket [data-joint]:enabled {background:var(--green);color:white;}
+@media(max-width:610px){.tickets {grid-template-columns:1fr;} .queue .floor-banner {font-size:.9em;gap:.3em;}}

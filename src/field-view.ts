@@ -75,7 +75,7 @@ export function fieldView(actions: Actions) {
  <h3>Choose a team</h3><div class="buttons">${teamButtons}</div>
  <p>Posted clerks must come off duty first. Teams return when you claim their report.${m.cover && f.team === "mabel" ? " Sending Mabel costs 10 souls/sec in Mailroom coverage until you claim her report." : ""}</p>
  <h3>Pack equipment</h3><div class="buttons">${gear}</div>
- <p>${trip.match ? "Matching equipment · +30 included." : "Matching gear adds 30 souls."} Travel only advances while the game has focus.</p>
+ <p>${trip.match ? "Matching equipment · +30 included." : "Matching gear adds 30 souls."} ${owned.includes("T3") ? "Hazard Pay · Safe route saves 10s. " : ""}Travel only advances while the game has focus.</p>
  <div class="buttons dispatch-buttons">${canPlay ? `<button data-field-play ${available(f.team) ? "" : "disabled"}>Investigate now · ${trip.reward} souls</button>` : ""}<button data-field-dispatch ${available(f.team) ? "" : "disabled"}>Dispatch · ${trip.duration}s · ${trip.reward} souls</button></div></div>`
  }
  ${f.leads.length ? `<h3>Field notebook</h3>${f.leads.map((id) => `<p><strong>${places[id].name} · </strong>${f.routes[id] === undefined ? "" : `${places[id].clues[f.routes[id]]} `}${places[id].report}</p>`).join("")}` : ""}

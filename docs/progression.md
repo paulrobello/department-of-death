@@ -86,7 +86,7 @@ A referral waits behind the current certificate. Stamping the amendment earns an
 
 One Severance Package opens Floor 2. The first matching evidence pair activates the tree. Saves that already owned Records retain access without paying again. The archive still opens at Junior Reaper independently. The board supplies its own exhibits, so an empty archive never blocks a case.
 
-Select two related cards to connect them. Link all required pairs and choose the conclusion supported by the evidence. Hints and retries are free. The three cases award 40, 65 and 90 souls once each. The first also unlocks the Vane ledger for the office. The last leaves an open lead for B4. Casebook findings, partial links, cited exhibits and the ledger survive restructuring. Training must be purchased again each shift.
+Select two related cards to connect them. Link all required pairs and choose the conclusion supported by the evidence. Hints and retries are free. The three cases award 40, 65 and 90 souls once each. The first also unlocks the Vane ledger for the office. The last reveals B4 in the elevator. Casebook findings, partial links, cited exhibits and the ledger survive restructuring. Training must be purchased again each shift.
 
 | Skill | Requires | Souls | Effect |
 | --- | --- | ---: | --- |
@@ -115,6 +115,28 @@ Senior Reaper opens the annex. Dispatch the free training team or an unposted cl
 | Terminus Station | 60s | 240 | Evidence kit | Scout joins the staff |
 
 Matching equipment adds 30 souls and a hired clerk adds 15. Survey Team (X1, 500 souls) marks the matching gear and raises base rewards by 25%. Field Kit (X2, 800) requires X1, cuts duration by 25% rounded up to whole seconds and adds 25 souls. Parallel Assignments (X3, 1,200) requires X2 and opens a second slot for a different team. Restructuring keeps discoveries, reports, team commitments and dispatch terms. Repurchase training each shift.
+
+## Below stairs
+
+**B2 · Maintenance.** Acting Supervisor (50,000 gross) unlocks the workshop. Rotate shafts, open the valve and test a continuous path from IN to OUT. The demonstration pays 75 once and activates training. The lift pays 150 once and yields the inspection sheet. A failed test costs nothing. Reloading or restructuring keeps part rotations and completed repairs.
+
+| Skill | Requires | Souls | This shift |
+| --- | --- | ---: | --- |
+| T1 · Inspection Kit | Demonstration | 300 | Mark a break and trace the lift path |
+| T2 · Tool Cart | T1 | 650 | Bridge one gear with a movable four-way coupling |
+| T3 · Hazard Pay | T1 and Survey Team (X1) | 1,200 | Subtract 10 seconds from new timed expeditions after Field Kit rounding |
+
+**B3 · Hell.** Open either package department. Four tickets stay in circulation. Serve any ticket immediately at a free window or seat two matching complaints and hear them together for 25% more, rounded down. The first hearing activates the tree and starts the waiting clock. Each seat adds one soul per focused second to its ticket, capped at 30 seconds. Standing preserves accrued time. Each window handles one hearing per ten focused seconds. A second window costs one of the three seats. Opening and closing an idle window is free.
+
+| Skill | Requires | Souls | This shift |
+| --- | --- | ---: | --- |
+| Q1 · Queue Management | First hearing | 700 | Two extra seats and space for a third window |
+| Q2 · Class Action Intake | Q1 | 1,500 | Increase the joint bonus to 50% |
+| Q3 · Complimentary Hold Music | Q2 | 3,000 | Each seated second counts twice, up to 60 extra souls per ticket |
+
+Restructuring returns the coupling, closes the third window and stands any excess seated groups. Tickets keep their order and accrued seconds. Existing expeditions keep their original terms.
+
+**B4 · Unlisted floor.** Finish all three Records cases or combine the carbon copy from any Appeals ruling with the lift inspection sheet. The elevator keeps this stop permanently. Search the desks and interview Nell in either order to read Directive 04. Revisit any of the three entries from the same floor.
 
 ## Personnel and the private office
 

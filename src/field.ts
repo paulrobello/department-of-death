@@ -139,7 +139,9 @@ export function ready(f: Field): number {
 export function itinerary(f: Field, owned: string[]) {
 	const site = places[f.location];
 	const match = f.equipment === site.tool;
-	const duration = Math.ceil(site.duration * (owned.includes("X2") ? 0.75 : 1));
+	const duration =
+		Math.ceil(site.duration * (owned.includes("X2") ? 0.75 : 1)) -
+		(owned.includes("T3") ? 10 : 0);
 	const reward =
 		Math.round(site.reward * (owned.includes("X1") ? 1.25 : 1)) +
 		(owned.includes("X2") ? 25 : 0) +

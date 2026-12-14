@@ -1,0 +1,10 @@
+.night-file {padding:var(--margin);}
+.night-file .floor-banner {align-items:center;justify-content:space-between;}
+.night-office {display:block;width:100%;margin:.7em 0;border:3px solid var(--ink);box-shadow:4px 4px var(--ink);}
+.night-file h3,.night-file h4 {font:400 1.45em/1.2 var(--display);text-transform:uppercase;margin:.6em 0 .25em;}
+.night-file h4 {font-size:1.15em;color:#872414;}
+.night-file article {background:#fff5d7;border:2px solid var(--ink);box-shadow:4px 4px #aa8858;padding:.8em;margin:.85em 0;}
+.night-file article h4 {margin-top:0;}
+.night-file .buttons {display:flex;flex-wrap:wrap;margin:.7em 0 0;}
+.night-file .buttons button {flex:1 1 5em;min-height:44px;}
+.night-file button[aria-pressed=true] {background:var(--green);color:white;}

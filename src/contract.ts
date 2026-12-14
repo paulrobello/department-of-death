@@ -1,3 +1,7 @@
+import type { Maintenance, MaintenanceAction } from "./maintenance";
+import type { Hell, HellAction } from "./hell";
+import type { Mystery } from "./unlisted";
+import type { Lead } from "./unlisted";
 import type { Animal } from "./animals";
 import type { MusicCue } from "./music";
 import type { Petition, Ruling } from "./appeals";
@@ -33,6 +37,11 @@ import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
 import type { Casebook } from "./records";
 export interface Model {
+	maintenance: Maintenance;
+	hell: Hell;
+	mystery: Mystery;
+	repairEarned: number;
+	hellEarned: number;
 	field: Field;
 	fieldEarned: number;
 	reports: number;
@@ -77,6 +86,8 @@ export interface Model {
 		auto: number;
 		mail?: number;
 		records?: number;
+		repairs?: number;
+		hell?: number;
 		field?: number;
 		appeals?: number;
 	} | null;
@@ -96,6 +107,9 @@ export interface Model {
 	};
 }
 export interface Actions {
+	repair(action: MaintenanceAction): void;
+	routeHell(action: HellAction): void;
+	examine(lead: Lead): void;
 	field(action: FieldAction): void;
 	life(action: LifeAction): void;
 	investigate(
