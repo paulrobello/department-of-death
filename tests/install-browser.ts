@@ -75,9 +75,45 @@ try {
 	assert.equal(await modal.isVisible(), false);
 	await page.locator("#shift").click();
 	assert.ok(await page.locator("#install-entry").isDisabled());
+	await page.click("#close");
+	const cdp = await page.context().newCDPSession(page);
+	for (const [width, height, top, bottom, side] of [
+		[393, 852, 59, 34, 0],
+		[852, 393, 0, 21, 59],
+		[393, 852, 0, 0, 0],
+	] as const) {
+		await page.setViewportSize({ width, height });
+		await cdp.send("Emulation.setSafeAreaInsetsOverride", {
+			insets: { top, bottom, left: side, right: side },
+		});
+		await page.evaluate(() => window.scrollTo(0, 0));
+		const app = await page.locator("#app").boundingBox();
+		assert.ok(app && app.x >= side && app.x + app.width <= width - side);
+		if (width < height) {
+			const title = await page.locator(".masthead").boundingBox();
+			assert.equal(title?.y, top);
+			assert.ok(
+				await page
+					.locator(".totals")
+					.evaluate((el, y) => el.getBoundingClientRect().top >= y, top),
+			);
+		}
+		await page.screenshot({ path: `.local/safe-${width}-${top}.png` });
+		await page.click("#chart");
+		const dialog = await page.locator("#file").boundingBox();
+		assert.ok(
+			dialog &&
+				dialog.y >= top &&
+				dialog.y + dialog.height <= height - bottom &&
+				dialog.x >= side &&
+				dialog.x + dialog.width <= width - side,
+			JSON.stringify(dialog),
+		);
+		await page.click("#close");
+	}
 	assert.deepEqual(errors, []);
 	console.log(
-		"First visit, dismissal, manual instructions, native prompt handoff, suppression and installed mode passed",
+		"First visit, dismissal, manual instructions, native prompt handoff, suppression, installed mode and safe-area bounds passed",
 	);
 } finally {
 	await browser.close();
