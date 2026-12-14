@@ -19,7 +19,7 @@ import { editMail, newMailroom } from "./mailroom";
 import { coffeeGhost } from "./illustrations";
 import { newCollection, posters } from "./posters";
 import { newStaff } from "./personnel";
-import { playRoom, play, pauseEffects } from "./audio";
+import { setRoomTone, playRoom, play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
@@ -146,6 +146,10 @@ function floorAction(apply: () => void): void {
 	draw();
 	save();
 }
+let currentRoom = "";
+function syncRoomTone(): void {
+	setRoomTone(active && state.sound && state.music ? currentRoom : "");
+}
 const render = mount({
 	decorate(action) {
 		floorAction(() => furnish(state, action));
@@ -257,6 +261,7 @@ const render = mount({
 	toggleSound() {
 		if (!active) return;
 		state.sound = !state.sound;
+		syncRoomTone();
 		music.setEnabled(state.sound && state.music);
 		if (state.sound) {
 			music.gesture();
@@ -268,6 +273,7 @@ const render = mount({
 	toggleMusic() {
 		if (!active) return;
 		state.music = !state.music;
+		syncRoomTone();
 		music.setEnabled(state.music && state.sound);
 		music.gesture();
 		draw();
@@ -391,6 +397,10 @@ const render = mount({
 			text: "Precedent reused after reviewing its consequences.",
 		});
 	},
+	roomTone(room) {
+		currentRoom = room;
+		syncRoomTone();
+	},
 	ui(room) {
 		if (active && state.sound) playRoom(room ?? "");
 	},
@@ -401,6 +411,7 @@ let nextGhost = 60000 + Math.random() * 90000;
 let nextCameo = 12000 + Math.random() * 10000;
 let lastTick = 0;
 function pauseScene(): void {
+	setRoomTone("");
 	pauseEffects(true);
 	for (const animation of document.getAnimations()) {
 		if (animation.playState === "running") {
@@ -479,6 +490,7 @@ function start(): void {
 			music.setEnabled(state.music && state.sound);
 			settle(state, Date.now(), true);
 			pauseEffects(false);
+			syncRoomTone();
 			for (const animation of pausedAnimations)
 				if (animation.playState === "paused") animation.play();
 			pausedAnimations = [];

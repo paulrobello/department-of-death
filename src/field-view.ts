@@ -7,7 +7,8 @@ import "./field.css";
 function teamName(id: FieldJob["team"]) {
 	return id === "training" ? "Training team" : candidates[id].name;
 }
-function jobPanel(job: FieldJob): string {
+function jobPanel(job: FieldJob, m: Model): string {
+	const harold = m.appeals.history.find((r) => r.caseId === "harold-jenkins");
 	const site = places[job.location];
 	const title = `<small>Assignment ${job.id} · ${teamName(job.team)} · ${equipment[job.equipment]}</small><h3>${site.name}</h3>`;
 	const report =
@@ -18,7 +19,7 @@ function jobPanel(job: FieldJob): string {
 				: job.stage === "evidence"
 					? `<p>${site.clues[job.route ?? 0]}</p><div class="buttons"><button data-report="${job.id}">Submit evidence</button></div>`
 					: `<p>${site.report}</p><div class="buttons"><button data-field-claim="${job.id}">Claim · ${job.reward} souls</button></div>`;
-	return `<article class="assignment">${title}${report}</article>`;
+	return `<article class="assignment">${title}${harold && job.location === "cemetery" ? `<p class="callback">Harold Jenkins · ${harold.outcome === "reinstate" ? "I’m here to collect my old nameplate." : "Please remove me from this plot."}</p>` : ""}${report}</article>`;
 }
 export function fieldView(actions: Actions) {
 	function render(m: Model): string {
@@ -65,7 +66,7 @@ export function fieldView(actions: Actions) {
 			!f.jobs.some((j) => j.location === f.location);
 		return `<section class="expeditions"><div class="floor-banner"><button data-floor="elevator">↑ Elevator</button><span>Teams out · ${f.jobs.length}/${trip.capacity}</span><button data-floor="chart">Org chart ↗</button></div>
  ${f.lastClaim ? `<p class="callback" role="status">${f.lastClaim}</p>` : ""}
- ${f.jobs.map(jobPanel).join("")}
+ ${f.jobs.map((job) => jobPanel(job, m)).join("")}
  <div class="postcards">${cards}</div>
  <p>${site.description} ${f.leads.includes(f.location) ? "" : `First report · ${site.prize}.`}</p>
  ${

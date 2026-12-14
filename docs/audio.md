@@ -26,3 +26,20 @@ Runtime SHA-256: `stamp-impact` `7dfccfab25bdd57af69210a980b12d818fdad35b271ea1f
 `src/audio.ts` preloads all cues, resumes the AudioContext synchronously from `play`, varies playback rate and gain per activation, and adds a quiet offset stamp layer for tactile weight. A Chrome Web Audio probe recorded a peak of 0.839 during ten rapid stamps and a purchase, and zero on a muted stamp. Listening feedback and final music balance are pending.
 
 Room transitions also use short procedural Web Audio earcons. `playRoom` maps the existing `data-floor` ids (including `appeals`, `field-operations`, `mailroom`, and `executive-suite`) to dry triangle-tone pairs or triads, each under 0.3 seconds. Unknown ids use the existing UI click. These tones share the existing context, mute gate, and suspend/resume lifecycle and do not fetch additional assets.
+
+## Expansion room ambience
+
+The eight expansion floors share existing scores and have separate original 12-second mono soundscapes. The deterministic source is `src/ambience.ts`. The game synthesizes one 16 kHz buffer when a room opens. No external samples, service calls or paid generation are involved. The music and master sound controls both silence the loop. Departing a room stops its source. Losing focus suspends the context and releases the current loop.
+
+| Floor | Sound | Sample peak, dBFS | RMS, dBFS |
+| --- | --- | ---: | ---: |
+| Accounting | Adding machine and receipt | −32.2 | −56.2 |
+| Legal | Gavel and paper | −31.6 | −57.5 |
+| IT | Relay and connection chime | −34.0 | −59.1 |
+| Public Relations | Press camera shutters | −31.1 | −57.8 |
+| Heaven | Scattered chimes | −37.8 | −54.4 |
+| Temporal Affairs | Clock escapement | −32.7 | −58.5 |
+| Parallel Offices | Paired typewriters | −32.7 | −55.5 |
+| Entropy | Furnace and falling parts | −32.5 | −55.4 |
+
+Values are for isolated buffers before mixing. The unit tests check unique content, DC offset, peak, RMS and silent loop boundaries. The browser test observes actual Web Audio loop starts and stops. Final mix preference remains a playtest question.

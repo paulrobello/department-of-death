@@ -194,6 +194,7 @@ export interface Actions {
 	returnAppeal(caseId?: string): void;
 	questionAppeal(): void;
 	reuseRuling(): void;
+	roomTone(room: string): void;
 	ui(room?: string): void; // UI sound
 }
 export type Feedback =

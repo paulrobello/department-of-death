@@ -283,6 +283,7 @@ Each release must be playable with an existing save. Later floors cannot be prer
 | P15 · Entropy | Reversible retirement and salvage. | Trade output, keep dependencies and restore the system without cash refunds. |
 | P16 · Office and continuity | Illustrated elevator, prior files, staff reactions and office decor. | Review a linked case without stamping, recall a dismissed note and restore purchased decor without paying again. |
 | P17 · Department connections | Chart jumps, prerequisite travel, waiting decisions, training inheritance and three new souvenirs. | Reach another floor from the chart, return without spending, and retain a named clerk’s training through one reset. |
+| P18 · Campaign acceptance | Room ambience, keyboard pinning, in-room Repeat stop and returning characters. | Complete a keyboard-only route, verify one-tab spending, and pause all audio when unfocused. |
 
 Floors 8–15 are optional expansions. The main campaign concludes in P7. Recover Directive 04 and visit the Executive Suite to call the hearing. The three resolutions change the boardroom, lift directory and dialogue. Each grants one permanent office souvenir. Continuing returns to Intake on the same save. Reopening the hearing replaces the current resolution and preserves the collection. See [management progression](docs/progression.md#management-and-the-final-hearing) for policy and reset rules.
 
@@ -302,6 +303,20 @@ Floors 8–15 are optional expansions. The main campaign concludes in P7. Recove
 | A8 | Migrate and restructure | Test saves with neither, either and both package departments. Verify access, bonuses, ordinary resets, inherited nodes, drafts and permanent history against section 7. |
 | A9 | Play on phone and desktop | Complete orientation, pinning, purchasing and return travel with touch alone and keyboard alone. Verify muted and reduced-motion play. |
 | A10 | Complete the investigation | Reach B4 by both routes, revisit each ending and continue the same save without losing collectibles. |
+
+### Regression coverage
+
+| Criteria | Playthroughs and unit checks in tests/ |
+| --- | --- |
+| A1 | intake.test.ts and browser.ts |
+| A2–A3 | acceptance.test.ts, appeals-browser.ts and keyboard-browser.ts |
+| A4 | ownership-browser.ts uses two tabs sharing the Web Lock and save |
+| A5 | wayfinding.test.ts, funding-browser.ts, connections-browser.ts and accounting-browser.ts |
+| A6 | acceptance.test.ts, acceptance-browser.ts and continuity-browser.ts |
+| A7 | pause-browser.ts, switchboard-browser.ts, ambience-browser.ts and music-browser.ts |
+| A8 | people-browser.ts, records-browser.ts, basements-browser.ts and experiments-browser.ts |
+| A9 | keyboard-browser.ts, tap-preview-browser.ts and connections-browser.ts |
+| A10 | records-browser.ts, basements-browser.ts and management-browser.ts |
 
 For each phase, run the repository checks and a real browser playthrough of the new loop. Include a fresh profile, an upgraded save and a returning player. Verify the visible results alongside the accounting. Exercise both narrow portrait and wide desktop layouts.
 

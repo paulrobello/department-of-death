@@ -492,7 +492,7 @@ export function mount(
       <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}${tapped === s.id && s.affordable ? " · Tap again to buy" : ""}</p>
       <p>${s.effect}${rates}</p>
       <small>${s.id.startsWith("Z") && !model.temporal.active ? "Inspect the time ledger · " : ""}${s.id.startsWith("G") && !model.entropy.active ? "Inspect the machinery · " : ""}${s.id.startsWith("O") && !model.parallel.active ? "Draft an alternate roster · " : ""}${s.id.startsWith("V") && !model.press.active ? "Publish a statement · " : ""}${s.id.startsWith("W") && !model.heaven.active ? "Welcome residents · " : ""}${s.id.startsWith("I") && !model.it.active ? "Connect a rule on Floor 10 · " : ""}${s.id.startsWith("Y") && !activeLegal(model.legal) ? "Seal a class on Floor 9 · " : ""}${s.id.startsWith("K") && !model.accounting.filed ? "File a budget on Floor 8 · " : ""}${s.id.startsWith("D") && !model.audit.active ? "Answer a Divine Audit finding · " : ""}${s.id.startsWith("E") && !model.executive.active ? "Sign a policy on Floor 7 · " : ""}${s.id.startsWith("T") && !model.maintenance.active ? "Restore the B2 demonstration · " : ""}${s.id.startsWith("Q") && !model.hell.active ? "Route a group in Hell · " : ""}${s.id.startsWith("N") && !model.lives.active ? "Release a soul on Floor 5 · " : ""}${s.id.startsWith("X") && !model.field.active ? "Dispatch your first team · " : ""}${s.id.startsWith("R") && !model.records.active ? "Link two Records exhibits · " : ""}${s.id.startsWith("L") && !model.mail.live ? "File a Mailroom route · " : ""}${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${full ? s.requires.map((id) => `<button class="prerequisite" data-inspect="${id}">${skill(id).name}</button>`).join(" + ") : names(s.requires)}` : "No prerequisites"}</small>
-    </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
+    </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}" title="Press P on a focused skill to pin or unpin" aria-keyshortcuts="P">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
 		const target = skill((!page && preview) || deskChoice || selected);
@@ -915,6 +915,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		goalChoice = "";
 		actions.release();
 		page = name;
+		actions.roomTone(name);
 		if (!returning && page === "mailroom") mail.begin();
 		if (page === "uniform") uniform = { ...model.uniform };
 		if (!returning && (page === "private-office" || page === "personnel"))
@@ -1171,6 +1172,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 					: "Unlock holding with Steady Hand",
 		);
 		audioButtons("");
+		get("stop-repeat").hidden = !model.repeat;
 		const repeat = get("repeat");
 		const repeatOpen = skill("A2").owned;
 		text(
@@ -1281,6 +1283,10 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		].join("/");
 		if (key !== signature) {
 			signature = key;
+			const controlId =
+				dialog.open && dialog.contains(document.activeElement)
+					? document.activeElement?.id
+					: undefined;
 			const focus =
 				document.activeElement instanceof HTMLElement
 					? document.activeElement.dataset.skill
@@ -1288,7 +1294,9 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			renderMini();
 			refresh();
 			if (page !== "chart") updateShortfalls();
-			if (focus)
+			if (controlId)
+				document.getElementById(controlId)?.focus({ preventScroll: true });
+			else if (focus)
 				(dialog.open ? dialog : get("mini"))
 					.querySelector<HTMLButtonElement>(`.node[data-skill="${focus}"]`)
 					?.focus({ preventScroll: true });
@@ -1298,6 +1306,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 	dialog.onclose = () => {
 		tapped = "";
 		if (!dialog.open) {
+			actions.roomTone("");
 			actions.musicCue(
 				manualMusicCue === "automatic" ? "desk" : manualMusicCue,
 			);
@@ -1333,7 +1342,29 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		touching = event.pointerType === "touch";
 		if (!touching) tapped = "";
 	});
-	app.addEventListener("keydown", () => {
+	app.addEventListener("keydown", (event) => {
+		if (
+			page === "chart" &&
+			!event.repeat &&
+			!event.altKey &&
+			!event.ctrlKey &&
+			!event.metaKey &&
+			event.key.toLowerCase() === "p" &&
+			event.target instanceof HTMLButtonElement &&
+			event.target.matches(".map .node")
+		) {
+			const id = event.target.dataset.skill;
+			if (id) {
+				const control = get("review").querySelector<HTMLButtonElement>(
+					`[data-pin="${id}"]`,
+				);
+				if (control) {
+					event.preventDefault();
+					control.click();
+					focusSkill(id);
+				}
+			}
+		}
 		touching = false;
 		tapped = "";
 	});
@@ -1621,6 +1652,9 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			case "shift-music":
 			case "music":
 				actions.toggleMusic();
+				break;
+			case "stop-repeat":
+				if (model.repeat) actions.toggleRepeat();
 				break;
 			case "repeat":
 				actions.toggleRepeat();

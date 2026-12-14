@@ -1,3 +1,4 @@
+import { ambience, ambienceRate, rooms } from "./ambience";
 export type AudioCue = "stamp" | "critical" | "ui" | "buy";
 
 export type RoomCueDefinition = {
@@ -146,4 +147,32 @@ export function playRoom(room: string): void {
 		oscillator.start(at);
 		oscillator.stop(at + 0.06);
 	}
+}
+
+let bed:
+	| { id: string; source: AudioBufferSourceNode; gain: GainNode }
+	| undefined;
+export function setRoomTone(id: string): void {
+	if (id === bed?.id) return;
+	if (bed) {
+		const { source, gain } = bed;
+		const now = source.context.currentTime;
+		gain.gain.cancelScheduledValues(now);
+		gain.gain.setTargetAtTime(0, now, 0.01);
+		source.stop(now + 0.05);
+		bed = undefined;
+	}
+	const room = rooms.find((key) => key === id);
+	if (!room || paused) return;
+	const audio = getContext();
+	const samples = ambience(room);
+	const buffer = audio.createBuffer(1, samples.length, ambienceRate);
+	buffer.copyToChannel(samples, 0);
+	const source = audio.createBufferSource();
+	const gain = audio.createGain();
+	source.buffer = buffer;
+	source.loop = true;
+	source.connect(gain).connect(audio.destination);
+	source.start();
+	bed = { id, source, gain };
 }

@@ -71,7 +71,7 @@ export function uniformForm(u: Uniform): string {
 	const visor = allowed(u.visor, visors, "green");
 	const logo = allowed(u.logo, logos, "skull");
 	return `<section class="uniform-form" aria-labelledby="uniform-intro">
- <div class="uniform-intro"><h3 id="uniform-intro">Welcome to Intake</h3><p>Pick your visor and mug. You can change both in Shift.</p></div>
+ <div class="uniform-intro"><h3 id="uniform-intro">Welcome to Intake</h3><p>Pick your visor and mug. You can change both in Shift.</p><p class="uniform-welcome"><b>Gary</b> · “Welcome aboard. The paperwork is already nervous.”</p></div>
  <div class="uniform-preview" aria-label="Live uniform preview"><div class="visor-crop"><span class="visor-tint" data-visor="${visor}"></span></div><div class="mug-crop"><span class="mug-mark" data-logo="${logo}">${logoSvg(logo)}</span></div></div>
  <fieldset><legend>Visor color</legend><div class="uniform-choices">${visorChoices(visor)}</div></fieldset>
  <fieldset><legend>Mug logo</legend><div class="uniform-choices logo-choices">${logoChoices(logo)}</div></fieldset>

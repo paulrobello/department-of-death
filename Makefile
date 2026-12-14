@@ -65,6 +65,10 @@ browser: build
 	bun tests/experiments-browser.ts
 	bun tests/continuity-browser.ts
 	bun tests/connections-browser.ts
+	bun tests/ambience-browser.ts
+	bun tests/acceptance-browser.ts
+	bun tests/ownership-browser.ts
+	bun tests/keyboard-browser.ts
 	bun tests/mail-browser.ts
 	bun tests/funding-browser.ts
 	bun tests/posters-browser.ts

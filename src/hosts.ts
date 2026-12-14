@@ -2,6 +2,9 @@ import type { Model } from "./contract";
 
 type Host = { name: string; role: string; line: (m: Model) => string };
 
+const haroldRuling = (m: Model) =>
+	m.appeals.history.find((ruling) => ruling.caseId === "harold-jenkins");
+
 const esc = (value: string): string =>
 	value.replace(
 		/[&<>"']/g,
@@ -59,10 +62,18 @@ const hosts: Record<string, Host> = {
 	"field-operations": {
 		name: "Scout",
 		role: "field correspondent",
-		line: (m) =>
-			m.reports
-				? `${m.reports} report${m.reports === 1 ? "" : "s"} ready. The compass still points downstairs.`
-				: "Pick a team, pack the kit, and do not interview the furniture.",
+		line: (m) => {
+			const ruling = haroldRuling(m);
+			return ruling
+				? ruling.outcome === "reinstate"
+					? "Harold Jenkins is back on payroll. He requested bereavement leave for his own funeral."
+					: ruling.outcome === "uphold"
+						? "Harold Jenkins sent a forwarding address. The cemetery wants a plot number."
+						: "Harold Jenkins has a new certificate. Both copies insist they’re the original."
+				: m.reports
+					? `${m.reports} report${m.reports === 1 ? "" : "s"} ready. The compass still points downstairs.`
+					: "Pick a team, pack the kit, and do not interview the furniture.";
+		},
 	},
 	"executive-suite": {
 		name: "Nell",
@@ -127,8 +138,14 @@ const hosts: Record<string, Host> = {
 	it: {
 		name: "Kevin",
 		role: "remote systems clerk",
-		line: (m) =>
-			m.it.last || "The line is quiet. That is not the same as working.",
+		line: (m) => {
+			const ruling = haroldRuling(m);
+			return ruling
+				? ruling.outcome === "reinstate"
+					? "Harold Jenkins is back. I’ve disabled Reply All on his first day."
+					: "Harold Jenkins is still on the mailing list. His out-of-office reply just reached its third century."
+				: m.it.last || "The line is quiet. That is not the same as working.";
+		},
 	},
 	hell: {
 		name: "Otto",

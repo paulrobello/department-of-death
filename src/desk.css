@@ -245,6 +245,7 @@ dialog header {
 }
 dialog h2 { font: 400 clamp(22px,3vw,38px)/1.1 var(--display); }
 #close { color: var(--ink); flex-shrink: 0; }
+#stop-repeat {flex:none;min-height:44px;background:#94291c;color:var(--paper);font:400 18px var(--display);}
 #contents { overflow: auto; }
 #review { padding: .5em var(--margin); min-height: 7.75em; border-bottom: 3px solid var(--ink); }
 #review h3 { font-size: 1.3em; }

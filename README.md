@@ -58,6 +58,7 @@ The Department has a backlog that stretches through a giant mouth and disappears
 * **Executive Suite** opens at Acting Supervisor with Records and Personnel. Sign or revoke policies, then bring Directive 04 to the final hearing. Reopen it to see all three endings on one save.
 * **Private office** opens at Junior Reaper. Earn fourteen collectibles, pick three to display and save the arrangement. Preview and buy furniture, lighting and window views with souls. Staff, trophies and decorations survive restructuring.
 * **Corporate restructuring** with permanent bonuses from Records and Personnel. Once both are open, reinvest spare packages in stamping or automation.
+* **Keyboard play** supports Tab to navigate, Space or Enter to activate a control and P to pin the focused chart skill. Stop Repeat from the top of an open room.
 * **Department jumps** in the full org chart let you inspect a prerequisite, visit its floor and return to your goal. Shift lists waiting decisions.
 * **Illustrated elevator** with a compact directory option, skippable staff notes and links to earlier filings on amended and reincarnated certificates.
 * **An animated office** inspired by 1960s safety posters. Keep an eye on the coffee.
