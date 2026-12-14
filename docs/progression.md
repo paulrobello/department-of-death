@@ -1,8 +1,21 @@
-# The organizational chart
+# Progression and the organizational chart
 
 > Gary says the last intern automated his own job in fifteen seconds. He's still here. Someone has to sign for the machine.
 
-The first 26 skills define the playable Intake desk in **Department of Death**. The larger chart is a roadmap.
+The full chart contains **81 distinct skills in 19 department trees**. A joint skill appears in both rooms and counts once. Your wallet is shared. You can inspect a newly opened branch before its first assignment, then spend souls there after participating.
+
+[Screenshot gallery](https://death.pardev.net/gallery/) · [First shift](#first-shift) · [Floor access](../PRD.md#5-the-building) · [Navigation](#directory-and-earlier-encounters) · [Payroll](#payroll-rules) · [Restructuring](#promotion-and-restructuring) · [Final hearing](#management-and-the-final-hearing)
+
+| Access | Rooms and activities |
+| --- | --- |
+| Starting desk | [Intake chart](#opening-chart) and [posters](#motivational-posters) |
+| Junior Reaper | [Appeals](#appeals), archive and [private office](#personnel-and-the-private-office) |
+| Senior Reaper | [Mailroom](#mailroom), [Field Operations](#field-operations), [Accounting](#accounting), [Legal](#legal), [IT](#it-switchboard) and [Public Relations](#public-relations-and-heaven) |
+| Acting Supervisor | [Maintenance](#below-stairs), [Divine Audit](#management-and-the-final-hearing), [Temporal Affairs and Entropy](#experimental-offices) |
+| One package per department | [Records](#records-investigations) or [Personnel](#personnel-and-the-private-office). Personnel also opens [Parallel Offices](#experimental-offices). |
+| Either department | [Reincarnation](#reincarnation), [Hell](#below-stairs) and [Heaven](#public-relations-and-heaven) |
+| Both departments and Acting Supervisor | [Executive Suite](#management-and-the-final-hearing) |
+| Evidence from either investigation route | [Unlisted floor](#below-stairs) |
 
 ## First shift
 
@@ -28,7 +41,7 @@ Read each row left to right. The bridge at each column needs the matching manual
              F1 ───────── F2 ─── F3
 ```
 
-The table lists level-one prices in souls. Each additional level costs five times the previous price. Level one satisfies prerequisites. S, M1, A1–A3, A5 and B1 reach level five. Other production skills reach level three. F1–F6 are one-time filings per shift, with F4–F6 permanent. Restructuring removes extra levels, including those on inherited skills. Each + in the prerequisite column means AND. IDs remain stable if the jokes change.
+The table lists level-one prices in souls. Each additional level costs five times the previous price. Level one satisfies prerequisites. S, M1, A1–A3, A5 and B1 reach level five. The other multilevel production skills reach level three. Rapid Press has two levels. F1–F3 are single purchases per shift. F4–F6 are permanent. Restructuring removes extra levels, including those on inherited skills. Each + in the prerequisite column means AND. IDs remain stable if the jokes change.
 
 ID | Requisition | Requires | Souls | Effect
 ---|---|---|---:|---
@@ -72,7 +85,7 @@ The original Death Is a Team Effort poster is free. Each new print is a permanen
 
 ## Appeals
 
-Junior Reaper unlocks the elevator. The first ruling opens Appeals purchases from Floor 4 and the chart. Rulings earn souls in the shared wallet and count toward gross shift earnings separately from stamps and automatic income. Set aside a case to hear another one first.
+Junior Reaper unlocks Appeals on Floor 4. The first ruling opens Appeals purchases from Floor 4 and the chart. Rulings earn souls in the shared wallet and count toward gross shift earnings separately from stamps and automatic income. Set aside a case to hear another one first.
 
 | ID | Filing | Souls | Effect |
 | --- | --- | ---: | --- |
@@ -269,8 +282,8 @@ One clerk per post, one post per clerk. Confirming a replacement puts the previo
 | --- | --- | ---: | --- |
 | P1 · On the Job | Active Personnel | 300 | Double the stamp clerk’s contribution |
 | P2 · Relief Pool | Active Personnel | 400 | Double the sorter’s contribution |
-| P4 · Previously Owned Souls | P1 and Previous Life (N1) | 1,600 | Stamp a reincarnated soul to carry the last counter clerk’s training into the next shift |
 | P3 · Union Contract | P1, P2 and Auto-Stamp | 1,000 | With all posts filled, add 10/sec and 20 per ruling |
+| P4 · Previously Owned Souls | P1 and Previous Life (N1) | 1,600 | Stamp a reincarnated soul to carry the last counter clerk’s training into the next shift |
 
 Junior Reaper opens the private office and awards the golden stamp. Reach Senior Reaper for the clock, rule on Bernard’s appeal for the cookie, fulfil a clerk’s ambition for the mug and hire Kevin for the ghost. Select an earned item and a spot to preview a move. Select an occupied spot alone to store its item. Save the display to retain it. Trophies are cosmetic. Hires, posts, fulfilled ambitions, training access and the saved display persist through restructuring.
 
@@ -278,11 +291,17 @@ Previously Owned Souls preserves the double stamp bonus only for the named clerk
 
 ## Directory and earlier encounters
 
-On the full chart, use the department menu to jump at readable zoom. Inspect a prerequisite from the selected skill and use its department link to visit that room. Return via Org Chart. Jumping never buys a node. The Shift report links to pending decisions and ready reports. The floor header shows base stamp and automatic output.
+On the full chart, use the department menu to jump at readable zoom. Inspect a prerequisite from the selected skill and use its department link to visit that room. Return via Org Chart. Jumping never buys a node. The Shift report links to pending decisions and ready reports. The room summary shows normal stamp and automatic output. With a chart skill focused, press **P** to pin or unpin it.
 
 Switch between the illustrated building and compact directory in the elevator. The choice and each room’s hidden staff notes persist. Staff react to saved outcomes. Show Staff Note restores a hidden message. The Prior File button on an amended or reincarnated certificate opens its original appeal or release details. Viewing this record stops Repeat. Prior files also remain accessible in the archive.
 
-In the private office choose Furniture, Lighting or Window to preview a change. Only the Buy button spends souls. Once purchased, a decoration can be equipped for free, including after restructuring. The three display slots and current income stay unchanged.
+In the private office choose Furniture, Lighting or Window to preview a change. Only the Buy button spends souls. Once purchased, a decoration can be equipped for free, including after restructuring. Changing decor leaves the shelf and income unchanged.
+
+| Category | Free default | Paid choices in souls |
+| --- | --- | --- |
+| Furniture | Filing cabinet | Velvet sofa 1,800 · Bone desk 2,400 · Soul shrine 3,200 |
+| Lighting | Fluorescent | Halo lamp 1,200 · Moon lantern 2,200 · Red alert 3,000 |
+| Window | Afterlife | Storm front 1,400 · Soul city 2,000 · Memorial garden 2,600 |
 
 ## Mailroom
 
@@ -307,22 +326,32 @@ Start with zero banked souls, one per stamp and zero per second. Add each award 
 The desk displays automatic souls per second plus the last five seconds of actual stamp payouts divided by five. This includes manual, held, Repeat and fifth-stamp awards. Spending never reduces this measure. All production pauses when the page loses focus.
 
 1. Sum base additions separately for manual and automatic production. Multiply each by all applicable factors, including both applicable bridges. Call the results M and A.
-2. Credit A times elapsed seconds. A manual hit earns M plus the override fraction of A. On every fifth manual hit since the run began, multiply only M by the unlocked bonus. Automatic stamps never advance this counter. Show four ink dots and an oversized seal for the fifth. No streak timer.
-3. Credit only time during which the game is visible and focused. On resume, reset the settlement timestamp without paying for missed time. F1–F3 grant flat additions after multipliers and override.
+2. Each Intake stamp pays M plus the override fraction of A. Every fifth stamp multiplies only M. Direct presses, held ticks and Repeat all advance this counter. Passive production never advances it. Only a direct press can collect the banked IT and Temporal bonuses.
+3. Multiply the automatic rate by focused elapsed seconds. Add flat production from F1–F3, staff, Mailroom, Accounting and Entropy to the rate after computing the override. Mailroom is already included in automatic earnings. Returning to the page resets the settlement timestamp without a catch-up payment.
 4. With the manual, automatic and bridge nodes at level one, before staff and F1–F3, M = 7 × 2 × 2 × 4 × 1.25² = 175. A = 50 × 2 × 3 × 1.25² = 468.75. A normal press pays 268.75, a fifth pays 1,668.75. Five presses over 2.5 seconds average 1,566.25 souls per second including automation.
 
 ## Promotion and restructuring
 
-Gross souls | Desk change | Gary's notice
----:|---|---
-1,000 | Junior Reaper. Open the archive and ride the elevator to Appeals. | Your probation has been extended to include death.
-10,000 | Senior Reaper. Show the last shift's manual and automatic earnings separately. | Your replacement has requested an assistant.
-50,000 | Acting Supervisor. Open Maintenance and Divine Audit. Enter the Executive Suite with both departments. | Congratulations. Your desk now faces the other way.
-250,000 | Offer voluntary Corporate Restructuring. Keep playing indefinitely if declined. | We can finally afford to let you go.
+| Gross souls this shift | Milestone | What changes |
+| ---: | --- | --- |
+| 1,000 | Junior Reaper | Appeals, archive and private office |
+| 10,000 | Senior Reaper | Mailroom, Field Operations and Floors 8–11 |
+| 50,000 | Acting Supervisor | Maintenance, Divine Audit, Temporal Affairs and Entropy. Executive Suite also needs both package departments. |
+| 250,000 | Corporate restructuring | Review the optional reset in Shift. You can defer it indefinitely. |
 
 The first reset awards one **Severance Package** at 250,000 gross. Award one more at each fourfold threshold within that run (1 million, 4 million, 16 million…). Preview the next threshold, permanent unlocks and exact losses. Require confirmation. Reset wallet, gross, manual count and run nodes. Preserve archive, settings, permanent filings, highest title and unopened packages. Apply inherited nodes in prerequisite order without counting their prices as earnings.
 
-Spend one package to open **Records** or **Personnel** permanently. Either also grants ×2 to both rates on future shifts, applied after the chart and before override. Owning both gives ×4 total. Records leads toward batching. Personnel leads toward independent desks. The other remains available next reset. After both open, the player can bank spare packages or spend them on Permanent Funding in Shift. Each package adds 25 percentage points to the selected Intake branch, stamping or automation. Two packages in one branch give +50%. Funding survives restructuring and cannot be transferred. It applies before overrides and excludes flat additions, staff, Mailroom and Appeals.
+Spend one package to open **Records** or **Personnel** permanently. Either also grants ×2 to both rates on future shifts, applied after the chart and before override. Owning both gives ×4 total. Buy both together if you have two packages, or unlock them across shifts. After both open, the player can bank spare packages or spend them on Permanent Funding in Shift. Each package adds 25 percentage points to the selected Intake branch, stamping or automation. Two packages in one branch give +50%. Funding survives restructuring and cannot be transferred. It applies before overrides and excludes flat additions, staff, Mailroom and Appeals.
+
+### What survives a reset
+
+| Choice | Effect |
+| --- | --- |
+| Leave or reload | Resume the same save. Travel, IT tickets and production do not advance while away. |
+| Restructure | Start a new shift. Keep access, participation, packages, permanent funding, active cases, discoveries, staff, decor, trophies and endings. The wallet, gross, stamp count and ordinary skills reset. |
+| Confirm New game | Replace the local save and start again with Harold. Keep the visor, mug logo and audio preferences. |
+
+Restructuring retains the first signed policy, first IT rule, queued ticket terms and filed budget. The IT hold bank and temporal tape clear, retired systems return to service and the extra Hell window closes. Check [Personnel](#personnel-and-the-private-office) for the one-shift clerk exception and the [Intake chart](#opening-chart) for inherited starting skills.
 
 ## Timing checks
 
@@ -343,17 +372,6 @@ A separate two-stamps-per-second simulation with reinvestment reaches the same t
 
 The mixed route wins on speed. Automation wins on low input. Manual has the fewest decisions while actively stamping. Watch the four-minute wait between A1 and A2 if the player stops immediately. Test whether players discover B1 unaided and whether they choose to keep stamping after A4. If every active player buys the same sequence, revisit bridge prices before expanding.
 
-## How the chart grows
+## Chart design history
 
-Budget 16 departments of roughly 50 nodes each for an eventual 800-node chart. The opening 26 count toward Intake. Expand in connected neighborhoods. Each new region should change what a stamp does, what happens between stamps or what survives a reset.
-
-Region | Departments | Example rule change
----|---|---
-Municipal | Intake, Records, Personnel, Appeals | **Return to Sender** brings a resolved appeal back to Intake once for a bonus.
-National | Accounting, Legal, IT, Public Relations | **Class Action** lets one manual seal settle every waiting Legal claim with the same cause of death.
-Afterlife | Hell, Heaven, Reincarnation, Divine Audit | **Previously Owned Souls** lets a clerk who stamps a reincarnated soul keep counter training next shift.
-Universal | Temporal Affairs, Parallel Offices, Entropy, Executive | **Yesterday's Deadline** lets a stamp collect the previous minute of automated output once per shift.
-
-Make distant branches meet. Records plus Reincarnation unlocks **Carbon Reincarnation**. A copied certificate returns as its own next of kin. IT plus Hell unlocks **Your Call Is Important to Us**. Every minute on hold increases the next manual payout. Cap both effects and forbid self-triggering copies.
-
-Keep the first playtest to Intake through one restructuring and the first permanent multiplier. Verify the payoff of a manual hit, the intern's independent pile, the first bridge, pause and resume and the inherited start before authoring the next region.
+The early design explored roughly 800 skills in four regions. That estimate was a planning exercise. The [shipped floor list](../PRD.md#5-the-building) and [joint skills](../PRD.md#joint-skills) describe the current chart. The [review notes](reviewer-feedback.md) explain the design choices behind optional branches, repeatable funding and automation. Use the [playtest questions](../PRD.md#10-acceptance-and-playtesting) to assess pacing with players.

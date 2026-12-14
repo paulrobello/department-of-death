@@ -14,6 +14,10 @@ I reviewed nine videos from [Fun Under Five](https://www.youtube.com/@fununderfi
 | F8 | In [Click the Button at 1:13:47](https://www.youtube.com/watch?v=Qfp0YmXPc1w&t=4427s), he singles out upgrades that start interacting and merging later in play. | Union Break links the Personnel and Mailroom trees. Staffing Mabel elsewhere costs the coverage bonus, shown in the assignment preview. |
 | F9 | In [Don’t You Dare Stop Cutting the Trees at 1:21:29](https://www.youtube.com/watch?v=qweFAypGLP0&t=4889s), he wants a continuing use for surplus field points, for example reducing cooldowns. | Give surplus Severance Packages a permanent use without adding a new currency. Unspent packages can still be banked. |
 
+## How to check the changes
+
+Use the [progression guide](progression.md) for prices and the [acceptance matrix](../PRD.md#regression-coverage) for automated checks. For a player session, start with a fresh browser profile, then revisit the same save after restructuring. Record the player’s next goal and what made them choose it.
+
 ## What to check during play
 
 - Does the first poster change the next purchase a player chooses?

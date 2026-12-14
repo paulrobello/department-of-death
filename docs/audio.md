@@ -1,6 +1,8 @@
 # Audio assets
 
-The playtest effects are short MP3 one-shots generated with ElevenLabs Sound Effects API (`eleven_text_to_sound_v2`). No music is included in this batch.
+The game combines four recorded effects, synthesized room cues and eight ambient loops with the [soundtrack](music.md#playback). [audio.ts](../src/audio.ts) manages the shared Web Audio context. [ambience.ts](../src/ambience.ts) generates the expansion loops.
+
+The four MP3 one-shots were generated with the ElevenLabs Sound Effects API (`eleven_text_to_sound_v2`). The following provider notes cover those recordings.
 
 ## Provider and budget evidence
 
@@ -8,7 +10,7 @@ The playtest effects are short MP3 one-shots generated with ElevenLabs Sound Eff
 - Official API pricing checked 2026-12-12: Sound Effects listed at $0.12/minute and described as royalty-free, with MP3 44.1 kHz or WAV 48 kHz output. [Pricing](https://elevenlabs.io/pricing/api?price.platform=api)
 - Four requests were made, with requested durations totaling 3.25 seconds. No retries or paid overage were authorized or used. The response did not itemize the charge per effect.
 
-## Generation prompts
+## Original effect prompts
 
 - `stamp-impact`: “A satisfying rubber office stamp slamming firmly onto a thick paper death certificate: short dry wooden knock, tight rubber compression, crisp paper movement, tiny mechanical release, immediate and punchy, no voice, no music, no long reverb” (`1.2s`, influence `0.75`)
 - `critical-confirm`: “A sharp official approval chime for a death certificate stamp: two short bright bureaucratic metal clicks with a restrained low thump, crisp and urgent, no voice, no music, no reverb tail” (`0.8s`, influence `0.78`)
@@ -25,7 +27,9 @@ Runtime SHA-256: `stamp-impact` `7dfccfab25bdd57af69210a980b12d818fdad35b271ea1f
 
 `src/audio.ts` preloads all cues, resumes the AudioContext synchronously from `play`, varies playback rate and gain per activation, and adds a quiet offset stamp layer for tactile weight. A Chrome Web Audio probe recorded a peak of 0.839 during ten rapid stamps and a purchase, and zero on a muted stamp. Listening feedback and final music balance are pending.
 
-Room transitions also use short procedural Web Audio earcons. `playRoom` maps the existing `data-floor` ids (including `appeals`, `field-operations`, `mailroom`, and `executive-suite`) to dry triangle-tone pairs or triads, each under 0.3 seconds. Unknown ids use the existing UI click. These tones share the existing context, mute gate, and suspend/resume lifecycle and do not fetch additional assets.
+## Room interactions
+
+Room transitions and controls use brief synthesized sound effects. `playRoom` maps the existing `data-floor` ids (including `appeals`, `field-operations`, `mailroom`, and `executive-suite`) to dry triangle-tone pairs or triads, each under 0.3 seconds. Unknown ids use the existing UI click. These tones share the existing context, mute gate, and suspend/resume lifecycle and do not fetch additional assets.
 
 ## Expansion room ambience
 

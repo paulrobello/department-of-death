@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+  <title>Screenshot Gallery · Department of Death</title>
+  <meta name="description" content="Take a tour of Department of Death in desktop and mobile screenshots, from the Intake desk to the Executive Suite.">
+  <link rel="canonical" href="https://death.pardev.net/gallery/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#123f3d">
+  <meta property="og:title" content="Department of Death · Screenshot Gallery">
+  <meta property="og:description" content="Tour the afterlife, one department at a time.">
+  <meta property="og:image" content="https://death.pardev.net/screenshots/elevator.jpg">
+  <meta property="og:url" content="https://death.pardev.net/gallery/">
+  <script type="module" src="/src/gallery.ts"></script>
+</head>
+<body>
+  <header><div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="52" height="52">Department of Death</a>
+    <span class="stripes"></span><a id="play" href="/">Play game ↗</a>
+  </div></header>
+  <main class="wrap">
+    <div class="heading"><h1>Screenshot gallery</h1><span class="rule"></span><span id="count"></span></div>
+    <section class="feature" aria-label="Selected screenshot">
+      <button id="expand" aria-label="Enlarge screenshot" aria-haspopup="dialog">
+        <img id="shot" alt="" fetchpriority="high">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+      </button>
+      <div class="caption">
+        <div class="index"><span id="number"></span><span id="device"></span></div>
+        <div aria-live="polite" aria-atomic="true"><h2 id="title"></h2><p id="description"></p></div>
+        <div class="steps"><button id="prev" aria-label="Previous screenshot">←</button><button id="next" aria-label="Next screenshot">→</button></div>
+      </div>
+    </section>
+    <section aria-label="All screenshots">
+      <div class="toolbar"><h2>Contact sheet</h2><div role="group" aria-label="Filter by device">
+        <button data-filter="all" aria-pressed="true">All</button><button data-filter="desktop" aria-pressed="false">Desktop</button><button data-filter="mobile" aria-pressed="false">Mobile</button>
+      </div></div>
+      <div id="photos"></div>
+    </section>
+    <noscript>Enable JavaScript to browse the screenshots, or <a href="/screenshots/elevator.jpg">view the department directory</a>.</noscript>
+  </main>
+  <dialog id="viewer" aria-label="Enlarged screenshot">
+    <div class="light-controls"><button id="back" aria-label="Previous screenshot">←</button><b id="light-title"></b><button id="forward" aria-label="Next screenshot">→</button><a id="original" target="_blank" rel="noopener">Original ↗</a><button id="dismiss" autofocus aria-label="Close viewer">×</button></div>
+    <img id="full-shot" alt="">
+  </dialog>
+</body>
+</html>

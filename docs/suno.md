@@ -1,5 +1,7 @@
 # Department of Death • Suno session
 
+These are the original production prompts for the 19 recordings. The [playback map](music.md#playback) lists which rooms share a recording. The [expansion ambience](audio.md#expansion-room-ambience) is synthesized in the game.
+
 Start with **01** for the desk. **02** and **03** are alternate tracks for longer shifts. Generate separately. Each of these three Intake cues aims for 48 bars in 4/4 at 96 BPM, about two minutes. Pick takes that still feel good with a rubber stamp landing twice a second.
 
 For the [building](../PRD.md), use 04–05 for Records and the chart, 06–07 for events, 08–09 for the elevator and Appeals, and 10–19 for the other rooms. Generate each Style separately in Advanced mode. Keep the original full mix and cut one complete phrase from each event recording.

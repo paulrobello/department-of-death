@@ -2,78 +2,59 @@
 
 **Death is a team effort.** Stamp death certificates, collect souls and automate the afterlife in a darkly comic 2D incremental game for desktop and mobile browsers.
 
-**[Play Department of Death](https://death.pardev.net/)**
+**[Play Department of Death](https://death.pardev.net/)** · [Browse all 25 screenshots](https://death.pardev.net/gallery/)
 
-[![Gary at the Intake desk with a death certificate and the first seven upgrades](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/intake.png)](https://death.pardev.net/)
+[![Gary at the Intake desk with a death certificate and the first seven upgrades](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/intake.png)](https://death.pardev.net/gallery/#intake)
 
 [![CI and Pages](https://github.com/paulrobello/department-of-death/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/paulrobello/department-of-death/actions/workflows/pages.yml)
 [![Play online](https://img.shields.io/badge/play-death.pardev.net-006239)](https://death.pardev.net/)
 ![Platform](https://img.shields.io/badge/platform-desktop%20%7C%20mobile-blue)
 ![Built with](https://img.shields.io/badge/built%20with-TypeScript%20%7C%20Vite%20%7C%20Bun-orange)
-[![License MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/paulrobello/department-of-death/blob/main/LICENSE)
+[![License MIT](https://img.shields.io/badge/license-MIT-green)](https://raw.githubusercontent.com/paulrobello/department-of-death/main/LICENSE)
 
-## Table of Contents
+[First shift](#your-first-shift) · [Unlocks](#where-to-go-next) · [Controls](#controls) · [Saves](#saving-progress) · [Setup](#development) · [Documentation](#documentation)
 
-* [About](#about)
-* [Features](#features)
-* [How to Play](#how-to-play)
-* [Controls](#controls)
-* [Installation and Updates](#installation-and-updates)
-* [Saving Progress](#saving-progress)
-* [Development](#development)
-* [Deployment](#deployment)
-* [License](#license)
-
-## About
+## Your first shift
 
 Gary hands you a rubber stamp and an unpaid internship. Your first case is Harold Jenkins. He replied all.
 
-The Department has a backlog that stretches through a giant mouth and disappears into the dark. Your job is to clear it. Gary would also appreciate it if people stopped dying twice. It affects the figures.
+1. Choose a visor and mug logo, then stamp ten certificates. Buy **Probationary Ink** for 10 souls.
+2. Spend 30 souls on **Rubber of Authority** for stronger stamps, 40 on an **Unpaid Intern** for passive income, or 20 on **Steady Hand** to hold the stamp down. You can buy all three.
+3. Open **Shift** to see your earnings and unfinished work. Your wallet is what you can spend. Promotions use gross souls earned this shift, so buying upgrades never delays a promotion.
+4. At 1,000 gross souls, take the **Elevator** to **Appeals**. Hear a petition for free. Your first ruling activates the Appeals skill tree, even if you arrived with an empty wallet.
 
-[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/probello3)
+Every active department spends from the same wallet. Open the full org chart to jump between departments, follow prerequisites and pin a goal. **Buy path** purchases the missing skills together once you have the funds and have started work in every required room.
 
-## Features
+**The game pauses when you switch away.** Keep the page visible and focused for automatic earnings, travel and timers. There is no offline catch-up.
 
-* **26 Intake skills** including 18 production upgrades with three or five levels. Each level costs five times the previous price. Level one opens the next branch.
-* **Appeals** opens at 1,000 gross souls. Ride the elevator to Floor 4 and rule on a free petition to unlock two local skills and one shared skill. Spend the same souls at either desk.
-* **An interactive org chart** highlights prerequisites for a pinned goal. Buy the whole path at the listed price once every required room is active.
-* **977,628 name combinations and 2,496 causes of death** after Harold’s opening case. Occasional animal guests file their own paperwork. Look up portraits and last words in the paged archive at 1,000 gross souls.
-* **Mailroom** opens on B1 at 10,000 gross souls. Fill the gap with a belt, test the route, then apply it. Route a second stream to the teal bin with a splitter. Four belts are included. Apply charges souls only for extra components, which you can reuse. The last working route keeps earning while you edit.
-* **Personnel** opens on Floor 3 after spending a Severance Package in Shift. Assign Mabel for free, hire specialists and preview each move before confirming. The first assignment opens training.
-* **Records** opens on Floor 2 for one Severance Package. Connect evidence in three investigations, collect the Vane ledger and use your findings in Appeals.
-* **Reincarnation** opens with either department. Discover 96 recipes, pass on traits and meet returning souls at Intake.
-* **Field Operations** opens at Senior Reaper. Investigate three locations yourself or dispatch teams while you work elsewhere in the building.
-* **Maintenance** opens at Acting Supervisor. Repair a demonstration rig and the lift, then connect training with Field Operations to shorten trips.
-* **Hell** opens with either department. Trade seats for service windows and match complaints for joint hearings.
-* **The missing stop** can be investigated through Records or a combination of Appeals and Maintenance. Keep the evidence through restructuring.
-* **Public Relations** opens at Senior Reaper. Draft and publish a response to each scandal, then follow the fallout.
-* **Temporal Affairs** records up to a minute of automatic earnings for a once-per-shift stamp bonus.
-* **Parallel Offices** lets you preview and swap alternate Personnel rosters.
-* **Entropy** lets you retire and restore machines, trading manual and automatic output.
-* **Heaven** opens with either department. Allocate scarce amenities to match residents’ preferences before you welcome them.
-* **IT** opens at Senior Reaper. Compare express and delayed processing, connect event rules, pause Repeat for special files and bank a manual stamp bonus with Hell.
-* **Legal** opens at Senior Reaper. Match three groups of claims to three settlement arguments. Earn 150 extra souls for the best combination and connect Legal with Accounting through Court Costs.
-* **Accounting** opens at Senior Reaper. Allocate six reusable stamps, match optional budget requests and unlock Clean Books with Divine Audit.
-* **Divine Audit** opens at Acting Supervisor. Defend a frozen copy of your decisions in three findings. The first commendation earns a medallion and unlocks Clerical Immunity.
-* **Executive Suite** opens at Acting Supervisor with Records and Personnel. Sign or revoke policies, then bring Directive 04 to the final hearing. Reopen it to see all three endings on one save.
-* **Private office** opens at Junior Reaper. Earn fourteen collectibles, pick three to display and save the arrangement. Preview and buy furniture, lighting and window views with souls. Staff, trophies and decorations survive restructuring.
-* **Corporate restructuring** with permanent bonuses from Records and Personnel. Once both are open, reinvest spare packages in stamping or automation.
-* **Keyboard play** supports Tab to navigate, Space or Enter to activate a control and P to pin the focused chart skill. Stop Repeat from the top of an open room.
-* **Department jumps** in the full org chart let you inspect a prerequisite, visit its floor and return to your goal. Shift lists waiting decisions.
-* **Illustrated elevator** with a compact directory option, skippable staff notes and links to earlier filings on amended and reincarnated certificates.
-* **An animated office** inspired by 1960s safety posters. Keep an eye on the coffee.
+## Where to go next
 
-## How to Play
+The illustrated elevator and compact directory reach the same rooms. Your highest title survives restructuring. You can reach your first reset entirely at Intake or mix in other activities.
 
-Choose a visor and mug on arrival. **Shift → Visor & mug** lets you change them at any time. Watch the coffee for a tiny visitor.
+| Milestone | What opens |
+| --- | --- |
+| Junior Reaper · 1,000 gross | Hear Appeals, browse the archive and display collectibles in your private office. |
+| Senior Reaper · 10,000 gross | Route mail on B1, dispatch field teams, allocate budgets, settle class actions, configure IT rules and respond to scandals. |
+| Acting Supervisor · 50,000 gross | Repair machinery on B2, defend an audit, replay focused income in Temporal Affairs and trade output in Entropy. |
+| Restructuring · 250,000 gross | Review a voluntary reset for your first Severance Package. Spend it on Records or Personnel. |
+| Records · one package | Investigate three linked cases and bring evidence to Appeals. |
+| Personnel · one package | Assign Mabel, hire specialists and compare staffing plans in Parallel Offices. |
+| Either department | Release souls into new lives, match residents to amenities in Heaven and manage Hell’s waiting room. |
+| Both departments and Acting Supervisor | Set policies in the Executive Suite. Follow the missing-stop investigation to reach the final hearing. |
 
-Click the Intake poster or open **Shift → Posters**. Buy a print with souls to hang it immediately. Only the displayed poster grants a bonus. Your prints survive restructuring and you can swap back to the original for free.
+[![The illustrated elevator showing the departments and their floor numbers](https://raw.githubusercontent.com/paulrobello/department-of-death/main/public/screenshots/elevator.jpg)](https://death.pardev.net/gallery/#elevator)
 
-Stamp ten certificates to afford **Probationary Ink**. Then choose between **Rubber of Authority** for stronger stamps and an **Unpaid Intern** who works independently. You can eventually buy both.
+The full chart has **81 skills across 19 department trees**. Try Field Operations for a short investigation or Accounting for a budget puzzle. The floor directory lists every unlock and first assignment. The [progression guide](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/progression.md) includes prices, payout formulas and story spoilers.
 
-Once you have an intern, spend 250 souls on **Auto-Stamp** to unlock hands-free Repeat and add three souls per second. At 250,000 gross souls, open your shift report to review an optional reset. Spending souls on upgrades never reduces your gross earnings.
+The campaign has three endings. Reopen the hearing on the same save to see the others and keep every souvenir. The eight expansion floors are optional.
 
-See the [review notes](docs/reviewer-feedback.md) for the playthrough feedback behind the changes. See the [progression guide](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/progression.md) for the complete chart and reset rules.
+## Make the office yours
+
+Change your uniform in **Shift → Visor & mug**. Buy motivational prints from the Intake wall or **Shift → Posters**. Only the displayed poster grants a bonus. Rehang any owned print for free.
+
+In the private office, preview furniture, lighting and window views. Purchases are permanent. Choose three of fourteen collectibles for your shelf and save the arrangement. Office decorations are cosmetic. Keep an eye on the coffee.
+
+[![Buy me a coffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/probello3)
 
 ## Controls
 
@@ -81,16 +62,18 @@ See the [review notes](docs/reviewer-feedback.md) for the playthrough feedback b
 | --- | --- |
 | Stamp a certificate | Click or tap the stamp, or press Space |
 | Keep stamping | Buy Steady Hand after Probationary Ink for 20 souls. Hold the stamp or Space for two stamps per second. |
+| Toggle Repeat | Buy Auto-Stamp for 250 souls after hiring the intern. Repeat stamps twice per second. A direct press replaces Repeat. Use Stop Repeat inside an open room. |
 | Speed up holding | Rapid Press raises the rate to three stamps per second for 100 souls and four for another 500. Repeat stays at two. |
 | Preview an upgrade | Tap once on a touchscreen, hover with a mouse, or focus with Tab |
 | Change the desk tree | Select a skill in the full chart. Buying on the desk keeps the layout in place. |
 | Buy an eligible upgrade | Tap the selected skill again, click with a mouse, or press Enter |
 | Explore the chart | Drag to pan, scroll to zoom and choose Fit to see every branch |
 | Check affordability | Red shows how many more souls you need. Green means you can buy now. |
-| Plan an upgrade path | Open the full org chart and choose Pin goal |
+| Plan an upgrade path | Choose Pin goal or press **P** on a focused chart skill. Use the department menu to jump back to readable zoom. |
+| Inspect a linked case | Choose Prior File on an amendment or returning soul to read the earlier encounter without stamping. |
 | Return to the desk | Choose Back to desk or press Escape |
 
-On mobile, tap **Shift** for the **Sound** and **Music** switches, or use the buttons below the stamp. **Sound** mutes all audio. **Music** toggles the soundtrack. Use **Shift → Soundtrack** to choose a room theme for this session or return to Automatic. See the [soundtrack credits](docs/music.md).
+On mobile, tap **Shift** for the **Sound** and **Music** switches, or use the buttons below the stamp. **Sound** mutes all audio. **Music** toggles the soundtrack and room ambience. Use **Shift → Soundtrack** to choose a room theme for this session or return to Automatic. See the [soundtrack credits](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/music.md).
 
 ## Installation and Updates
 
@@ -100,9 +83,13 @@ When a new build arrives during a shift, choose **Reload** to save and switch bu
 
 ## Saving Progress
 
-**Shift → New game** offers a separate confirmation to erase all progress in this browser and start again with Harold. Sound and music preferences stay. Use Corporate Restructuring to keep permanent progress instead.
+| Choice | What happens |
+| --- | --- |
+| Resume | The browser restores the last saved shift. One tab owns the save at a time. |
+| Corporate restructuring | Exchange a shift for packages. Clear current earnings and temporary training while keeping your highest title, unlocked departments, case history, staff, posters and office. |
+| **Shift → New game** | Confirm **Erase and start over** to replace this browser’s save. Only your uniform and sound and music preferences carry into the new game. |
 
-Progress saves in your browser. Use the same browser profile and site address to resume. Local development and the public site have separate saves. Only one tab can run a shift at a time. The whole game pauses when the page loses focus. You earn no souls while the game is hidden, unfocused or closed. Return to resume passive production.
+Use the same browser profile and site address to resume. Local development and the public site have separate saves. Clearing site data removes the local save.
 
 ## Development
 
@@ -122,7 +109,8 @@ Open [the local desk](http://127.0.0.1:4319/). Use `make dev-stop` to stop the s
 | --- | --- |
 | `make checkall` | Formatting, lint, types, images and unit tests |
 | `make checkall-ci` | Fast checks, production build and all pre-commit hooks, including secret scans |
-| `make browser` | An isolated playthrough in Chromium with the dev server running |
+| `make browser` | Builds the site and runs the Chromium suite. Keep the dev server running in a separate terminal. |
+| `make gallery` | Captures the game with Playwright and creates thumbnails with ImageMagick 7. Run `make build` afterward to include the new images. |
 | `make build` | Creates the static site in `dist/` |
 
 Run `bunx playwright install chromium` before the first local browser test. Screenshots go to `.local/`.
@@ -133,6 +121,14 @@ Run `make icons` with librsvg and ImageMagick 7 to regenerate the browser and ap
 
 [GitHub Actions](https://github.com/paulrobello/department-of-death/actions/workflows/pages.yml) runs lint, type checking, tests and a production build for pull requests and pushes to `main`. After all checks pass on `main`, GitHub Pages publishes that build to [death.pardev.net](https://death.pardev.net/).
 
+## Documentation
+
+- [Progression and resets](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/progression.md) covers the economy, department skills and permanent rewards.
+- [Product requirements](https://raw.githubusercontent.com/paulrobello/department-of-death/main/PRD.md) covers the release history and acceptance checks.
+- [Reviewer research](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/reviewer-feedback.md) explains the feedback behind pacing and upgrade decisions.
+- [Sound effects and ambience](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/audio.md), [music credits](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/music.md) and [Suno prompts](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/suno.md) document the audio pipeline.
+- [Repository guide](https://raw.githubusercontent.com/paulrobello/department-of-death/main/CLAUDE.md) maps gameplay, saves, tests and release checks to their source files.
+
 ## License
 
-The game source code uses the [MIT License](https://raw.githubusercontent.com/paulrobello/department-of-death/main/LICENSE). [Anton](https://raw.githubusercontent.com/paulrobello/department-of-death/main/public/licenses/Anton.txt) and [Barlow Condensed](https://raw.githubusercontent.com/paulrobello/department-of-death/main/public/licenses/Barlow-Condensed.txt) use the SIL Open Font License. See the [audio notes](https://raw.githubusercontent.com/paulrobello/department-of-death/main/docs/audio.md) for the origin of the sound effects.
+The game source code uses the [MIT License](https://raw.githubusercontent.com/paulrobello/department-of-death/main/LICENSE). [Anton](https://raw.githubusercontent.com/paulrobello/department-of-death/main/public/licenses/Anton.txt) and [Barlow Condensed](https://raw.githubusercontent.com/paulrobello/department-of-death/main/public/licenses/Barlow-Condensed.txt) use the SIL Open Font License.

@@ -1,51 +1,61 @@
-# CLAUDE.md
+# Department of Death repository guide
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+[AGENTS.md](AGENTS.md) references this file. Keep shared project guidance here. The game is a browser-only TypeScript application with a hand-written DOM view, Vite builds, Bun tests and Biome checks.
 
-## Overview
+Start with the [README](README.md) for play and setup, [progression guide](docs/progression.md) for implemented rules, and [PRD](PRD.md) for product intent, delivery history and [acceptance scenarios](PRD.md#10-acceptance-and-playtesting). The campaign ends in a replayable hearing. The expansions are optional, and the three experimental offices are playable.
 
-Darkly comic 2D incremental game — stamp death certificates, collect souls, buy skills — for desktop and mobile browsers. No framework: hand-rolled DOM in TypeScript, bundled by Vite, tested with Bun, formatted/linted with Biome. Deploys automatically to GitHub Pages (death.pardev.net) when CI passes on `main`.
+## Run and verify
 
-## Commands
+Use the repository root. CI pins Bun 1.4.5 and Node.js 24.18.0. Local checks also use Git, Make, ImageMagick, pre-commit and actionlint. Install dependencies with `bun install --frozen-lockfile`, install hooks with `pre-commit install` and install Chromium with `bunx playwright install chromium`.
 
-Dev server: `make dev` → http://127.0.0.1:4319 (strict port; `make dev-stop` / `make dev-restart`).
-
-| Command | Purpose |
+| Task | Command |
 | --- | --- |
-| `make checkall` | Fast gate: git whitespace, pre-commit config, Biome format + lint, `tsc --noEmit`, unit tests |
-| `make checkall-ci` | CI-parity gate: `checkall` + `make build` + `pre-commit run --all-files` (gitleaks, etc.) |
-| `make test` | Unit tests (`bun test tests`) plus README and docs-image drift checks |
-| `make build` | Production build into `dist/` |
-| `make fmt` | Biome format in place |
-| `make browser` | Playwright playthrough suite (builds first; requires the dev server already running on 4319) |
-| `make icons` / `make social` | Regenerate PWA icons and share cards (librsvg + ImageMagick 7; results are checked in) |
+| Start Vite on [port 4319](http://127.0.0.1:4319/) | `make dev` or `make dev-start` |
+| Stop or restart this checkout’s server | `make dev-stop` or `make dev-restart` |
+| Run a focused test | `bun test tests/intake.test.ts` or `bun test -t "amendments" tests/` |
+| Format just the files changed | `bunx biome format --write src/game.ts` with the relevant paths |
+| Check whitespace, format, lint, types, images and unit tests | `make checkall` |
+| Add the production build and all pre-commit hooks | `make checkall-ci` |
+| Run browser playthroughs with Vite already serving this checkout | `make browser` in another terminal |
+| Build the static site | `make build` |
 
-- Single test file: `bun test tests/intake.test.ts`. Single test by name: `bun test -t "name pattern" tests/`.
-- First browser test: `bunx playwright install chromium`. Browser-test screenshots land in `.local/` (gitignored).
-- Toolchain: Bun 1.4.5, Node 24.18.0.
+The [Makefile](Makefile) runs browser checks separately from both checkall targets. `tests/browser.ts` uses the running dev server. Most other browser scripts serve the built `dist/` files through Playwright request interception. Rebuild before running one of those scripts directly, for example `make build && bun tests/keyboard-browser.ts`. Captures go to ignored `.local/`. Use isolated browser contexts and seeded fixtures so tests cannot overwrite a player’s save.
 
-## Architecture
+## Screenshot gallery
 
-Flat `src/`, no framework. Three-layer split; `src/contract.ts` defines the boundary types (`Case`, `Skill`, `Model`, `Actions`, `Feedback`):
+[The gallery](https://death.pardev.net/gallery/) builds from [gallery/index.html](gallery/index.html) as a separate Vite entry. [gallery.ts](src/gallery.ts) defines the captions and shareable URL fragments. Keep its IDs in sync with the [capture script](scripts/gallery.ts). The gallery never starts the game or opens the player's save.
 
-- **`src/game.ts` — pure logic, no DOM.** Everything operates on a serializable `State`. `rates()` is the single source of truth for manual/auto/fifth-stamp income; `settle()` credits focused time only (F1–F3 add flat automatic income); `reset()` is the prestige loop (shift packages → department unlocks → ×2 multipliers, keeps F4–F6).
-- **`src/main.ts` — controller.** Owns the one mutable `State`, the localStorage save slot `department-of-death.intake.v1`, Web Locks-based single-tab ownership (the lock is named after the save slot), the 25 ms tick, hold/repeat cadence, and the visibility lifecycle (suspend on blur or hide, resume when visible and focused with no catch-up).
-- **`src/view.ts` + `src/chart.ts` — render only.** `mount(Actions)` returns a `render(Model, Feedback)` function; the view never mutates game state. `chart.ts` is the pan/zoom org-chart surface (`bindChart`).
+Run `make gallery` to capture seeded desktop and mobile sessions in Chromium. Review `docs/intake.png`, the JPEGs in `public/screenshots/` and their WebP thumbnails before committing. Keep both README image URLs on raw.githubusercontent.com. Run `make build && bun tests/gallery-browser.ts` to check the refreshed site locally and `bun tests/gallery-browser.ts --live` after Pages deploys.
 
-Skill tree is data-driven: `src/skills.json` (26 Intake nodes: id, name, requires, price, effect) plus the `upgrades` map in `game.ts` (per-id level cap and increment text). Price scales ×5 per level. `skills()` computes hover previews by cloning state and applying the hypothetical purchase path.
+The test target checks that the README retains the raw `main/docs/intake.png` image link and runs `identify` on both documentation images. `make icons` needs librsvg and ImageMagick 7. `make social` uses Chromium and ImageMagick 7. Commit the generated assets when intentionally changing them.
 
-Certificates are deterministic procedural content: `certificate(index, caseSeed)` in `cases.ts` draws names (`names.ts`), causes, last words (`cases.ts` fixed files + `oddities.ts`), and animal guests with inline-SVG portraits (`animals.ts`, `people.ts`). Same index + seed always regenerates the same certificate.
+## Where changes belong
 
-Persistence and updates:
+| Concern | Source and responsibility |
+| --- | --- |
+| State and economy | [game.ts](src/game.ts) owns `State`, `fresh`, `model`, rates, focused settlement, shared purchases, promotions and restructuring. Room modules implement their own decisions. |
+| Runtime | [main.ts](src/main.ts) owns the mutable save, Web Lock, focus lifecycle, 25 ms tick and action handlers. [contract.ts](src/contract.ts) defines what views can read and request. |
+| Rendering | [view.ts](src/view.ts) mounts the desk, directory and dialogs. Room views render from `Model` and dispatch `Actions`. Keep previews separate from committed state. |
+| Navigation | [cutaway.ts](src/cutaway.ts) builds the illustrated lift from the directory. [hosts.ts](src/hosts.ts) supplies callbacks. [wayfinding.ts](src/wayfinding.ts) maps branches to rooms and lists pending work. [chart.ts](src/chart.ts) handles pan, zoom and focus. |
+| Cases | [cases.ts](src/cases.ts) generates seeded files and inserts animal visitors. [appeals.ts](src/appeals.ts), [lives.ts](src/lives.ts) and [linked.ts](src/linked.ts) track exceptional encounters. Preserve archive order and prior-file links. |
+| Accounts and endings | [accounting.ts](src/accounting.ts) separates drafts from filed budgets. [unlisted.ts](src/unlisted.ts) checks both evidence paths. [executive.ts](src/executive.ts) handles reversible policies and collectible endings. |
+| Audio | [music.ts](src/music.ts) owns soundtrack playback. [audio.ts](src/audio.ts) handles samples and procedural room cues. [ambience.ts](src/ambience.ts) provides expansion loops. See [effects](docs/audio.md) and [recording provenance](docs/music.md). |
+| Installation and updates | [install.ts](src/install.ts) handles installation. [version.ts](src/version.ts) checks the manifest emitted by [vite.config.ts](vite.config.ts) and saves before reloading. |
 
-- One save slot holding plain `State` JSON — every field added to `State` must keep old saves loading (`main.ts` repairing a missing `caseSeed` is the pattern to follow).
-- `stamp-rate.ts` keeps the rolling measured rate in memory only, so reloads and offline time cannot replay recent payouts.
-- `version.ts` polls `version.json` (emitted by a Vite plugin; build id from `GITHUB_SHA` or git HEAD) and offers a guarded reload. `install.ts` manages the PWA install prompt.
+## Rules to preserve
 
-`docs/progression.md` documents the full skill chart and reset rules; `docs/audio.md` records sound-effect provenance.
+- **One wallet.** Settle elapsed production at the old rate before changing it. Credit each award to one source and the wallet exactly once. Purchases reduce the wallet alone. Mailroom income is already included in automatic earnings. Keep fractional amounts internally.
+- **Access and activation differ.** The 26 Intake nodes live in [skills.json](src/skills.json). Other branches come from room modules and the shared catalog in `game.ts`. Expose a room’s nodes when it opens. Gate purchases on participation, prerequisites, level caps and funds. A joint skill has one ID, one debit and one ownership record. Keep path purchases atomic.
+- **One owner.** The save slot and Web Lock share the key `department-of-death.intake.v1`. Only the active, visible, focused owner advances play. Resume with no catch-up. A direct press can consume a time or hold bonus. Repeat and subsequent held ticks cannot. The rolling desk rate is transient.
+- **Three different transitions.** Add serializable defaults in `fresh()` and fallback values in the restore path in `main.ts`. Decide what `reset()` retains and clears. Confirmed New game writes a replacement save before swapping state and retains uniform, sound and music preferences. Test old saves, restructuring and starting over separately.
 
-## Gotchas
+## Adding a department
 
-- The `test` target greps the README and runs ImageMagick `identify` on `docs/` images, so README and docs-image edits are gated. Keep them in sync; CI runs the same checks.
-- Deployment is CI-only: `.github/workflows/pages.yml` runs lint/typecheck/test/build on ubuntu-24.04 and publishes `dist/` to Pages on green `main`. Never publish manually.
-- CI splits the gate into four separate jobs (lint, typecheck, test, build), so run `make checkall-ci` before claiming push-safe.
+1. Define the room state, legal actions, one-time rewards and skill definitions. Add focused tests for duplicate actions, previews and restoration.
+2. Wire state, income reporting, unlock and activation checks, skill paths and resets in `game.ts`. Update the contract, controller, old-save defaults and any focused timers.
+3. Add the room view, elevator stop, host, chart placement, desk neighbors, department jump and soundtrack routing. Keep the desk layout stable on purchase and the first touch a preview. Verify focus, reduced motion and narrow layouts.
+4. Register the playthrough in `make browser`. Check the chart’s outer bounds in [funding-browser.ts](tests/funding-browser.ts) if column count changes. Update the progression guide, PRD and README together.
+
+## Release
+
+[CI and Pages](.github/workflows/pages.yml) runs lint, typecheck, test and build on Ubuntu 24.04. Only a successful main-branch run can publish to [the live game](https://death.pardev.net/). Use that workflow for deployment. Compare the deployed [version manifest](https://death.pardev.net/version.json) with the intended commit. Production builds use `GITHUB_SHA` or the checkout’s Git HEAD when available.

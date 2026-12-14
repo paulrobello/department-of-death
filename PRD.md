@@ -1,39 +1,39 @@
 # Department of Death
 
-**Product requirements · December 13, 2026 · Working design**
+**Product requirements · December 14, 2026 · Implemented through P18**
 
-You start with a rubber stamp and a dead man who replied all. By the end, you run the afterlife. Along the way, you might get Harold Jenkins his job back, discover who signed his second death certificate, and find out why Gary has spent 4,000 years on probation.
+You start with a rubber stamp and a dead man who replied all. By the end, you run the afterlife. Along the way, you might get Harold Jenkins his job back, find two death certificates for Elias Vane, and find out why Gary has spent 4,000 years on probation.
 
 [Current game](#1-current-game) · [Player journey](#2-player-journey) · [Economy](#3-one-wallet-for-the-entire-building) · [Skills](#4-the-org-chart) · [Floors](#5-the-building) · [Mystery](#6-the-office-and-the-mystery) · [Restructuring](#7-restructuring-and-continuity) · [Experience](#8-presentation-and-controls) · [Delivery](#9-release-plan) · [Verification](#10-acceptance-and-playtesting)
 
-Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, three Records investigations, Reincarnation, Field Operations, Maintenance, Hell, the B4 investigation, Divine Audit, the Executive Suite, three replayable endings, Accounting, Legal, IT, Public Relations, Heaven, three experimental offices, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
+The campaign runs through P7, with eight optional expansion floors in P8–P15. P16–P18 add office upgrades, travel, linked cases, room audio and regression coverage. Section 5 lists [floor access and first assignments](#5-the-building). Use the [progression guide](docs/progression.md) for live prices and reset rules. The [release plan](#9-release-plan) records what each phase delivers. The [playtest questions](#10-acceptance-and-playtesting) remain open for player feedback.
 
 ## 1. Current game
 
-**Department of Death** is a single-player incremental comedy for desktop and mobile browsers. The player stamps procedurally generated certificates, earns souls, hires help and spends earnings on an interactive org chart. The opening joke is also the tutorial. Harold Jenkins is already on the desk and the player can act immediately.
+**Department of Death** is a single-player incremental comedy for desktop and mobile browsers. The player stamps procedurally generated certificates, earns souls, hires help and spends earnings on an interactive org chart. The opening joke is also the tutorial. After choosing a visor and mug logo, the player starts with Harold Jenkins on the desk.
 
 | System | Playable today |
 | --- | --- |
 | Intake | Click, tap or press Space. After Probationary Ink, Steady Hand (20 souls) unlocks holding at two stamps per second. Rapid Press raises it to three (100 souls) and four (500 more). Auto-Stamp unlocks hands-free Repeat. Manual input replaces Repeat. The intern works a separate pile. |
 | Certificates | Seeded names, portraits, causes, last words and occasional animal guests. The archive reconstructs old cases in pages. |
-| Skills | 26 Intake nodes. Manual, automatic, combined and optional paths. Production nodes have three or five levels. Each additional level costs five times the previous price. Level one meets prerequisites. |
+| Skills | 81 nodes across 19 department trees, including 26 at Intake. Production nodes have three or five levels. Each additional level costs five times the previous price. Level one meets prerequisites. |
 | Planning | Preview effects and prices, pan and zoom, fit the chart, pin a goal and see missing prerequisites. On touchscreens, tap to inspect and tap the selected node again to buy. A mouse click or Enter buys an eligible upgrade immediately. |
 | Earnings | Start at one soul per stamp. First upgrade costs ten. The desk rate combines automatic income with recent stamp payouts. Spending reduces the wallet only. |
-| Promotions | At 1,000 gross souls, Junior Reaper opens the archive. At 10,000, Senior Reaper gets a shift breakdown. At 50,000, Acting Supervisor previews restructuring. At 250,000, restructuring becomes available. |
+| Promotions | At 1,000 gross souls, Junior Reaper opens Appeals, the archive and the private office. Senior Reaper opens six more departments at 10,000. Acting Supervisor opens Maintenance, Divine Audit, Temporal Affairs and Entropy at 50,000. Restructuring becomes available at 250,000. |
 | Restructuring | Optional reset awards Severance Packages. Records and Personnel provide permanent Intake bonuses. Personnel also opens Floor 3. Records opens the investigations board on Floor 2. |
 | Persistence | Browser-local save, single active tab, install prompt and guarded update reload. Launch requires a network connection. Progress runs only while the page is focused and visible. Returning or reloading grants no catch-up. |
 
-Keep the [current skill prices, formulas and inheritance rules](docs/progression.md) as the Intake reference. See [player controls](README.md#controls), [economy and reset logic](src/game.ts) and [save ownership](src/main.ts). The earlier four-region chart in the progression guide is a long-range concept. This PRD establishes the order of playable rooms.
+Keep the [current skill prices, formulas and inheritance rules](docs/progression.md) as the Intake reference. See [player controls](README.md#controls), [economy and reset logic](src/game.ts) and [save ownership](src/main.ts). The [chart history](docs/progression.md#chart-design-history) explains the original scale estimate. Floor numbers identify destinations. They do not prescribe the order of play.
 
 ## 2. Player journey
 
-Design for three ways to play in the same save. A player with a minute can buy an upgrade and read a funny case. A player staying longer can solve a routing problem or follow a lead. A returning player can collect passive earnings and resume exactly where they left off.
+Design for three ways to play in the same save. A player with a minute can buy an upgrade and read a funny case. A player staying longer can solve a routing problem or follow a lead. A returning player can resume a draft or claim a report that was already ready. Passive earnings resume with focused play.
 
-**First shift.** Choose a visor color and mug emblem or keep the green visor and skull. Personal choices can be changed from Shift. Buy motivational posters with souls and hang one at a time at Intake. Only its effect applies. Poster ownership survives restructuring. Keep the opening desk uncluttered. After Probationary Ink, the player chooses a stronger stamp or an intern. At 1,000 gross souls a brass elevator bell rings once. Gary slides over a memo.
+**First shift.** Choose a visor color and mug emblem or keep the green visor and skull. Personal choices can be changed from Shift. Buy motivational posters with souls and hang one at a time at Intake. Only its effect applies. Poster ownership survives restructuring. Keep the opening desk uncluttered. After Probationary Ink, the player chooses a stronger stamp or an intern. At 1,000 gross souls, the promotion notice appears and the elevator highlights the first appeal. Gary has a message in the directory.
 
 > Someone has appealed your decision. Apparently we have a process for that.
 
-The player can ignore the memo indefinitely. The archive still opens on schedule. A player taking the elevator finds a petitioner, examines the evidence and issues a ruling. The first ruling opens the Appeals tree. The player can spend the souls earned downstairs immediately, pin a joint upgrade or ride back to Intake.
+The player can defer the hearing indefinitely. The archive still opens on schedule. A player taking the elevator finds a petitioner, examines the evidence and issues a ruling. The first ruling opens the Appeals tree. The player can spend the souls earned downstairs immediately, pin a joint upgrade or ride back to Intake.
 
 **Established shift.** The player routes mail, assigns a clerk, sends a team into the field and hears a returning petitioner. The office keeps working during each activity. A concise shift report explains which departments earned what and which decisions changed the building.
 
@@ -96,7 +96,7 @@ A joint purchase cannot be its own prerequisite, directly or indirectly. A bonus
 
 ### First playable connection
 
-Proposed first-release tuning gives Appeals two opening choices. **Right of Reply** costs 200 souls and lets a petitioner answer one follow-up question. **Precedent Binder** costs 200 and lets the player reuse a prior ruling on a similar case after reviewing its consequences. Neither blocks the other.
+Appeals has two opening skills. **Right of Reply** costs 200 souls and lets a petitioner answer one follow-up question. **Precedent Binder** costs 200 and lets the player reuse a prior ruling on a similar case after reviewing its consequences. Neither blocks the other.
 
 **Return to Sender** costs 500 souls once both requirements are met. Choose a resolved eligible petitioner and send their amended file to the next available Intake slot without displacing the current certificate. Stamping it pays one additional ordinary stamp award, without advancing the fifth-stamp count twice. Preserve the original archive entry and link the amendment. A returned file cannot be referred again. The bonus is consumed once even across a reload.
 
@@ -104,7 +104,7 @@ Proposed first-release tuning gives Appeals two opening choices. **Right of Repl
 
 The elevator opens onto an illustrated cutaway. Every destination shows its current state, available work and any pending result. A compact directory provides the same actions without zooming. A floor under development has no purchasable access or progression dependency. Keep the existing package bonuses available during rollout.
 
-| Floor | Department | Proposed access | Free action that activates its tree |
+| Floor | Department | Access | Free action that activates its tree |
 | --- | --- | --- | --- |
 | 15 | Entropy | Reach Acting Supervisor | Inspect the machinery |
 | 14 | Parallel Offices | Own Personnel | Copy the live roster |
@@ -126,7 +126,7 @@ The elevator opens onto an illustrated cutaway. Every destination shows its curr
 | B3 | Hell | Own either package department | Route the first waiting group |
 | B4 | Unlisted floor | Corroborate the missing-floor clue | Story destination without a separate tree |
 | Annex | Field Operations | Reach Senior Reaper | Dispatch the training team |
-| Private office | Reachable from the elevator | Reach Junior Reaper | Persistent home without a separate tree |
+| Office | Private office | Reach Junior Reaper | Display trophies and customize the room. No separate tree. |
 
 Use the highest earned title for access. A player returning after restructuring never needs to re-earn a floor invitation. The archive remains available independently of the paid Records department.
 
@@ -136,7 +136,7 @@ Keep the stamp in a predictable position. Preserve the satisfying impact, fifth-
 
 ### 2 · Records
 
-Investigate discrepancies using portraits, dates, causes, witnesses and archived forms. Pull exhibits onto a corkboard, connect two facts and propose a conclusion. Give a specific explanation for an invalid link. Hints should narrow the search without solving it automatically.
+Investigate discrepancies using portraits, dates, causes, witnesses and archived forms. Select pairs of exhibits on the corkboard and propose a conclusion once all required links are in place. Give a specific explanation for an invalid link. Hints should narrow the search without solving it automatically.
 
 A starter investigation presents two certificates for one death, signed by the same doctor a century apart. Solving it opens a case series and awards a displayable exhibit. Skill branches improve indexing, batch related paperwork or reveal associations. Supply authored evidence when the player's archive is small. Never depend on a rare random roll to advance a required lead.
 
@@ -172,7 +172,7 @@ Inspect a short, frozen sample of the player's decisions against a ridiculous re
 
 ### 7 · Executive Suite
 
-Set department-wide policies with visible tradeoffs. For example, an open-door policy brings more returning petitioners while a streamlined docket favors unattended processing. Preview the departments affected and allow reversal. Limit concurrent policies so that the player chooses a management style. Unlock additional policy slots and unusual combinations through the executive tree.
+Set department-wide policies with visible tradeoffs. Open Door raises Appeals awards by 50% and reduces Intake automation by 15%. Streamlined Docket raises automation by 35% and reduces base stamp income by 15%. Preview the departments affected and allow reversal. Limit concurrent policies so that the player chooses a management style. Unlock additional policy slots and unusual combinations through the executive tree.
 
 After the central investigation, hold a hearing on the department's future. Let the player preserve the status quo, reform the system or disclose the missing floor. Each resolution changes dialogue, a visible part of the building and a permanent souvenir. Offer a deliberate way to revisit the hearing without erasing the save.
 
@@ -241,9 +241,10 @@ Each of Records and Personnel costs one package once and doubles both existing I
 | On confirmation | Required behavior |
 | --- | --- |
 | Reset | Clear the wallet, gross shift earnings, stamp cycle, ordinary skill purchases, extra levels and ordinary joint skills. Keep a last-shift report by source. |
-| Inherit | Preserve F4–F6 and their existing level-one starts. Grant no income for inherited nodes. Future permanent nodes must explicitly state what survives. |
+| Inherit | Preserve F4–F6 and their existing level-one starts. Grant no immediate payout for inherited nodes. Their production resumes with focused play. Future permanent nodes must explicitly state what survives. |
 | Keep | Preserve highest title, open and active rooms, package ownership, banked packages, archive, settings, staff, office, discoveries, story choices, pending cases and reward history. |
 | Revalidate | Retain assignments and layouts. Suspend only effects whose required shift skills were lost. Explain how to restore each and keep a functional baseline. |
+| Special cases | Keep the oldest signed policy, first IT rule and any pending tickets. Clear banked hold time, the temporal ledger and machine retirements. A qualifying counter clerk retains training for one shift. |
 | In flight | Keep each expedition's agreed outcome and due time. Preserve incomplete hearings and drafts. Previously collected rewards stay collected. An unclaimed award counts in the shift in which it is collected. |
 
 **Save compatibility.** Upgrade existing local saves in place. Preserve the case seed, archive indices, balances, purchases, prior shift, settings and time of last settlement. Infer floor access from earned titles and department ownership. Never grant retroactive job rewards. A player with both departments already purchased starts with both active and the existing ×4 Intake bonus.
@@ -287,7 +288,7 @@ Each release must be playable with an existing save. Later floors cannot be prer
 
 Floors 8–15 are optional expansions. The main campaign concludes in P7. Recover Directive 04 and visit the Executive Suite to call the hearing. The three resolutions change the boardroom, lift directory and dialogue. Each grants one permanent office souvenir. Continuing returns to Intake on the same save. Reopening the hearing replaces the current resolution and preserves the collection. See [management progression](docs/progression.md#management-and-the-final-hearing) for policy and reset rules.
 
-**P1 content target.** Deliver three authored petitions including Bernard, at least two materially different outcomes per case, one delayed callback, two local skills and one joint skill. Provide a repeatable docket after the authored cases. Reused templates need distinct case identities and must never pay twice for the same ruling. Defer staff simulation, office decorating and the full mystery until their phases.
+**Appeals coverage.** The first three petitions have authored outcomes and a delayed callback. Routine petitions follow with distinct case identities. Verify that a ruling and its amendment each pay at most once.
 
 ## 10. Acceptance and playtesting
 

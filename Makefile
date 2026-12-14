@@ -41,14 +41,18 @@ dev-stop:
 
 dev-restart: dev-stop dev
 
-.PHONY: icons social
+.PHONY: icons social gallery
 icons:
 	bun scripts/icons.ts
 
 social:
 	bun scripts/social.ts
 
+gallery: build
+	bun scripts/gallery.ts
+
 browser: build
+	bun tests/gallery-browser.ts
 	bun tests/browser.ts
 	bun tests/tap-preview-browser.ts
 	bun tests/music-browser.ts

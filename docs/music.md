@@ -4,7 +4,27 @@ The [Suno session](suno.md) has the exact Style, exclusions and settings for eac
 
 ## Playback
 
-Intake rotates 01–03. The archive and Accounting use 04, the chart uses 05, and Legal shares 09 with Appeals. IT shares 16 with Hell. Public Relations shares 10 with Personnel, and Heaven shares 13 with Reincarnation. Temporal Affairs uses 17, Parallel Offices uses 10 and Entropy uses 15. The eight expansion rooms also have distinct [procedural ambience](audio.md#expansion-room-ambience). Promotion and restructuring briefly replace the music with 06 or 07, then resume the current room. The Shift selector can override automatic room changes for the session. Sound is the master switch. Music can be muted separately. Only the active tab plays after interaction.
+The game uses 19 recordings. Promotion (06) and restructuring (07) interrupt the current music briefly, then return to the active room. The remaining 17 recordings supply the desk rotation and room loops.
+
+| Cue | Automatic playback |
+| --- | --- |
+| 01–03 | Intake rotation |
+| 04 | Records, archive, prior files and Accounting |
+| 05 | Org chart |
+| 08 | Elevator |
+| 09 | Appeals and Legal |
+| 10 | Personnel, Public Relations and Parallel Offices |
+| 11 | Private office |
+| 12 | Mailroom |
+| 13 | Reincarnation and Heaven |
+| 14 | Field Operations |
+| 15 | Maintenance and Entropy |
+| 16 | Hell and IT |
+| 17 | Unlisted floor and Temporal Affairs |
+| 18 | Divine Audit |
+| 19 | Executive Suite |
+
+**Shift → Soundtrack** overrides automatic selection for the session. **Music** controls the soundtrack and [expansion ambience](audio.md#expansion-room-ambience). **Sound** is the master switch. Playback starts after interaction and pauses when the game loses focus. See [music.ts](../src/music.ts) for track playback and [view.ts](../src/view.ts) for room selection.
 
 ## Masters
 

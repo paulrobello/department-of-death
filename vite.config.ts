@@ -29,6 +29,7 @@ function versionManifest(id: string): Plugin {
 export default defineConfig(({ command }) => {
 	const id = command === "build" ? buildId() : "";
 	return {
+		build: { rolldownOptions: { input: ["index.html", "gallery/index.html"] } },
 		define: { __APP_BUILD__: JSON.stringify(id) },
 		plugins: [versionManifest(id)],
 	};
