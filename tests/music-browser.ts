@@ -8,7 +8,10 @@ const browser = await chromium.launch({
 	args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
 });
 try {
-	const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+	const page = await browser.newPage({
+		viewport: { width: 390, height: 844 },
+		hasTouch: true,
+	});
 	page.setDefaultTimeout(6500);
 	const errors: string[] = [];
 	page.on("pageerror", (e) => errors.push(e.message));
@@ -78,7 +81,26 @@ try {
 	await playing("04");
 	await page.click("#close");
 	await playing("01");
-	await page.click("#shift");
+	await page.tap("#shift");
+	await page.screenshot({ path: ".local/shift-audio.png" });
+	for (const control of ["music", "sound"]) {
+		const toggle = page.locator(`#shift-${control}`);
+		assert.ok(
+			await toggle.evaluate((el) => {
+				const r = el.getBoundingClientRect();
+				return r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight;
+			}),
+		);
+		await toggle.tap();
+		assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+		assert.equal(
+			await page.getAttribute(`#${control}`, "aria-pressed"),
+			"false",
+		);
+		assert.ok(await audio.evaluate((a: HTMLAudioElement) => a.paused));
+		await toggle.tap();
+		await playing("01");
+	}
 	for (const option of await page.locator("#music-room option").all()) {
 		const value = await option.getAttribute("value");
 		if (!value || value === "automatic") continue;

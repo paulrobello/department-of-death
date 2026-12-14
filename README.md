@@ -71,7 +71,7 @@ See the [review notes](docs/reviewer-feedback.md) for the playthrough feedback b
 | Plan an upgrade path | Open the full org chart and choose Pin goal |
 | Return to the desk | Choose Back to desk or press Escape |
 
-**Music** toggles the soundtrack. **Sound** mutes everything. Use **Shift → Music** to choose a room theme for this session or return to Automatic. See the [soundtrack credits](docs/music.md).
+On mobile, tap **Shift** for the **Sound** and **Music** switches, or use the buttons below the stamp. **Sound** mutes all audio. **Music** toggles the soundtrack. Use **Shift → Soundtrack** to choose a room theme for this session or return to Automatic. See the [soundtrack credits](docs/music.md).
 
 ## Installation and Updates
 

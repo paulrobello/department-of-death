@@ -505,7 +505,10 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			["divine-audit", "18 · Divine Audit"],
 			["executive-suite", "19 · Executive Suite"],
 		] as const;
-		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div class="buttons"><button id="uniform">Visor &amp; mug</button><button id="posters">Posters · ${posters[model.posters.hung].name}</button></div><label>Music <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>${installEntry()}
+		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div class="audio-settings">
+    <div class="buttons"><button id="shift-sound"></button><button id="shift-music"></button></div>
+    <label>Soundtrack <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><small id="audio-note">Sound is the master switch for music and effects.</small></div>
+    <div class="buttons"><button id="uniform">Visor &amp; mug</button><button id="posters">Posters · ${posters[model.posters.hung].name}</button></div>${installEntry()}
     ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic${lastShift.mail ? ` (including ${fmt(lastShift.mail)} Mailroom)` : ""}${lastShift.appeals ? ` · ${fmt(lastShift.appeals)} Appeals` : ""}</p>` : ""}
     ${
 			model.gross >= 50000 || packages || departments.length
@@ -513,7 +516,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
     ${departmentOptions()}`
 				: ""
 		}
-    <div class="restart"><button id="new-game">New game…</button></div></div>`;
+    <div class="buttons restart"><button class="danger" id="new-game">New game</button></div></div>`;
 	}
 	function elevatorPage(): string {
 		const a = model.appeals;
@@ -640,6 +643,12 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		if (!dialog.open) dialog.showModal();
 		get("contents").scrollTop = 0;
 	}
+	function audioButtons(prefix: string): void {
+		text(`${prefix}sound`, model.sound ? "Sound on" : "Sound off");
+		text(`${prefix}music`, model.music ? "Music on" : "Music off");
+		get(`${prefix}sound`).setAttribute("aria-pressed", String(model.sound));
+		get(`${prefix}music`).setAttribute("aria-pressed", String(model.music));
+	}
 	function updateNumbers(): void {
 		const wallet = Math.floor(model.wallet);
 		if (page === "mailroom") {
@@ -663,6 +672,13 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		text("balance", `${price(wallet)} souls`);
 		if (get("contents").querySelector("#loss")) text("loss", price(wallet));
 		if (page === "shift" && document.getElementById("stats")) {
+			audioButtons("shift-");
+			text(
+				"audio-note",
+				model.sound
+					? "Sound controls all audio. Music controls the soundtrack."
+					: "All audio muted. Turn Sound on to hear music and effects.",
+			);
 			text(
 				"stats",
 				`${price(model.gross)} gross souls · ${fmt(model.stamps)} stamps · Next goal ${fmt(model.nextGoal)}`,
@@ -767,9 +783,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 				? `Hold stamp or Space · ${model.holdRate} stamps/sec`
 				: "Unlock holding with Steady Hand",
 		);
-		text("sound", model.sound ? "Sound on" : "Sound off");
-		text("music", model.music ? "Music on" : "Music off");
-		get("music").setAttribute("aria-pressed", String(model.music));
+		audioButtons("");
 		const repeat = get("repeat");
 		const repeatOpen = skill("A2").owned;
 		text(
@@ -783,7 +797,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		repeat.setAttribute("aria-disabled", String(!repeatOpen));
 		if (repeatOpen) repeat.removeAttribute("aria-description");
 		else repeat.setAttribute("aria-description", "Unlock with Auto-Stamp");
-		get("sound").setAttribute("aria-pressed", String(model.sound));
+
 		get("repeat").setAttribute("aria-pressed", String(model.repeat));
 		if (event?.type === "stamp") impact(event.amount, event.critical);
 		if (event?.type === "notice") notify(event.text);
@@ -1065,9 +1079,11 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 				page = "";
 				dialog.close();
 				break;
+			case "shift-sound":
 			case "sound":
 				actions.toggleSound();
 				break;
+			case "shift-music":
 			case "music":
 				actions.toggleMusic();
 				break;

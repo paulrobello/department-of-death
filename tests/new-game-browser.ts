@@ -10,7 +10,8 @@ const browser = await chromium.launch({
 
 try {
 	const page = await browser.newPage({
-		viewport: { width: 1440, height: 844 },
+		viewport: { width: 390, height: 844 },
+		hasTouch: true,
 	});
 	page.setDefaultTimeout(6000);
 	const errors: string[] = [];
@@ -66,7 +67,20 @@ try {
 	await page.click("#shift");
 	assert.equal(await page.locator("#new-game").isVisible(), true);
 
-	await page.click("#new-game");
+	assert.equal(
+		await page
+			.locator("#new-game")
+			.evaluate((el) => getComputedStyle(el).backgroundColor),
+		"rgb(188, 48, 32)",
+	);
+	await page.locator("#new-game").scrollIntoViewIfNeeded();
+	await page.screenshot({ path: ".local/new-button.png" });
+	await page.tap("#new-game");
+	assert.equal((await read()).wallet, seeded.wallet);
+	assert.equal(
+		await page.evaluate(() => document.activeElement?.id),
+		"cancel-new-game",
+	);
 	assert.equal(await page.locator("#confirm-new-game").isVisible(), true);
 	await page.screenshot({ path: ".local/restart.png" });
 	const beforeCancel = await read();
