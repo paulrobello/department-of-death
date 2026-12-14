@@ -17,7 +17,9 @@ const messages: Record<Status, string> = {
 	expired: "Google session changed. Sign in again to resume syncing.",
 	denied: "Cloud saves are in private testing. You can keep playing locally.",
 	ready: "Linked to Google · Checks for changes every 30 seconds while playing",
-	changed: "Another device saved first. Sync again to compare.",
+	preview:
+		"Review the cloud copy. Loading it replaces progress on this device.",
+	changed: "Another device saved first. Load again to review the latest copy.",
 	conflict: "Choose which progress to keep. This replaces the other copy.",
 	invalid: "This save is incompatible or too large. Sync stopped.",
 	logoutFailed:
@@ -122,31 +124,43 @@ export function setupCloud(
 	function panel() {
 		const status = saves.status;
 		const choice = status === "conflict";
+		const preview = status === "preview";
 		const button = (command: string, label: string) =>
 			`<button data-cloud="${command}">${label}</button>`;
 		const controls: string[] = [];
 		if (status !== "busy") {
 			if (!saves.connected || status === "expired")
 				controls.push(button("signin", "Sign in with Google"));
-			if (choice) {
+			if (preview) {
+				controls.push(
+					button("cancel-load", "Cancel"),
+					button("cloud", "Load on this device"),
+				);
+			} else if (choice) {
 				controls.push(
 					button("local", saves.other ? "Keep this device" : "Save to cloud"),
 				);
-				if (saves.other) controls.push(button("cloud", "Use cloud save"));
+				if (saves.other) controls.unshift(button("cloud", "Load cloud save"));
+				else controls.push(button("preview", "Check again"));
 			} else if (saves.connected && status !== "expired" && status !== "denied")
-				controls.push(button("sync", "Sync now"));
+				controls.push(
+					button("preview", "Load cloud save"),
+					button("sync", "Sync now"),
+				);
 			if (status === "logoutFailed")
 				controls.push(button("retry", "Retry sign out"));
-			else if (saves.connected) controls.push(button("logout", "Sign out"));
+			else if (saves.connected && !preview)
+				controls.push(button("logout", "Sign out"));
 		}
 		const date = (time: number) => new Date(time).toLocaleString();
 		const history =
 			status === "ready" && saves.history.length
 				? `<details><summary>Save history</summary>${saves.history.map((copy, i) => `<div class="buttons">${button(String(i), `Restore · ${date(copy.time)} · ${summary(copy.value)}`)}</div>`).join("")}</details>`
 				: "";
-		const compare = choice
-			? `<p>This device · ${summary(local())}</p>${saves.other ? `<p>Cloud · ${summary(saves.other)}</p>` : ""}`
-			: "";
+		const compare =
+			choice || preview
+				? `<p>This device · ${summary(local())}</p>${saves.other ? `<p>Cloud · ${summary(saves.other)}<br>Saved ${date(saves.cloudUpdatedAt ?? 0)}</p>` : ""}`
+				: "";
 		const message =
 			choice && !saves.other
 				? "No cloud save yet. Upload this game to start syncing."
@@ -180,6 +194,8 @@ export function setupCloud(
 		} else if (command === "keep" || command === "retry") void saves.signOut();
 		else if (command === "confirm-delete")
 			void saves.signOut({ deleteCloud: true });
+		else if (command === "preview") void saves.preview();
+		else if (command === "cancel-load") saves.cancelPreview();
 		else if (command === "sync") void saves.sync();
 		else if (command === "cloud" || command === "local")
 			void saves.resolve(command);
@@ -190,6 +206,11 @@ export function setupCloud(
 			void saves.resolve(Number(command));
 	}
 	const sync = (backup = false) => {
+		if (
+			saves.status === "preview" &&
+			document.querySelector("dialog[open] #cloud")
+		)
+			return;
 		void saves.sync(backup);
 	};
 	setInterval(() => {
@@ -197,7 +218,7 @@ export function setupCloud(
 			active() &&
 			!document.querySelector("dialog[open] #cloud [data-cloud=cancel]") &&
 			saves.connected &&
-			["ready", "offline"].includes(saves.status)
+			["ready", "offline", "preview"].includes(saves.status)
 		)
 			sync();
 	}, 30000);

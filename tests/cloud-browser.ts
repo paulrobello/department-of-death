@@ -19,6 +19,7 @@ const saved = {
 	sound: false,
 	music: false,
 };
+let mutations = 0;
 let failDelete = true;
 let denied = false,
 	requests = 0;
@@ -90,6 +91,7 @@ async function routeRequest(
 				: null,
 		});
 	if (url.pathname === "/api/mutate") {
+		mutations++;
 		const body = JSON.parse(request.postData() ?? "{}") as {
 			txn?: { steps?: Array<{ op?: string; doc?: Record<string, unknown> }> };
 		};
@@ -152,7 +154,7 @@ try {
 	const uploaded = remote as { payload: string } | null;
 	assert.ok(uploaded?.payload.includes('"stamps":144'));
 
-	const contextB = await browser.newContext();
+	const contextB = await browser.newContext({ hasTouch: true });
 	const divergent = {
 		...fresh(1700000000001),
 		stamps: 3,
@@ -175,6 +177,26 @@ try {
 		),
 		144,
 	);
+	await b.page.getByTestId("stamp").tap();
+	await b.page.tap("#shift");
+	const beforeLoad = mutations;
+	await b.page.getByRole("button", { name: "Load cloud save" }).click();
+	await b.page.waitForSelector("[data-cloud=cancel-load]");
+	assert.match(await b.page.locator("#cloud").innerText(), /144 stamps/i);
+	await b.page.locator("#cloud").scrollIntoViewIfNeeded();
+	await b.page.screenshot({ path: ".local/cloud-preview.png" });
+	await b.page.tap("[data-cloud=cancel-load]");
+	const stamps = () =>
+		b.page.evaluate(
+			(slot) => JSON.parse(localStorage.getItem(slot) ?? "{}").stamps,
+			saveSlot,
+		);
+	assert.equal(await stamps(), 145);
+	await b.page.tap("[data-cloud=preview]");
+	await b.page.tap("[data-cloud=cloud]");
+	await b.page.waitForSelector("#file", { state: "hidden" });
+	assert.equal(mutations, beforeLoad);
+	assert.equal(await stamps(), 144);
 	await b.page.click("#shift");
 	await b.page.click("[data-cloud='sync']");
 	await b.page.waitForSelector("[data-cloud=sync]");
