@@ -269,11 +269,16 @@ One clerk per post, one post per clerk. Confirming a replacement puts the previo
 | --- | --- | ---: | --- |
 | P1 · On the Job | Active Personnel | 300 | Double the stamp clerk’s contribution |
 | P2 · Relief Pool | Active Personnel | 400 | Double the sorter’s contribution |
+| P4 · Previously Owned Souls | P1 and Previous Life (N1) | 1,600 | Stamp a reincarnated soul to carry the last counter clerk’s training into the next shift |
 | P3 · Union Contract | P1, P2 and Auto-Stamp | 1,000 | With all posts filled, add 10/sec and 20 per ruling |
 
 Junior Reaper opens the private office and awards the golden stamp. Reach Senior Reaper for the clock, rule on Bernard’s appeal for the cookie, fulfil a clerk’s ambition for the mug and hire Kevin for the ghost. Select an earned item and a spot to preview a move. Select an occupied spot alone to store its item. Save the display to retain it. Trophies are cosmetic. Hires, posts, fulfilled ambitions, training access and the saved display persist through restructuring.
 
+Previously Owned Souls preserves the double stamp bonus only for the named clerk at the counter for one more shift. Repurchasing P1 does not double that bonus again. Personnel shows the remembered clerk and the next eligible one. The Halo Cat comes from three Reincarnation discoveries, the Cursed Hourglass from a collected temporal bonus and the Executive Goose portrait from three published editions.
+
 ## Directory and earlier encounters
+
+On the full chart, use the department menu to jump at readable zoom. Inspect a prerequisite from the selected skill and use its department link to visit that room. Return via Org Chart. Jumping never buys a node. The Shift report links to pending decisions and ready reports. The floor header shows base stamp and automatic output.
 
 Switch between the illustrated building and compact directory in the elevator. The choice and each room’s hidden staff notes persist. Staff react to saved outcomes. Show Staff Note restores a hidden message. The Prior File button on an amended or reincarnated certificate opens its original appeal or release details. Viewing this record stops Repeat. Prior files also remain accessible in the archive.
 
@@ -346,7 +351,7 @@ Region | Departments | Example rule change
 ---|---|---
 Municipal | Intake, Records, Personnel, Appeals | **Return to Sender** brings a resolved appeal back to Intake once for a bonus.
 National | Accounting, Legal, IT, Public Relations | **Class Action** lets one manual seal settle every waiting Legal claim with the same cause of death.
-Afterlife | Hell, Heaven, Reincarnation, Divine Audit | **Previously Owned Souls** lets a reincarnated clerk keep training from a past life.
+Afterlife | Hell, Heaven, Reincarnation, Divine Audit | **Previously Owned Souls** lets a clerk who stamps a reincarnated soul keep counter training next shift.
 Universal | Temporal Affairs, Parallel Offices, Entropy, Executive | **Yesterday's Deadline** lets a stamp collect the previous minute of automated output once per shift.
 
 Make distant branches meet. Records plus Reincarnation unlocks **Carbon Reincarnation**. A copied certificate returns as its own next of kin. IT plus Hell unlocks **Your Call Is Important to Us**. Every minute on hold increases the next manual payout. Cap both effects and forbid self-triggering copies.

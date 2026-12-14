@@ -32,6 +32,12 @@ function reward(id: string): string {
 			return `<g ${common} class="reward reward-bell"><path fill="${mustard}" d="M15 40q2-8 5-11V19q2-14 13-14t13 14v10q3 3 5 11Z"/><path fill="${red}" d="M11 40h44v7H11z"/><circle cx="33" cy="53" r="5" fill="${teal}"/><path d="M33 5V1" fill="none"/></g>`;
 		case "lantern":
 			return `<g ${common} class="reward reward-lantern"><path fill="${mustard}" d="M20 14h26l-4 34H24z"/><path fill="${paper}" d="M25 20h16v19H25z"/><path d="M24 14q0-10 9-10t9 10M16 48h34M30 48v6h6v-6" fill="none"/></g>`;
+		case "pet":
+			return `<g ${common} class="reward reward-pet"><g class="reward-pet-halo"><ellipse cx="33" cy="7" rx="15" ry="4" fill="none" stroke="${mustard}" stroke-width="4"/><path d="M20 8q13-5 26 0" fill="none" stroke="${paper}" stroke-width="2"/></g><path d="M17 29 13 14l13 8q7-4 14 0l13-8-4 16v13q-4 9-16 9T17 42Z" fill="${teal}"/><path d="M25 28v2m16-2v2" fill="none" stroke="${paper}" stroke-width="4" stroke-linecap="round"/><path d="M28 38q5 4 10 0M16 39Q4 34 9 25q2-4 8 1" fill="none"/><circle cx="27" cy="29" r="2" fill="${paper}"/><circle cx="39" cy="29" r="2" fill="${paper}"/></g>`;
+		case "relic":
+			return `<g ${common} class="reward reward-relic"><path d="M20 7h26M20 53h26" fill="none" stroke="${red}" stroke-width="6"/><path d="M23 9q0 11 10 19Q23 36 23 51M43 9q0 11-10 19 10 8 10 23" fill="${paper}" stroke="${red}" stroke-width="4"/><path d="M27 31h12q-2 7-6 10-4-3-6-10Z" fill="${mustard}"/><path d="M32 17v5m0 21v5" fill="none" stroke="${ink}"/><circle cx="33" cy="29" r="3" fill="${teal}"/><path d="m11 17 5 4m34-4-5 4m-34 20 5-4m34 4-5-4" fill="none" stroke="${mustard}"/></g>`;
+		case "painting":
+			return `<g ${common} class="reward reward-painting"><rect x="6" y="3" width="54" height="57" rx="2" fill="${mustard}"/><rect x="12" y="9" width="42" height="45" fill="#8bc6b0"/><path d="M12 43q15-12 42 0v11H12Z" fill="#397866" stroke="none"/><path d="M23 41q-2-13 7-18l-3-8 9 5 8-5-2 9q7 7 4 17l-6-5-8 4-6-4Z" fill="#fff1c7"/><path d="M29 27q5-5 10 0m-15 5-4-2m27 2 4-2m-14-8v-4" fill="none"/><circle cx="31" cy="30" r="1.5" fill="${ink}"/><circle cx="39" cy="30" r="1.5" fill="${ink}"/><path d="M34 35q2 2 4 0" fill="none"/></g>`;
 		default:
 			return "";
 	}
@@ -100,10 +106,14 @@ export function officeArt(
   .office-art text{font-family:Anton,sans-serif}
   .reward{transform-box:fill-box;transform-origin:center bottom}
   .reward-ghost{animation:office-float 2.8s ease-in-out infinite}
+	  .reward-pet{animation:office-pet-bob 2.2s ease-in-out infinite}
+	  .reward-pet-halo{animation:office-halo 1.8s ease-in-out infinite alternate}
   .blink{animation:office-blink 3.4s steps(1,end) infinite}
   @keyframes office-float{50%{transform:translateY(-5px) rotate(-2deg)}}
   @keyframes office-blink{0%,46%,50%,100%{opacity:1}48%{opacity:0}}
-  @media (prefers-reduced-motion:reduce){.reward-ghost,.blink{animation:none}}
+  @keyframes office-pet-bob{50%{transform:translateY(-3px)}}
+  @keyframes office-halo{to{transform:translateY(-3px) scale(1.08)}}
+  @media (prefers-reduced-motion:reduce){.reward-ghost,.reward-pet,.reward-pet-halo,.blink{animation:none}}
  </style>
 </defs>
 <rect width="800" height="370" fill="#177672"/>

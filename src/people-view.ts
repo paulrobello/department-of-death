@@ -47,10 +47,10 @@ export function peopleView(actions: Actions) {
 		const hired = staff.hired.includes(clerk);
 		const current = stationed(staff, clerk);
 		const owned = model.skills.filter((s) => s.owned).map((s) => s.id);
-		const before = bonuses(staff.posts, owned);
+		const before = bonuses(staff.posts, owned, staff.remembered);
 		const proposed =
 			post === undefined ? staff.posts : move(staff, clerk, post);
-		const after = bonuses(proposed, owned);
+		const after = bonuses(proposed, owned, staff.remembered);
 		const change = model.mail.live
 			? dispatch(model.mail.live, owned, proposed, busy(model.field, "mabel"))
 					.rate - model.mailRate
@@ -87,6 +87,8 @@ export function peopleView(actions: Actions) {
 			)
 			.join("");
 		return `<section class="people"><div class="floor-banner">${lift}<span>Duty roster</span><button data-floor="private-office">My office ↗</button></div>
+ ${staff.remembered ? `<p class="callback">${candidates[staff.remembered].name} remembers the last shift. Their stamp bonus is doubled, even without On the Job.</p>` : ""}
+ ${staff.trainee ? `<p class="callback">${candidates[staff.trainee].name} will keep counter training next shift.</p>` : ""}
  <div class="badges">${profiles}</div>
  <section class="folder"><h3>${person.name} · ${person.title}</h3><p>${person.bio}</p>
  <p class="wish">${staff.fulfilled.includes(clerk) ? person.story : `“${person.wish}”`}</p>

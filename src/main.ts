@@ -19,7 +19,7 @@ import { editMail, newMailroom } from "./mailroom";
 import { coffeeGhost } from "./illustrations";
 import { newCollection, posters } from "./posters";
 import { newStaff } from "./personnel";
-import { play, pauseEffects } from "./audio";
+import { playRoom, play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
@@ -391,8 +391,8 @@ const render = mount({
 			text: "Precedent reused after reviewing its consequences.",
 		});
 	},
-	ui() {
-		if (active && state.sound) play("ui");
+	ui(room) {
+		if (active && state.sound) playRoom(room ?? "");
 	},
 });
 const focused = () => !document.hidden && document.hasFocus();

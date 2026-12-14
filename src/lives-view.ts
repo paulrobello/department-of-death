@@ -28,10 +28,10 @@ export function livesView(actions: Actions) {
 			)
 			.join("");
 		const training = m.skills
-			.filter((s) => s.id.startsWith("N"))
+			.filter((s) => s.id.startsWith("N") || s.id === "P4")
 			.map(
 				(s) =>
-					`<article><strong>${s.name}</strong><p>${s.effect}</p>${s.id === "N3" ? "<small>Requires Previous Life + Duplicate Index</small>" : ""}<div class="buttons"><button data-life-buy="${s.id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : `${s.price} souls`}</button></div></article>`,
+					`<article><strong>${s.name}</strong><p>${s.effect}</p>${s.id === "P4" ? "<small>Requires On the Job and Previous Life.</small>" : ""}${s.id === "N3" ? "<small>Requires Previous Life + Duplicate Index</small>" : ""}<div class="buttons"><button data-life-buy="${s.id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : `${s.price} souls`}</button></div></article>`,
 			)
 			.join("");
 		return `<section class="lives"><div class="floor-banner"><button data-floor="elevator">↑ Elevator</button><span>New lives</span><button data-floor="chart">Org chart ↗</button></div>

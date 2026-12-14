@@ -70,7 +70,7 @@ function optimize(
 		score = -1;
 	function tryPost(team: Roster, index: number): void {
 		if (index === postIds.length) {
-			const b = bonuses(team, owned);
+			const b = bonuses(team, owned, staff.remembered);
 			const total = b[target] * 1000 + b.stamp + b.auto + b.appeal;
 			if (total > score) {
 				score = total;

@@ -2,6 +2,8 @@ import { lift } from "./cutaway";
 import { hostStrip } from "./hosts";
 import "./hosts.css";
 import type { Link } from "./linked";
+import { chartJumps, pendingWork, skillRoom } from "./wayfinding";
+import "./wayfinding.css";
 import { bindChart } from "./chart";
 import type { Actions, Feedback, Model, Skill } from "./contract";
 import { icon, portrait, surprise } from "./illustrations";
@@ -125,6 +127,7 @@ const symbols: Record<string, string> = {
 	R1: "filing",
 	R2: "copies",
 	R3: "megaphone",
+	P4: "vortex",
 	P1: "stamp",
 	P2: "ghosts",
 	P3: "office",
@@ -201,6 +204,7 @@ function plot(id: string): [number, number] {
 	if (id === "R1") return [-1, 1];
 	if (id === "R2") return [-1, 2];
 	if (id === "R3") return [-1, 0];
+	if (id === "P4") return [7, 0];
 	if (id === "P1") return [7, 1];
 	if (id === "P2") return [7, 3];
 	if (id === "P3") return [7, 2];
@@ -284,13 +288,15 @@ function tree(
 					[x, y] = position(skill.id);
 				const highlight = path.includes(skill.id) && path.includes(id);
 				const d =
-					id === "A2" && skill.id === "P3"
-						? "M250 350V302H690V250H750"
-						: id === "B2" || (id === "B3" && skill.id === "F6")
-							? id === "B2"
-								? "M250 250v-46h200v46"
-								: "M350 250h20V86h180V50"
-							: `M${a * 100 + 50} ${b * 100 + 50} L${x * 100 + 50} ${y * 100 + 50}`;
+					id === "N1" && skill.id === "P4"
+						? `M${a * 100 + 50} 150V96H699V50H750`
+						: id === "A2" && skill.id === "P3"
+							? "M250 350V302H690V250H750"
+							: id === "B2" || (id === "B3" && skill.id === "F6")
+								? id === "B2"
+									? "M250 250v-46h200v46"
+									: "M350 250h20V86h180V50"
+								: `M${a * 100 + 50} ${b * 100 + 50} L${x * 100 + 50} ${y * 100 + 50}`;
 				return `<path d="${d}" stroke="${highlight ? "#bd3021" : "#151512"}"/>`;
 			}),
 		)
@@ -422,6 +428,28 @@ export function mount(
 	let linked: Link | null = null;
 	let linkOrigin = "";
 	let archiveEnd = 0;
+	const positions = new Map<string, number>();
+	let chartReturn = "",
+		chartOrigin = "",
+		stopChart: (() => void) | undefined;
+	function focusSkill(id: string): void {
+		const node = get("contents").querySelector<HTMLButtonElement>(
+			`.map [data-skill="${id}"]`,
+		);
+		if (!node) return;
+		node.dataset.chartEntry = "";
+		node.focus({ preventScroll: true });
+		delete node.dataset.chartEntry;
+	}
+	function inspectSkill(id: string): void {
+		if (!model.skills.some((s) => s.id === id)) return;
+		tapped = "";
+		preview = id;
+		goalChoice = id;
+		chart();
+		focusSkill(id);
+	}
+
 	let manualMusicCue: "automatic" | import("./music").MusicCue = "automatic";
 	let selected = "S",
 		deskChoice = "",
@@ -453,15 +481,17 @@ export function mount(
 		};
 	}
 	function order(s: Skill, full = false): string {
+		const room = skillRoom(s.id);
 		const rates =
 			s.level < s.maxLevel && s.preview !== s.effect && (full || s.available)
 				? ` · ${s.available ? "" : "With prerequisites "}${s.preview}`
 				: "";
 		return `<div class="request">
       <h3>${s.name}</h3>
+ ${full ? `<button class="visit-room" data-visit="${room.id}" data-target="${s.id}">${room.name} ↗</button>` : ""}
       <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}${tapped === s.id && s.affordable ? " · Tap again to buy" : ""}</p>
       <p>${s.effect}${rates}</p>
-      <small>${s.id.startsWith("Z") && !model.temporal.active ? "Inspect the time ledger · " : ""}${s.id.startsWith("G") && !model.entropy.active ? "Inspect the machinery · " : ""}${s.id.startsWith("O") && !model.parallel.active ? "Draft an alternate roster · " : ""}${s.id.startsWith("V") && !model.press.active ? "Publish a statement · " : ""}${s.id.startsWith("W") && !model.heaven.active ? "Welcome residents · " : ""}${s.id.startsWith("I") && !model.it.active ? "Connect a rule on Floor 10 · " : ""}${s.id.startsWith("Y") && !activeLegal(model.legal) ? "Seal a class on Floor 9 · " : ""}${s.id.startsWith("K") && !model.accounting.filed ? "File a budget on Floor 8 · " : ""}${s.id.startsWith("D") && !model.audit.active ? "Answer a Divine Audit finding · " : ""}${s.id.startsWith("E") && !model.executive.active ? "Sign a policy on Floor 7 · " : ""}${s.id.startsWith("T") && !model.maintenance.active ? "Restore the B2 demonstration · " : ""}${s.id.startsWith("Q") && !model.hell.active ? "Route a group in Hell · " : ""}${s.id.startsWith("N") && !model.lives.active ? "Release a soul on Floor 5 · " : ""}${s.id.startsWith("X") && !model.field.active ? "Dispatch your first team · " : ""}${s.id.startsWith("R") && !model.records.active ? "Link two Records exhibits · " : ""}${s.id.startsWith("L") && !model.mail.live ? "File a Mailroom route · " : ""}${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
+      <small>${s.id.startsWith("Z") && !model.temporal.active ? "Inspect the time ledger · " : ""}${s.id.startsWith("G") && !model.entropy.active ? "Inspect the machinery · " : ""}${s.id.startsWith("O") && !model.parallel.active ? "Draft an alternate roster · " : ""}${s.id.startsWith("V") && !model.press.active ? "Publish a statement · " : ""}${s.id.startsWith("W") && !model.heaven.active ? "Welcome residents · " : ""}${s.id.startsWith("I") && !model.it.active ? "Connect a rule on Floor 10 · " : ""}${s.id.startsWith("Y") && !activeLegal(model.legal) ? "Seal a class on Floor 9 · " : ""}${s.id.startsWith("K") && !model.accounting.filed ? "File a budget on Floor 8 · " : ""}${s.id.startsWith("D") && !model.audit.active ? "Answer a Divine Audit finding · " : ""}${s.id.startsWith("E") && !model.executive.active ? "Sign a policy on Floor 7 · " : ""}${s.id.startsWith("T") && !model.maintenance.active ? "Restore the B2 demonstration · " : ""}${s.id.startsWith("Q") && !model.hell.active ? "Route a group in Hell · " : ""}${s.id.startsWith("N") && !model.lives.active ? "Release a soul on Floor 5 · " : ""}${s.id.startsWith("X") && !model.field.active ? "Dispatch your first team · " : ""}${s.id.startsWith("R") && !model.records.active ? "Link two Records exhibits · " : ""}${s.id.startsWith("L") && !model.mail.live ? "File a Mailroom route · " : ""}${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${full ? s.requires.map((id) => `<button class="prerequisite" data-inspect="${id}">${skill(id).name}</button>`).join(" + ") : names(s.requires)}` : "No prerequisites"}</small>
     </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
@@ -514,7 +544,9 @@ export function mount(
 				...["C1", "C2", "J1"].filter((id) => id !== selected),
 				"B1",
 			);
-		if (selected.startsWith("P"))
+		if (selected === "P4")
+			ids.splice(0, 7, "S", "P1", "P4", "N1", "P2", "P3", "A1");
+		else if (selected.startsWith("P"))
 			ids.splice(
 				0,
 				7,
@@ -561,7 +593,13 @@ export function mount(
 		const target = pinned ? skill(pinned) : null;
 		const route = target?.path || [];
 		const pane = get("contents");
-		if (!pane.querySelector(".scroll")) bindChart(pane, get);
+		if (!pane.querySelector(".scroll")) {
+			stopChart?.();
+			stopChart = bindChart(pane, get);
+		}
+		get("chart-jumps").innerHTML =
+			chartJumps(model, preview || selected) +
+			(chartOrigin ? '<button id="return-room">Back</button>' : "");
 		get("review").innerHTML = order(skill(preview || selected), true);
 		const list = get("chart-route");
 		list.hidden = !target;
@@ -649,7 +687,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			return '<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff, posters and office rewards.</p><p>Sound and music settings stay. This cannot be undone.</p><p id="restart-error" role="alert" hidden>Could not save a new game. Your current game is unchanged.</p><div class="buttons"><button id="cancel-new-game">Keep playing</button><button class="danger" id="confirm-new-game">Erase and start over</button></div></div>';
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
       <p>Keep your archive, title, settings, packages, departments, staff, posters, casebook, Mailroom layouts, office, discoveries, expeditions, repairs, budgets, Legal dockets, press history, Heaven assignments and B4 evidence. Audit findings, endings and your first signed policy stay. Other policies expire. IT keeps its first rule and pending tickets. The second line and hold bonus clear. The time ledger clears and retired systems return to service. Alternate staffing drafts stay. Waiting tickets keep their time. Excess seats and tools are released. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
-      <p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
+      ${model.staff.trainee ? `<p>${candidates[model.staff.trainee].name} keeps double counter output next shift.</p>` : ""}<p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
       <p class="other-losses">You also lose gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
 			return `<div class="report">${offer}<div class="buttons"><button id="cancel">Keep playing</button><button class="danger" id="confirm">Confirm restructuring</button></div></div>`;
@@ -670,7 +708,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			["divine-audit", "18 · Divine Audit"],
 			["executive-suite", "19 · Executive Suite"],
 		] as const;
-		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div class="audio-settings">
+		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div id="pending-work">${pendingWork(model)}</div><div class="audio-settings">
     <div class="buttons"><button id="shift-sound"></button><button id="shift-music"></button></div>
     <label>Soundtrack <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><small id="audio-note">Sound is the master switch for music and effects.</small></div>
     <div class="buttons"><button id="uniform">Visor &amp; mug</button><button id="posters">Posters · ${posters[model.posters.hung].name}</button></div>${installEntry()}
@@ -821,13 +859,30 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		if (strip) {
 			const pane = get("contents");
 			const banner = pane.querySelector(".floor-banner");
-			if (banner) banner.insertAdjacentHTML("afterend", strip);
-			else pane.insertAdjacentHTML("afterbegin", strip);
+			const needsChart = !pane.querySelector('[data-floor="chart"]');
+			const needsLift = !pane.querySelector('[data-floor="elevator"]');
+			const shortcuts = `<div class="room-links"><span id="room-production"></span>${needsLift ? '<button data-floor="elevator">Elevator</button>' : ""}${needsChart ? '<button data-floor="chart">Org chart</button>' : ""}</div>`;
+			if (banner) banner.insertAdjacentHTML("afterend", strip + shortcuts);
+			else pane.insertAdjacentHTML("afterbegin", strip + shortcuts);
 		}
 		updateNumbers();
 	}
 	function open(name: string): void {
+		if (page && page !== "chart")
+			positions.set(page, get("contents").scrollTop);
+		if (page === "chart" && name !== "chart") {
+			stopChart?.();
+			stopChart = undefined;
+		}
 		const entries: Record<string, string> = {
+			personnel: "P1",
+			records: "R1",
+			appeals: "C1",
+			mailroom: "L1",
+			reincarnation: "N1",
+			"field-operations": "X1",
+			maintenance: "T1",
+			hell: "Q1",
 			entropy: "G1",
 			temporal: "Z1",
 			parallel: "O1",
@@ -839,17 +894,31 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			"divine-audit": "D1",
 			"executive-suite": "E1",
 		};
-		const entry = name === "chart" ? (entries[page] ?? "") : "";
-		if (name === "parallel") offices.begin();
-		if (name === "executive-suite") suite.begin();
+		if (name === "chart" && page !== "chart")
+			chartOrigin =
+				entries[page] ||
+				page === "private-office" ||
+				page === "unlisted" ||
+				page === "leads"
+					? page
+					: "";
+		const entry =
+			name === "chart"
+				? chartReturn || entries[page] || pinned || selected
+				: "";
+		if (name === "chart") chartReturn = "";
+		const returning = page === "chart" && name === chartOrigin;
+		if (!returning && name === "parallel") offices.begin();
+		if (!returning && name === "executive-suite") suite.begin();
 		tapped = "";
 		preview = entry;
 		goalChoice = "";
 		actions.release();
 		page = name;
-		if (page === "mailroom") mail.begin();
+		if (!returning && page === "mailroom") mail.begin();
 		if (page === "uniform") uniform = { ...model.uniform };
-		if (page === "private-office" || page === "personnel") people.begin(model);
+		if (!returning && (page === "private-office" || page === "personnel"))
+			people.begin(model);
 		if (manualMusicCue === "automatic")
 			actions.musicCue(
 				name === "divine-audit" ||
@@ -922,17 +991,11 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		text("heading", titles[name] ?? "Shift report");
 		refresh();
 		if (!dialog.open) dialog.showModal();
-		if (entry) {
-			const node = get("contents").querySelector<HTMLButtonElement>(
-				`.map [data-skill="${entry}"]`,
-			);
-			if (node) {
-				node.dataset.chartEntry = "";
-				node.focus({ preventScroll: true });
-				delete node.dataset.chartEntry;
-			}
-		}
-		get("contents").scrollTop = 0;
+		if (entry) focusSkill(entry);
+		get("contents").scrollTop =
+			entries[name] || name === "private-office" || name === "elevator"
+				? (positions.get(name) ?? 0)
+				: 0;
 	}
 	function audioButtons(prefix: string): void {
 		text(`${prefix}sound`, model.sound ? "Sound on" : "Sound off");
@@ -950,6 +1013,11 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			text("hold-status", holdStatus(model));
 		if (page === "hell") waiting.tick(model);
 		if (page === "field-operations") annex.tick(model);
+		if (document.getElementById("room-production"))
+			text(
+				"room-production",
+				`+${short(model.manual)} / stamp · +${short(model.auto)} / sec`,
+			);
 		const wallet = Math.floor(model.wallet);
 		const equip = document.querySelector<HTMLButtonElement>("#equip");
 		if (equip) equip.disabled = wallet < Number(equip.dataset.cost);
@@ -1006,6 +1074,8 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			preview = goalChoice = pinned = signature = lastCase = "";
 			manualMusicCue = "automatic";
 			archiveEnd = 0;
+			positions.clear();
+			chartReturn = chartOrigin = "";
 			noticeTimer?.cancel();
 			get("notice").hidden = true;
 			get("feedback").replaceChildren();
@@ -1159,6 +1229,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			model.maintenance.active,
 			model.maintenance.elevator,
 			model.hell.active,
+			page === "shift" && model.hell.windows.includes(0),
 			model.mystery.reading,
 			model.field.active,
 			model.lives.active,
@@ -1180,6 +1251,8 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 						.map((id) => Number(model.wallet >= posters[id].price))
 						.join("")
 				: "",
+			model.staff.remembered,
+			model.staff.trainee,
 			model.staff.active,
 			model.staff.hired.join(),
 			Object.entries(model.staff.posts).join(),
@@ -1228,7 +1301,11 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			actions.musicCue(
 				manualMusicCue === "automatic" ? "desk" : manualMusicCue,
 			);
-			if (dialog.classList.contains("chart")) get("contents").replaceChildren();
+			if (dialog.classList.contains("chart")) {
+				stopChart?.();
+				stopChart = undefined;
+				get("contents").replaceChildren();
+			} else if (page) positions.set(page, get("contents").scrollTop);
 			page = "";
 			preview = "";
 		}
@@ -1267,8 +1344,8 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		if (event.target instanceof Element && event.target.closest(".node"))
 			event.preventDefault();
 	});
-	app.addEventListener("pointerover", (event) => {
-		if (event.pointerType !== "touch") inspect(event);
+	app.addEventListener("pointermove", (event) => {
+		if (event.pointerType !== "touch" && !event.buttons) inspect(event);
 	});
 	get("app").addEventListener("focusin", inspect);
 	get("contents").addEventListener("pointerout", (event) => {
@@ -1339,7 +1416,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			((page === "personnel" || page === "private-office") &&
 				people.click(button, model))
 		) {
-			actions.ui();
+			actions.ui(page);
 			refresh();
 			const focus = Array.from(get("contents").querySelectorAll("button")).find(
 				(b) =>
@@ -1411,6 +1488,20 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 				?.focus({ preventScroll: true });
 			return;
 		}
+		if (button.dataset.inspect) {
+			inspectSkill(button.dataset.inspect);
+			return;
+		}
+		if (button.dataset.visit) {
+			chartReturn = pinned || button.dataset.target || selected;
+			if (button.dataset.visit === "intake") dialog.close();
+			else open(button.dataset.visit);
+			return;
+		}
+		if (button.id === "return-room" && chartOrigin) {
+			open(chartOrigin);
+			return;
+		}
 		if (button.id === "file-path" && pinned) {
 			actions.buyPath(pinned);
 			return;
@@ -1452,7 +1543,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			actions.buy(id);
 			return;
 		}
-		actions.ui();
+		actions.ui(button.dataset.floor ?? page);
 		if (id) {
 			if (button.classList.contains("node")) {
 				showPreview(button);
@@ -1464,10 +1555,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			selected = id;
 			centered = true;
 			renderMini();
-			chart();
-			dialog
-				.querySelector<HTMLButtonElement>(`.node[data-skill="${id}"]`)
-				?.focus({ preventScroll: true });
+			inspectSkill(id);
 			return;
 		}
 		if (pin) {
@@ -1604,6 +1692,13 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		if (appealBuy) actions.buy(appealBuy);
 	});
 	get("app").addEventListener("change", (event) => {
+		if (
+			event.target instanceof HTMLSelectElement &&
+			event.target.id === "jump-skill"
+		) {
+			inspectSkill(event.target.value);
+			return;
+		}
 		if (
 			!(event.target instanceof HTMLSelectElement) ||
 			event.target.id !== "music-room"

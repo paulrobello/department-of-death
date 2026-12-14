@@ -1,10 +1,10 @@
 export function bindChart(
 	pane: HTMLElement,
 	get: (id: string) => HTMLElement,
-): void {
+): () => void {
 	pane.innerHTML = `<div id="review"></div><p id="chart-route" class="route-list" hidden></p>
 		<div id="chart-tools" class="chart-tools">
-			<span>Drag to pan<span class="wheel-hint"> · Scroll to zoom</span></span>
+			<div id="chart-jumps"></div>
 			<div class="buttons">
 				<button data-zoom="out" aria-label="Zoom out">−</button>
 				<button id="chart-scale" data-zoom="reset" title="Reset view" aria-label="Reset view to 100%">100%</button>
@@ -132,6 +132,10 @@ export function bindChart(
 			!event.target.matches(":focus-visible, [data-chart-entry]")
 		)
 			return;
+		if (event.target.dataset.chartEntry !== undefined && scale < 1) {
+			scale = 1;
+			paint();
+		}
 		const node = event.target.getBoundingClientRect(),
 			area = frame.getBoundingClientRect();
 		if (node.left < area.left || node.right > area.right)
@@ -147,7 +151,5 @@ export function bindChart(
 		paint();
 	});
 	resize.observe(frame);
-	pane
-		.closest("dialog")
-		?.addEventListener("close", () => resize.disconnect(), { once: true });
+	return () => resize.disconnect();
 }

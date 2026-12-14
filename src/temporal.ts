@@ -14,6 +14,7 @@ export interface Temporal {
 	locked: number | null;
 	armed: boolean;
 	used: boolean;
+	ever?: boolean;
 }
 
 export const temporalSkills: {
@@ -143,9 +144,10 @@ export function collectTime(t: Temporal): number {
 	if (!n) return 0;
 	t.armed = false;
 	t.used = true;
+	t.ever = true;
 	t.locked = null;
 	return n;
 }
 export function resetTime(t: Temporal): void {
-	Object.assign(t, newTemporal(), { active: t.active });
+	Object.assign(t, newTemporal(), { active: t.active, ever: t.ever || t.used });
 }

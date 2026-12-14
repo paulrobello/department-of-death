@@ -80,11 +80,16 @@ export const trophies = {
 	seal: ["Status quo wax seal", "Preserve the department"],
 	bell: ["Relief bell", "Reform the department"],
 	lantern: ["Public lantern", "Disclose the department"],
+	pet: ["Halo cat", "Discover three Reincarnation outcomes"],
+	relic: ["Cursed hourglass", "Collect a Temporal Affairs bonus"],
+	painting: ["Executive goose portrait", "Publish three editions"],
 } as const;
 export type Trophy = keyof typeof trophies;
 export type Shelf = (Trophy | null)[];
 export interface Staff {
 	active: boolean;
+	remembered?: Clerk;
+	trainee?: Clerk;
 	hired: Clerk[];
 	posts: Partial<Record<Post, Clerk>>;
 	fulfilled: Clerk[];
@@ -137,11 +142,16 @@ export function move(
 	if (post) next[post] = clerk;
 	return next;
 }
-export function bonuses(team: Staff["posts"], owned: string[]) {
+export function bonuses(
+	team: Staff["posts"],
+	owned: string[],
+	remembered?: Clerk,
+) {
 	const full = owned.includes("P3") && team.stamp && team.auto && team.appeal;
 	return {
 		stamp: team.stamp
-			? candidates[team.stamp].stamp * (owned.includes("P1") ? 2 : 1)
+			? candidates[team.stamp].stamp *
+				(owned.includes("P1") || remembered === team.stamp ? 2 : 1)
 			: 0,
 		auto:
 			(team.auto

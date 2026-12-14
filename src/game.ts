@@ -355,7 +355,7 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 		(1 + bonus("A6", 2, 1)) *
 		multiplier;
 	const budget = budgetBonus(s.accounting.filed, s.owned);
-	const staff = bonuses(s.staff.posts, s.owned);
+	const staff = bonuses(s.staff.posts, s.owned, s.staff.remembered);
 	const extra =
 		reclaimed.stamp +
 		budget.stamp +
@@ -487,6 +487,8 @@ export function stamp(s: State, direct = true) {
 	const regular = !s.returning && !d.pending?.ready;
 	if (s.returning) {
 		const life = s.returning;
+		if (s.owned.includes("P4") && s.staff.posts.stamp)
+			s.staff.trainee = s.staff.posts.stamp;
 		let file = s.returns.files.findIndex(
 			(entry) =>
 				entry.name === life.name &&
@@ -592,7 +594,16 @@ const recordSkills = [
 		effect: "Cite each solved case once for a special Appeals ruling.",
 	},
 ];
+const previousTraining = {
+	id: "P4",
+	name: "Previously Owned Souls",
+	price: 1600,
+	requires: ["P1", "N1"],
+	effect:
+		"Stamp a returning soul with a counter clerk to carry their double stamp bonus into the next shift. Only the latest clerk qualifies.",
+};
 const allSkills = [
+	previousTraining,
 	...lifeSkills,
 	...temporalSkills,
 	...parallelSkills,
@@ -644,6 +655,10 @@ function offer(s: State, node: (typeof catalog)[number]) {
 		(!recordSkills.includes(node) ||
 			(s.departments.includes("Records") && s.records.active)) &&
 		(!mailSkills.includes(node) || (s.highest >= 2 && !!s.mail.live)) &&
+		(node !== previousTraining ||
+			(s.departments.includes("Personnel") &&
+				s.staff.active &&
+				s.lives.active)) &&
 		(!personnelSkills.includes(node) ||
 			(s.departments.includes("Personnel") && s.staff.active)) &&
 		(!appealSkills.includes(node) ||
@@ -686,7 +701,8 @@ export function skills(s: State): Skill[] {
 	const before = rates(s);
 	const visible = [...(s.highest >= 1 ? juniorSkills : catalog)];
 	const hasStaff = s.departments.includes("Personnel");
-	if (hasStaff) visible.push(...personnelSkills, ...parallelSkills);
+	if (hasStaff)
+		visible.push(...personnelSkills, previousTraining, ...parallelSkills);
 	if (s.departments.includes("Records"))
 		visible.push(...(s.highest ? recordSkills : recordSkills.slice(0, 2)));
 	if (s.highest >= 2)
@@ -975,6 +991,10 @@ export function assign(s: State, clerk: Clerk, post: Post | null): boolean {
 }
 function earned(s: State): Trophy[] {
 	const items: Trophy[] = [];
+	if (s.lives.discoveries.length >= 3) items.push("pet");
+	if (s.temporal.ever || s.temporal.used) items.push("relic");
+	if (s.press.edition > 3 || (s.press.edition === 3 && s.press.last))
+		items.push("painting");
 	if (s.audit.commendations > 0) items.push("commendation");
 	for (const ending of s.executive.souvenirs)
 		items.push(resolutions[ending].souvenir);
@@ -1069,6 +1089,8 @@ export function reset(s: State): boolean {
 		...(s.appealEarned ? { appeals: s.appealEarned } : {}),
 	};
 	s.executive.signed = s.executive.signed.slice(0, 1);
+	s.staff.remembered = s.staff.trainee;
+	delete s.staff.trainee;
 	resetTime(s.temporal);
 	s.entropy.draft = [];
 	s.entropy.retired = [];
