@@ -5,6 +5,7 @@ import { gallery, hangPoster } from "./poster-view";
 import { posters, posterIds, type Poster } from "./posters";
 import { applyUniform, uniformForm, type Uniform } from "./uniform";
 import { mailView } from "./mail-view";
+import { recordsPage } from "./records-view";
 import { peopleView } from "./people-view";
 import { candidates } from "./personnel";
 import { installEntry } from "./install";
@@ -38,6 +39,9 @@ const symbols: Record<string, string> = {
 	L1: "filing",
 	L2: "belt",
 	L3: "ghosts",
+	R1: "filing",
+	R2: "copies",
+	R3: "megaphone",
 	P1: "stamp",
 	P2: "ghosts",
 	P3: "office",
@@ -111,6 +115,9 @@ function tile(
   </button>`;
 }
 function plot(id: string): [number, number] {
+	if (id === "R1") return [-1, 1];
+	if (id === "R2") return [-1, 2];
+	if (id === "R3") return [-1, 0];
 	if (id === "P1") return [7, 1];
 	if (id === "P2") return [7, 3];
 	if (id === "P3") return [7, 2];
@@ -139,9 +146,10 @@ function tree(
 	path: string[],
 ): string {
 	const personnel = skills.some((s) => s.id === "P1");
+	const records = Number(skills.some((s) => s.id === "R1"));
 	const columns =
 		7 + Number(personnel) + Number(skills.some((s) => s.id === "L1"));
-	map.style.setProperty("--columns", String(columns));
+	map.style.setProperty("--columns", String(columns + records));
 	const position = (id: string): [number, number] =>
 		id.startsWith("L")
 			? [columns - 1, id === "L2" ? 1 : id === "L1" ? 2 : 3]
@@ -164,10 +172,10 @@ function tree(
 			}),
 		)
 		.join("");
-	return `<svg viewBox="0 0 ${columns * 100} 500" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">${edges}</svg>${skills
+	return `<svg viewBox="${-100 * records} 0 ${(columns + records) * 100} 500" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">${edges}</svg>${skills
 		.map((s) => {
 			const [x, y] = position(s.id);
-			return `<div style="grid-area:${y + 1}/${x + 1}">${tile(s, selected, path, true)}</div>`;
+			return `<div style="grid-area:${y + 1}/${x + 1 + records}">${tile(s, selected, path, true)}</div>`;
 		})
 		.join("")}`;
 }
@@ -314,7 +322,7 @@ export function mount(
       <h3>${s.name}</h3>
       <p class="terms${s.affordable ? " ready" : ""}">${terms(s)}${tapped === s.id && s.affordable ? " · Tap again to buy" : ""}</p>
       <p>${s.effect}${rates}</p>
-      <small>${s.id.startsWith("L") && !model.mail.live ? "File a Mailroom route · " : ""}${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
+      <small>${s.id.startsWith("R") && !model.records.active ? "Link two Records exhibits · " : ""}${s.id.startsWith("L") && !model.mail.live ? "File a Mailroom route · " : ""}${s.id.startsWith("P") && !model.staff.active ? "Assign Mabel in Personnel · " : ""}${/^[CJ]/.test(s.id) && !model.appeals.history.length ? "Issue a ruling in Appeals · " : ""}${s.requires.length ? `Requires ${names(s.requires)}` : "No prerequisites"}</small>
     </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
@@ -378,6 +386,12 @@ export function mount(
 				...["P1", "P2", "P3"].filter((id) => id !== selected),
 				"B1",
 			);
+		if (selected.startsWith("R")) {
+			const related = ["R1", "R2", "R3", "C1", "C2", "M1", "A1", "B1"].filter(
+				(id) => id !== selected && model.skills.some((s) => s.id === id),
+			);
+			ids.splice(0, 7, "S", related[0], selected, ...related.slice(1, 5));
+		}
 		if (selected.startsWith("L")) {
 			const related = ["L1", "L2", "L3", "P2", "A2", "A1", "B1", "M1"].filter(
 				(id) => id !== selected && model.skills.some((s) => s.id === id),
@@ -472,18 +486,22 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		if (page === "archive") {
 			if (title === "Unpaid Intern" && model.gross < 1000)
 				return '<div class="records">The archive opens at 1,000 gross souls.</div>';
-			if (!archiveEnd) return '<div class="records">No forms filed yet.</div>';
+			const casebook = model.departments.includes("Records")
+				? '<button data-floor="records">Casebook</button>'
+				: "";
+			if (!archiveEnd)
+				return `<div class="records">No forms filed yet.<div class="buttons">${casebook}</div></div>`;
 			const from = Math.max(0, archiveEnd - 25);
 			const entries = Array.from({ length: archiveEnd - from }, (_, offset) => {
 				const c = model.archive.at(archiveEnd - offset - 1);
 				return `<article><div class="mugshot" aria-hidden="true">${portrait(c)}</div><div><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.cause)}</p><q>${escapeHtml(c.last)}</q></div></article>`;
 			});
-			return `<div class="records"><div class="buttons"><button id="newer" ${archiveEnd >= model.archive.length ? "disabled" : ""}>Newer</button><button id="older" ${from ? "" : "disabled"}>Older</button></div><p>Files ${fmt(from + 1)}–${fmt(archiveEnd)}</p>${entries.join("")}</div>`;
+			return `<div class="records"><div class="buttons">${casebook}<button id="newer" ${archiveEnd >= model.archive.length ? "disabled" : ""}>Newer</button><button id="older" ${from ? "" : "disabled"}>Older</button></div><p>Files ${fmt(from + 1)}–${fmt(archiveEnd)}</p>${entries.join("")}</div>`;
 		}
 		if (page === "new-game")
 			return '<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff, posters and office rewards.</p><p>Sound and music settings stay. This cannot be undone.</p><p id="restart-error" role="alert" hidden>Could not save a new game. Your current game is unchanged.</p><div class="buttons"><button id="cancel-new-game">Keep playing</button><button class="danger" id="confirm-new-game">Erase and start over</button></div></div>';
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
-      <p>Keep your archive, title, settings, packages, departments, staff, posters, Mailroom layouts and office. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
+      <p>Keep your archive, title, settings, packages, departments, staff, posters, casebook, Mailroom layouts and office. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
       <p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
       <p class="other-losses">You also lose gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
 		if (page === "confirm")
@@ -509,7 +527,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
     <div class="buttons"><button id="shift-sound"></button><button id="shift-music"></button></div>
     <label>Soundtrack <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><small id="audio-note">Sound is the master switch for music and effects.</small></div>
     <div class="buttons"><button id="uniform">Visor &amp; mug</button><button id="posters">Posters · ${posters[model.posters.hung].name}</button></div>${installEntry()}
-    ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic${lastShift.mail ? ` (including ${fmt(lastShift.mail)} Mailroom)` : ""}${lastShift.appeals ? ` · ${fmt(lastShift.appeals)} Appeals` : ""}</p>` : ""}
+    ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic${lastShift.mail ? ` (including ${fmt(lastShift.mail)} Mailroom)` : ""}${lastShift.records ? ` · ${price(lastShift.records)} Records` : ""}${lastShift.appeals ? ` · ${fmt(lastShift.appeals)} Appeals` : ""}</p>` : ""}
     ${
 			model.gross >= 50000 || packages || departments.length
 				? `${offer}${payout ? '<button id="reset">Review restructuring</button>' : ""}
@@ -523,7 +541,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		return `<div class="directory"><h3>Department directory</h3><p>Passenger lift · Capacity 8 souls</p>
  <button data-floor="appeals" ${a.unlocked ? "" : "disabled"}><b>4</b><strong>Appeals</strong><small>${a.unlocked ? (a.history.length ? "Hear next case" : "Issue your first ruling") : "Junior Reaper · 1,000 gross"}</small></button>
  <button data-floor="${model.departments.includes("Personnel") ? "personnel" : "shift"}"><b>3</b><strong>Personnel</strong><small>${model.departments.includes("Personnel") ? (model.staff.active ? "Manage staff" : "Assign Mabel") : "Shift · 1 Severance Package"}</small></button>
- <div><b>2</b><strong>Records</strong><small>Office under construction</small></div>
+ <button data-floor="${model.departments.includes("Records") ? "records" : "shift"}"><b>2</b><strong>Records</strong><small>${model.departments.includes("Records") ? `Casebook · ${model.records.solved}/3` : "Shift · 1 Severance Package"}</small></button>
  <button data-floor="intake"><b>1</b><strong>Intake</strong><small>Return to desk</small></button>
  <button data-floor="mailroom" ${model.skills.some((s) => s.id === "L1") ? "" : "disabled"}><b>B1</b><strong>Mailroom</strong><small>${model.mail.live ? `+${fmt(model.mailRate)} souls/sec` : model.skills.some((s) => s.id === "L1") ? "Connect the chute" : "Senior Reaper · 10,000 gross"}</small></button>
  <button data-floor="private-office" ${a.unlocked ? "" : "disabled"}><b>★</b><strong>Private office</strong><small>${a.unlocked ? `${model.trophies.length} collectibles` : "Junior Reaper · 1,000 gross"}</small></button>
@@ -555,7 +573,12 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
  <div class="buttons"><button data-appeal-action="set-aside">Set aside</button>
  ${a.precedentBinder && a.precedent ? `<button data-appeal-action="reuse" data-testid="reuse">Apply precedent · ${escapeHtml(a.precedent)}</button>` : ""}</div></article>
  <section class="appeal-skills"><h3>Appeals requisitions · ${a.history.length ? "Shared soul balance" : "Issue a ruling to unlock"}</h3>
- ${["C1", "C2", "J1"]
+ ${[
+		"C1",
+		"C2",
+		"J1",
+		...(model.skills.some((s) => s.id === "R3") ? ["R3"] : []),
+ ]
 		.map((id) => {
 			const s = skill(id);
 			return `<article><strong>${s.name}</strong><p>${s.effect}</p>${s.requires.length ? `<small>Requires ${names(s.requires)}</small>` : ""}<div class="buttons"><button data-appeal-buy="${id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : s.affordable ? `Buy · ${fmt(s.price)}` : `${fmt(s.price)} souls`}</button></div></article>`;
@@ -565,7 +588,9 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 	}
 	function refresh(): void {
 		if (!page) return;
-		if (page === "mailroom") get("contents").innerHTML = mail.render(model);
+		if (page === "records") get("contents").innerHTML = recordsPage(model);
+		else if (page === "mailroom")
+			get("contents").innerHTML = mail.render(model);
 		else if (page === "uniform")
 			get("contents").innerHTML = uniformForm(uniform);
 		else if (page === "posters") get("contents").innerHTML = gallery(model);
@@ -600,7 +625,8 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		if (page === "private-office" || page === "personnel") people.begin(model);
 		if (manualMusicCue === "automatic")
 			actions.musicCue(
-				name === "mailroom" ||
+				name === "records" ||
+					name === "mailroom" ||
 					name === "personnel" ||
 					name === "private-office" ||
 					name === "appeals" ||
@@ -612,32 +638,34 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 							? "chart"
 							: "desk",
 			);
-		dialog.className = name;
+		dialog.className = name === "records" ? "investigation-room" : name;
 		text(
 			"heading",
-			name === "mailroom"
-				? "Mailroom · B1"
-				: name === "uniform"
-					? "Visor & mug"
-					: name === "posters"
-						? "Motivational posters"
-						: name === "new-game"
-							? "New game"
-							: name === "personnel"
-								? "Personnel · Floor 3"
-								: name === "private-office"
-									? "Private office"
-									: name === "chart"
-										? model.appeals.unlocked
-											? "Department · Org chart"
-											: "Intake · Org chart"
-										: name === "archive"
-											? "Case archive"
-											: name === "appeals"
-												? "Appeals · Floor 4"
-												: name === "elevator"
-													? "Elevator"
-													: "Shift report",
+			name === "records"
+				? "Records · Floor 2"
+				: name === "mailroom"
+					? "Mailroom · B1"
+					: name === "uniform"
+						? "Visor & mug"
+						: name === "posters"
+							? "Motivational posters"
+							: name === "new-game"
+								? "New game"
+								: name === "personnel"
+									? "Personnel · Floor 3"
+									: name === "private-office"
+										? "Private office"
+										: name === "chart"
+											? model.appeals.unlocked
+												? "Department · Org chart"
+												: "Intake · Org chart"
+											: name === "archive"
+												? "Case archive"
+												: name === "appeals"
+													? "Appeals · Floor 4"
+													: name === "elevator"
+														? "Elevator"
+														: "Shift report",
 		);
 		refresh();
 		if (!dialog.open) dialog.showModal();
@@ -685,7 +713,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			);
 			text(
 				"income",
-				`This shift · ${price(model.manualEarned)} manual and ${price(model.autoEarned)} automatic${model.mailEarned ? ` (including ${price(model.mailEarned)} Mailroom)` : ""}${model.appealEarned ? ` · ${price(model.appealEarned)} Appeals` : ""}`,
+				`This shift · ${price(model.manualEarned)} manual and ${price(model.autoEarned)} automatic${model.mailEarned ? ` (including ${price(model.mailEarned)} Mailroom)` : ""}${model.recordsEarned ? ` · ${price(model.recordsEarned)} Records` : ""}${model.appealEarned ? ` · ${price(model.appealEarned)} Appeals` : ""}`,
 			);
 		}
 	}
@@ -758,7 +786,8 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		}
 		const amount =
 			(model.stamps % 5 === 4 ? model.fifth : model.manual) +
-			(model.appeals.amended ? model.manual : 0);
+			(model.appeals.amended ? model.manual : 0) +
+			model.batchBonus * model.manual;
 		const label = `+${fmt(amount)} soul${amount === 1 ? "" : "s"}`;
 		text("earn", label);
 		get("earn").style.fontSize =
@@ -813,6 +842,13 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			model.packages,
 			model.payout,
 			model.departments.join(),
+			model.records.solved,
+			model.records.review,
+			model.records.linked.join(),
+			model.records.selected,
+			model.records.feedback,
+			model.records.hint,
+			model.records.cited,
 			model.mailRate,
 			model.cover,
 			model.posters.hung,
@@ -1049,6 +1085,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 						: Math.min(model.archive.length, archiveEnd + 25);
 				open("archive");
 				break;
+			case "archive-from-records":
 			case "archive":
 				archiveEnd = model.archive.length;
 				open("archive");
@@ -1116,6 +1153,32 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 				break;
 		}
 		if (button.classList.contains("referral-info")) button.focus();
+		if (button.dataset.exhibit !== undefined) {
+			actions.investigate("link", Number(button.dataset.exhibit));
+			const pane = get("contents");
+			const next =
+				pane.querySelector<HTMLElement>(".verdict") ??
+				pane.querySelector<HTMLElement>(".evidence-status");
+			next?.scrollIntoView({ block: "nearest" });
+			pane
+				.querySelector<HTMLButtonElement>(
+					`[data-exhibit="${button.dataset.exhibit}"]:enabled`,
+				)
+				?.focus({ preventScroll: true });
+		}
+		if (button.dataset.conclusion !== undefined) {
+			actions.investigate("conclude", Number(button.dataset.conclusion));
+			get("contents").scrollTop = 0;
+		}
+		if (button.id === "case-hint") {
+			actions.investigate("hint", 0);
+			get("case-hint").focus({ preventScroll: true });
+		}
+		if (button.id === "next-file") {
+			actions.investigate("next", 0);
+			get("contents").scrollTop = 0;
+		}
+		if (button.dataset.recordBuy) actions.buy(button.dataset.recordBuy);
 		const floor = button.dataset.floor;
 		if (floor === "intake") dialog.close();
 		else if (floor) open(floor);

@@ -6,6 +6,8 @@ const mustard = "#e4ae32";
 function reward(id: string): string {
 	const common = `stroke="${ink}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
 	switch (id) {
+		case "ledger":
+			return `<g ${common} class="reward-ledger"><path d="M10 5h41v43H10Z" fill="#fff2bc"/><path d="M8 4h40v39H8Z" fill="#087169"/><path d="M15 4v39"/><path d="M21 11h21v13H21Z" fill="#ffdb62"/><path d="M26 17h11"/><path d="M30 36v16l5-4 5 4V36Z" fill="#bc3020"/></g>`;
 		case "stamp":
 			return `<g ${common} class="reward reward-stamp"><path fill="${mustard}" d="M23 31V19C7 0 57-5 48 16l-7 7v8h17l4 12H7l5-12Z"/><path fill="${mustard}" d="M7 43h55v6H7Z"/><path d="M28 16q5-9 13-7M18 39h25" fill="none" stroke="${paper}"/></g>`;
 		case "cookie":

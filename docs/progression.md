@@ -82,6 +82,18 @@ Junior Reaper unlocks the elevator. The first ruling opens Appeals purchases fro
 
 A referral waits behind the current certificate. Stamping the amendment earns an additional ordinary award and advances the fifth-stamp cycle once. Restructuring clears the three purchases but keeps activity, case history, pending referrals and archived amendments.
 
+## Records investigations
+
+One Severance Package opens Floor 2. The first matching evidence pair activates the tree. Saves that already owned Records retain access without paying again. The archive still opens at Junior Reaper independently. The board supplies its own exhibits, so an empty archive never blocks a case.
+
+Select two related cards to connect them. Link all required pairs and choose the conclusion supported by the evidence. Hints and retries are free. The three cases award 40, 65 and 90 souls once each. The first also unlocks the Vane ledger for the office. The last leaves an open lead for B4. Casebook findings, partial links, cited exhibits and the ledger survive restructuring. Training must be purchased again each shift.
+
+| Skill | Requires | Souls | Effect |
+| --- | --- | ---: | --- |
+| R1 · Evidence Locker | Active Records | 300 | +10 per Appeals ruling for each solved case |
+| R2 · Duplicate Index | Active Records | 600 | Each tenth stamp adds two ordinary stamp payouts without advancing the cycle twice |
+| R3 · Chain of Custody | R1 and Right of Reply | 900 | Cite the oldest unused finding in Appeals for a special ruling worth 250 before bonuses |
+
 ## Personnel and the private office
 
 Spend a Severance Package in Shift to open Floor 3. The existing ×2 Intake bonus applies immediately. Mabel is free. Give her a post to activate training, even at zero souls. Saves that owned Personnel before this update start with training active and no new assignments.

@@ -1,3 +1,4 @@
+import { newCasebook } from "./records";
 import { editMail, newMailroom } from "./mailroom";
 import { coffeeGhost } from "./illustrations";
 import { newCollection, posters } from "./posters";
@@ -6,6 +7,7 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	investigate,
 	buyPath,
 	invest,
 	applyMail,
@@ -91,6 +93,14 @@ function change(action: () => boolean, event: Feedback): void {
 	save();
 }
 const render = mount({
+	investigate(action, index) {
+		if (!active) return;
+		settle(state, Date.now(), false);
+		if (investigate(state, action, index)) {
+			draw();
+			save();
+		}
+	},
 	mailEdit(index, tool) {
 		if (!active || state.highest < 2) return;
 		if (editMail(state.mail, index, tool)) {
@@ -294,6 +304,10 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.records ??= newCasebook(
+						restored.departments.includes("Records"),
+					);
+					restored.recordsEarned ??= 0;
 					restored.funding ??= { stamp: 0, auto: 0 };
 					restored.uniform ??= state.uniform;
 					restored.mail ??= newMailroom();

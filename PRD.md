@@ -6,7 +6,7 @@ You start with a rubber stamp and a dead man who replied all. By the end, you ru
 
 [Current game](#1-current-game) · [Player journey](#2-player-journey) · [Economy](#3-one-wallet-for-the-entire-building) · [Skills](#4-the-org-chart) · [Floors](#5-the-building) · [Mystery](#6-the-office-and-the-mystery) · [Restructuring](#7-restructuring-and-continuity) · [Experience](#8-presentation-and-controls) · [Delivery](#9-release-plan) · [Verification](#10-acceptance-and-playtesting)
 
-Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
+Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, three Records investigations, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
 
 ## 1. Current game
 
@@ -20,7 +20,7 @@ Section 1 describes the original Intake baseline. The playable game now includes
 | Planning | Preview effects and prices, pan and zoom, fit the chart, pin a goal and see missing prerequisites. On touchscreens, tap to inspect and tap the selected node again to buy. A mouse click or Enter buys an eligible upgrade immediately. |
 | Earnings | Start at one soul per stamp. First upgrade costs ten. The desk rate combines automatic income with recent stamp payouts. Spending reduces the wallet only. |
 | Promotions | At 1,000 gross souls, Junior Reaper opens the archive. At 10,000, Senior Reaper gets a shift breakdown. At 50,000, Acting Supervisor previews restructuring. At 250,000, restructuring becomes available. |
-| Restructuring | Optional reset awards Severance Packages. Records and Personnel provide permanent Intake bonuses. Personnel also opens Floor 3. The Records investigation room is planned for P4. |
+| Restructuring | Optional reset awards Severance Packages. Records and Personnel provide permanent Intake bonuses. Personnel also opens Floor 3. Records opens the investigations board on Floor 2. |
 | Persistence | Browser-local save, single active tab, install prompt and guarded update reload. Launch requires a network connection. Progress runs only while the page is focused and visible. Returning or reloading grants no catch-up. |
 
 Keep the [current skill prices, formulas and inheritance rules](docs/progression.md) as the Intake reference. See [player controls](README.md#controls), [economy and reset logic](src/game.ts) and [save ownership](src/main.ts). The earlier four-region chart in the progression guide is a long-range concept. This PRD establishes the order of playable rooms.
@@ -83,7 +83,7 @@ A joint skill appears in each participating tree and once in the overall plan. I
 | Joint skill | Requires | What changes |
 | --- | --- | --- |
 | Return to Sender | Intake's Carbon Copies and Appeals' Right of Reply | A selected ruling can return to Intake with a new certificate and a one-time bonus. |
-| Chain of Custody | Records' Evidence Locker and Appeals' Expert Witness | An archived exhibit can unlock a fourth ruling in a related hearing. |
+| Chain of Custody | Records' Evidence Locker and Appeals' Right of Reply | A solved case adds a one-use exhibit ruling to an Appeals hearing. |
 | Union Break | Personnel's Relief Pool and Mailroom's Sorting Station | Mabel adds 10 souls per second while on call with both bins served. The approved route continues through repairs even without this upgrade. |
 | Carbon Reincarnation | Records' Duplicate Index and Reincarnation's Previous Life | A copied certificate can identify a new arrival as their own next of kin. |
 | Hazard Pay | Maintenance's Inspection Kit and Field Operations' Survey Team | A repaired tool reveals a safer expedition route. |
@@ -127,7 +127,7 @@ Keep the stamp in a predictable position. Preserve the satisfying impact, fifth-
 
 Investigate discrepancies using portraits, dates, causes, witnesses and archived forms. Pull exhibits onto a corkboard, connect two facts and propose a conclusion. Give a specific explanation for an invalid link. Hints should narrow the search without solving it automatically.
 
-A starter investigation presents two certificates for one death, signed by clerks a century apart. Solving it opens a case series and awards a displayable exhibit. Skill branches improve indexing, batch related paperwork or reveal associations. Supply authored evidence when the player's archive is small. Never depend on a rare random roll to advance a required lead.
+A starter investigation presents two certificates for one death, signed by the same doctor a century apart. Solving it opens a case series and awards a displayable exhibit. Skill branches improve indexing, batch related paperwork or reveal associations. Supply authored evidence when the player's archive is small. Never depend on a rare random roll to advance a required lead.
 
 ### 3 · Personnel
 
@@ -193,7 +193,7 @@ Later, **Temporal Affairs** can revisit a bounded slice of a shift, **Parallel O
 
 ## 6. The office and the mystery
 
-**Personal office.** The first version has a furnished office and three display spaces for five collectibles. Longer-term plans include upgrading the furniture and lighting. Place desks, animated pets, investigation trophies, cursed artifacts, paintings and windows overlooking the afterlife. Let the player preview, move, store and restore objects without loss. Gary has strong opinions about the executive bathroom. Decorations survive restructuring. They confer no required production benefit.
+**Personal office.** The first version has a furnished office and three display spaces for six collectibles. Longer-term plans include upgrading the furniture and lighting. Place desks, animated pets, investigation trophies, cursed artifacts, paintings and windows overlooking the afterlife. Let the player preview, move, store and restore objects without loss. Gary has strong opinions about the executive bathroom. Decorations survive restructuring. They confer no required production benefit.
 
 **Recurring cast.** Gary handles onboarding and increasingly implausible denials. Give each floor a recognizable host, a different comic voice and reactions to earlier decisions. Let dialogue be skipped and reread. Reuse the same person's identity across a certificate, hearing, assignment and later cameo.
 

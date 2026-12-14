@@ -38,7 +38,16 @@ import {
 	newMailroom,
 	type Mailroom,
 } from "./mailroom";
+import {
+	type Casebook,
+	conclude,
+	selectEvidence,
+	newCasebook,
+	investigations,
+} from "./records";
 export interface State {
+	records: Casebook;
+	recordsEarned: number;
 	funding: Record<Fund, number>;
 	mail: Mailroom;
 	mailEarned: number;
@@ -65,6 +74,8 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		records: newCasebook(),
+		recordsEarned: 0,
 		funding: { stamp: 0, auto: 0 },
 		mail: newMailroom(),
 		mailEarned: 0,
@@ -90,7 +101,7 @@ export function fresh(time: number): State {
 	};
 }
 export const gross = (s: State): number =>
-	s.manualEarned + s.autoEarned + s.appealEarned;
+	s.manualEarned + s.autoEarned + s.appealEarned + s.recordsEarned;
 const titles = [
 	"Unpaid Intern",
 	"Junior Reaper",
@@ -217,7 +228,7 @@ export function rates(s: State, mailRate = production(s).mailRate) {
 function credit(
 	s: State,
 	amount: number,
-	kind: "manualEarned" | "autoEarned" | "appealEarned",
+	kind: "manualEarned" | "autoEarned" | "appealEarned" | "recordsEarned",
 ): void {
 	s[kind] += amount;
 	s.wallet += amount;
@@ -241,12 +252,16 @@ export function settle(s: State, now: number, away: boolean): number {
 	credit(s, amount, "autoEarned");
 	return amount;
 }
+function indexBonus(s: State): number {
+	return s.owned.includes("R2") && (s.stamps + 1) % 10 === 0 ? 2 : 0;
+}
 export function stamp(s: State) {
+	const batch = indexBonus(s);
 	const { manual, fifth } = rates(s);
 	s.stamps++;
 	s.seen++;
 	const critical = s.stamps % 5 === 0 && fifth > manual;
-	let amount = critical ? fifth : manual;
+	let amount = (critical ? fifth : manual) + batch * manual;
 	const d = s.appeals;
 	if (d.pending?.ready) {
 		amount += manual;
@@ -303,13 +318,43 @@ const mailSkills = [
 		effect: "+10 souls/sec with both bins served and Mabel on call.",
 	},
 ];
-const allSkills = [...juniorSkills, ...personnelSkills, ...mailSkills];
+const recordSkills = [
+	{
+		id: "R1",
+		name: "Evidence Locker",
+		requires: [],
+		price: 300,
+		effect: "+10 souls per Appeals ruling for each solved case.",
+	},
+	{
+		id: "R2",
+		name: "Duplicate Index",
+		requires: [],
+		price: 600,
+		effect: "Every tenth stamp adds two ordinary payouts.",
+	},
+	{
+		id: "R3",
+		name: "Chain of Custody",
+		requires: ["R1", "C1"],
+		price: 900,
+		effect: "Cite each solved case once for a special Appeals ruling.",
+	},
+];
+const allSkills = [
+	...juniorSkills,
+	...personnelSkills,
+	...mailSkills,
+	...recordSkills,
+];
 const nodes = new Map(allSkills.map((n) => [n.id, n]));
 function offer(s: State, node: (typeof catalog)[number]) {
 	const owned = level(s, node.id);
 	const maxLevel = upgrades[node.id]?.[0] ?? 1;
 	const price = node.price * 5 ** Math.min(owned, maxLevel - 1);
 	const available =
+		(!recordSkills.includes(node) ||
+			(s.departments.includes("Records") && s.records.active)) &&
 		(!mailSkills.includes(node) || (s.highest >= 2 && !!s.mail.live)) &&
 		(!personnelSkills.includes(node) ||
 			(s.departments.includes("Personnel") && s.staff.active)) &&
@@ -354,6 +399,8 @@ export function skills(s: State): Skill[] {
 	const visible = [...(s.highest >= 1 ? juniorSkills : catalog)];
 	const hasStaff = s.departments.includes("Personnel");
 	if (hasStaff) visible.push(...personnelSkills);
+	if (s.departments.includes("Records"))
+		visible.push(...(s.highest ? recordSkills : recordSkills.slice(0, 2)));
 	if (s.highest >= 2)
 		visible.push(...(hasStaff ? mailSkills : mailSkills.slice(0, 2)));
 	return visible.map((node) => {
@@ -432,10 +479,55 @@ export function choosePoster(s: State, id: Poster): boolean {
 	s.posters.hung = id;
 	return true;
 }
+export function investigate(
+	s: State,
+	action: "link" | "hint" | "conclude" | "next",
+	index: number,
+): boolean {
+	if (!s.departments.includes("Records") || !investigations[s.records.solved])
+		return false;
+	const book = s.records;
+	if (action === "next") {
+		if (!book.review) return false;
+		book.review = false;
+		book.feedback = "Select two exhibits that belong together.";
+		return true;
+	}
+	if (book.review) return false;
+	if (action === "hint") book.hint = !book.hint;
+	else if (action === "link") selectEvidence(book, index);
+	else {
+		const amount = conclude(book, index);
+		if (amount) {
+			book.review = true;
+			credit(s, amount, "recordsEarned");
+		}
+	}
+	return true;
+}
 function hearing(s: State) {
-	const petition = petitionAt(s.appeals.next);
+	const original = petitionAt(s.appeals.next);
+	const proof = investigations[s.records.cited];
+	const petition =
+		s.owned.includes("R3") && s.records.cited < s.records.solved && proof
+			? {
+					...original,
+					evidence: [...original.evidence, `Records exhibit · ${proof.title}`],
+					outcomes: [
+						...original.outcomes,
+						{
+							id: "exhibit",
+							label: `Cite ${proof.title}`,
+							consequence:
+								"Reopen this file for clerical error. Uses this exhibit once.",
+							award: 250,
+						},
+					],
+				}
+			: original;
 	const extra =
 		bonuses(s.staff.posts, s.owned).appeal +
+		(s.owned.includes("R1") ? 10 * s.records.solved : 0) +
 		(s.posters.hung === "appeal" ? 25 : 0);
 	if (!extra) return petition;
 	return {
@@ -475,6 +567,7 @@ export function assign(s: State, clerk: Clerk, post: Post | null): boolean {
 function earned(s: State): Trophy[] {
 	const items: Trophy[] = [];
 	if (s.highest >= 1) items.push("stamp");
+	if (s.records.solved) items.push("ledger");
 	if (s.highest >= 2) items.push("clock");
 	if (s.appeals.history.some((r) => r.index === 0)) items.push("cookie");
 	if (s.staff.fulfilled.length) items.push("cup");
@@ -500,6 +593,7 @@ export function issueRuling(s: State, outcome: string): boolean {
 	const p = hearing(s);
 	const o = p.outcomes.find((item) => item.id === outcome);
 	if (!o) return false;
+	if (outcome === "exhibit") s.records.cited++;
 	d.history.push({ caseId: p.id, index: d.next, outcome, award: o.award });
 	credit(s, o.award, "appealEarned");
 	d.next = d.held ?? d.history.length;
@@ -548,10 +642,12 @@ export function reset(s: State): boolean {
 	s.lastShift = {
 		manual: s.manualEarned,
 		auto: s.autoEarned,
+		...(s.recordsEarned ? { records: s.recordsEarned } : {}),
 		...(s.mailEarned ? { mail: s.mailEarned } : {}),
 		...(s.appealEarned ? { appeals: s.appealEarned } : {}),
 	};
-	s.mailEarned =
+	s.recordsEarned =
+		s.mailEarned =
 		s.stamps =
 		s.wallet =
 		s.manualEarned =
@@ -590,6 +686,9 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		records: s.records,
+		recordsEarned: s.recordsEarned,
+		batchBonus: indexBonus(s),
 		...production(s),
 		mail: s.mail,
 		mailEarned: s.mailEarned,

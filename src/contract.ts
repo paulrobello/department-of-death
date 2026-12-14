@@ -28,7 +28,11 @@ export interface Skill {
 export type Department = "Records" | "Personnel";
 import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
+import type { Casebook } from "./records";
 export interface Model {
+	records: Casebook;
+	recordsEarned: number;
+	batchBonus: number;
 	funding: Record<Fund, number>;
 	mail: Mailroom;
 	mailRate: number;
@@ -64,6 +68,7 @@ export interface Model {
 		manual: number;
 		auto: number;
 		mail?: number;
+		records?: number;
 		appeals?: number;
 	} | null;
 	blocked: boolean; // another tab owns save
@@ -82,6 +87,10 @@ export interface Model {
 	};
 }
 export interface Actions {
+	investigate(
+		action: "link" | "hint" | "conclude" | "next",
+		index: number,
+	): void;
 	mailEdit(index: number, tool: Edit): void;
 	mailApply(): void;
 	press(): void; // immediate + hold

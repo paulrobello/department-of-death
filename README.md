@@ -40,7 +40,8 @@ The Department has a backlog that stretches through a giant mouth and disappears
 * **977,628 name combinations and 2,496 causes of death** after Harold’s opening case. Occasional animal guests file their own paperwork. Look up portraits and last words in the paged archive at 1,000 gross souls.
 * **Mailroom** opens on B1 at 10,000 gross souls. Fill the gap with a belt, test the route, then apply it. Route a second stream to the teal bin with a splitter. Four belts are included. Apply charges souls only for extra components, which you can reuse. The last working route keeps earning while you edit.
 * **Personnel** opens on Floor 3 after spending a Severance Package in Shift. Assign Mabel for free, hire specialists and preview each move before confirming. The first assignment opens training.
-* **Private office** opens at Junior Reaper. Earn five collectibles, pick three to display and save the arrangement. Staff and trophies survive restructuring.
+* **Records** opens on Floor 2 for one Severance Package. Connect evidence in three investigations, collect the Vane ledger and use your findings in Appeals.
+* **Private office** opens at Junior Reaper. Earn six collectibles, pick three to display and save the arrangement. Staff and trophies survive restructuring.
 * **Corporate restructuring** with permanent bonuses from Records and Personnel. Once both are open, reinvest spare packages in stamping or automation.
 * **An animated office** inspired by 1960s safety posters. Keep an eye on the coffee.
 

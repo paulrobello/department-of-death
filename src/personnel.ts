@@ -57,6 +57,7 @@ export const candidates = {
 } as const;
 export type Clerk = keyof typeof candidates;
 export const trophies = {
+	ledger: ["Vane ledger", "Solve The Double Death"],
 	stamp: ["Golden stamp", "Reach Junior Reaper"],
 	cookie: ["Fortune cookie", "Rule on Bernard’s appeal"],
 	clock: ["Overtime clock", "Reach Senior Reaper"],
