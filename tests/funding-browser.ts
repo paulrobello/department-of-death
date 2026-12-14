@@ -61,7 +61,7 @@ try {
 		await p.click("#close");
 		await p.click("#chart");
 		await p.click("[data-zoom=fit]");
-		const first = await p.locator(".map [data-skill=K1]").boundingBox();
+		const first = await p.locator(".map [data-skill=Y1]").boundingBox();
 		const far = await p.locator(".map [data-skill=E3]").boundingBox();
 		const viewport = await p.locator("#chart-frame").boundingBox();
 		assert.ok(
@@ -70,7 +70,7 @@ try {
 				first &&
 				first.x >= viewport.x - 1 &&
 				Math.abs(first.width - far.width) < 1 &&
-				far.width > (viewport.width / 17) * 0.84 &&
+				far.width > (viewport.width / 18) * 0.84 &&
 				far.x + far.width - first.x > viewport.width * 0.97 &&
 				far.x + far.width <= viewport.x + viewport.width + 1,
 		);

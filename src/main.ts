@@ -1,3 +1,4 @@
+import { newLegal } from "./legal";
 import { newAccounting } from "./accounting";
 import { newAudit } from "./audit";
 import { newExecutive } from "./executive";
@@ -15,6 +16,7 @@ import { play, pauseEffects } from "./audio";
 import type { Feedback } from "./contract";
 import {
 	buy,
+	fileClass,
 	fileBudget,
 	defend,
 	manage,
@@ -115,6 +117,9 @@ function floorAction(apply: () => void): void {
 	save();
 }
 const render = mount({
+	litigate(action) {
+		floorAction(() => fileClass(state, action));
+	},
 	budget(action) {
 		floorAction(() => fileBudget(state, action));
 	},
@@ -358,6 +363,8 @@ function start(): void {
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
+					restored.legal ??= newLegal();
+					restored.legalEarned ??= 0;
 					restored.accounting ??= newAccounting();
 					restored.accountingEarned ??= 0;
 					restored.audit ??= newAudit();

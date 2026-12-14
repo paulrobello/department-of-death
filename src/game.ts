@@ -70,6 +70,8 @@ import {
 	budgetBonus,
 	allocate,
 } from "./accounting";
+import { newLegal, legalSkills, activeLegal, litigate } from "./legal";
+import type { Legal, LegalAction } from "./legal";
 import type { Accounting, BudgetAction } from "./accounting";
 import type { Audit, AuditAction } from "./audit";
 import type { Executive, ExecutiveAction } from "./executive";
@@ -88,6 +90,8 @@ import { newMaintenance, maintenanceSkills, repair } from "./maintenance";
 import { newHell, hellSkills, routeHell, advanceHell, resetHell } from "./hell";
 import { newMystery } from "./unlisted";
 export interface State {
+	legal: Legal;
+	legalEarned: number;
 	accounting: Accounting;
 	accountingEarned: number;
 	audit: Audit;
@@ -131,6 +135,8 @@ export interface State {
 }
 export function fresh(time: number): State {
 	return {
+		legal: newLegal(),
+		legalEarned: 0,
 		accounting: newAccounting(),
 		accountingEarned: 0,
 		audit: newAudit(),
@@ -176,6 +182,7 @@ export const gross = (s: State): number =>
 	s.autoEarned +
 	s.appealEarned +
 	s.recordsEarned +
+	s.legalEarned +
 	s.accountingEarned +
 	s.repairEarned +
 	s.hellEarned +
@@ -320,6 +327,7 @@ function credit(
 		| "autoEarned"
 		| "appealEarned"
 		| "recordsEarned"
+		| "legalEarned"
 		| "accountingEarned"
 		| "repairEarned"
 		| "hellEarned"
@@ -464,6 +472,7 @@ const recordSkills = [
 ];
 const allSkills = [
 	...lifeSkills,
+	...legalSkills,
 	...accountingSkills,
 	...auditSkills,
 	...executiveSkills,
@@ -483,6 +492,7 @@ function offer(s: State, node: (typeof catalog)[number]) {
 	const available =
 		(!lifeSkills.includes(node) ||
 			(s.departments.length > 0 && s.lives.active)) &&
+		(!legalSkills.includes(node) || (s.highest >= 2 && activeLegal(s.legal))) &&
 		(!accountingSkills.includes(node) ||
 			(s.highest >= 2 && !!s.accounting.filed)) &&
 		(!auditSkills.includes(node) || (s.highest >= 3 && s.audit.active)) &&
@@ -550,6 +560,7 @@ export function skills(s: State): Skill[] {
 		);
 	if (s.highest >= 2)
 		visible.push(
+			...legalSkills,
 			...fieldSkills,
 			...accountingSkills.filter(
 				(skill) => skill.id !== "K3" || s.highest >= 3,
@@ -694,6 +705,16 @@ function hearing(s: State) {
 			award: Math.floor(((o.award + extra) * (100 + appeal)) / 100) + budget,
 		})),
 	};
+}
+export function fileClass(s: State, action: LegalAction): void {
+	if (s.highest < 2) return;
+	const award = litigate(
+		s.legal,
+		action,
+		s.owned,
+		s.accounting.filed?.stamp ?? 0,
+	);
+	if (award) credit(s, award, "legalEarned");
 }
 export function fileBudget(s: State, action: BudgetAction): void {
 	if (s.highest < 2) return;
@@ -875,6 +896,7 @@ export function reset(s: State): boolean {
 	s.lastShift = {
 		manual: s.manualEarned,
 		auto: s.autoEarned,
+		...(s.legalEarned ? { legal: s.legalEarned } : {}),
 		...(s.accountingEarned ? { accounting: s.accountingEarned } : {}),
 		...(s.repairEarned ? { repairs: s.repairEarned } : {}),
 		...(s.hellEarned ? { hell: s.hellEarned } : {}),
@@ -890,7 +912,7 @@ export function reset(s: State): boolean {
 		s.maintenance.feedback =
 			"Tool Cart returned. Rotate the gears or buy the cart again.";
 	}
-	s.accountingEarned = s.repairEarned = s.hellEarned = 0;
+	s.legalEarned = s.accountingEarned = s.repairEarned = s.hellEarned = 0;
 	s.lives.auto = false;
 	s.lives.inherit = false;
 	s.fieldEarned =
@@ -939,6 +961,8 @@ export function model(s: State): Model {
 	};
 	return {
 		...rates(s),
+		legal: s.legal,
+		legalEarned: s.legalEarned,
 		accounting: s.accounting,
 		accountingEarned: s.accountingEarned,
 		audit: s.audit,

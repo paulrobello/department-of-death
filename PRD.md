@@ -6,7 +6,7 @@ You start with a rubber stamp and a dead man who replied all. By the end, you ru
 
 [Current game](#1-current-game) · [Player journey](#2-player-journey) · [Economy](#3-one-wallet-for-the-entire-building) · [Skills](#4-the-org-chart) · [Floors](#5-the-building) · [Mystery](#6-the-office-and-the-mystery) · [Restructuring](#7-restructuring-and-continuity) · [Experience](#8-presentation-and-controls) · [Delivery](#9-release-plan) · [Verification](#10-acceptance-and-playtesting)
 
-Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, three Records investigations, Reincarnation, Field Operations, Maintenance, Hell, the B4 investigation, Divine Audit, the Executive Suite, three replayable endings, Accounting, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
+Section 1 describes the original Intake baseline. The playable game now includes the elevator, Appeals, Personnel, the B1 Mailroom, three Records investigations, Reincarnation, Field Operations, Maintenance, Hell, the B4 investigation, Divine Audit, the Executive Suite, three replayable endings, Accounting, Legal, a three-place private office display, shared skills and a room soundtrack. See [progression](docs/progression.md) for implemented rules. The rest defines the intended product. Floor numbers, new thresholds, example prices, case counts and story details are design proposals for playtesting. Preserve existing purchases and progress throughout development.
 
 ## 1. Current game
 
@@ -86,6 +86,7 @@ A joint skill appears in each participating tree and once in the overall plan. I
 | Chain of Custody | Records' Evidence Locker and Appeals' Right of Reply | A solved case adds a one-use exhibit ruling to an Appeals hearing. |
 | Union Break | Personnel's Relief Pool and Mailroom's Sorting Station | Mabel adds 10 souls per second while on call with both bins served. The approved route continues through repairs even without this upgrade. |
 | Carbon Reincarnation | Records' Duplicate Index and Reincarnation's Previous Life | A copied certificate can identify a new arrival as their own next of kin. |
+| Court Costs | Legal’s Lead Counsel and Accounting’s Ink Allowance | Each stamp in the filed Intake budget adds 10 souls to each new class settlement. |
 | Clean Books | Accounting’s Ink Allowance and Night Accounts plus Divine Audit’s Preparation Ledger | Double the Appeals allocation and earn 6 extra souls per second for a balanced budget. |
 | Hazard Pay | Maintenance's Inspection Kit and Field Operations' Survey Team | A repaired tool reveals a safer expedition route. |
 | Your Call Is Important to Us | IT's Hold Music and Hell's Queue Management | A capped wait bonus applies to the next eligible manual payout once. |
@@ -104,6 +105,7 @@ The elevator opens onto an illustrated cutaway. Every destination shows its curr
 
 | Floor | Department | Proposed access | Free action that activates its tree |
 | --- | --- | --- | --- |
+| 9 | Legal | Reach Senior Reaper | Seal one class action |
 | 8 | Accounting | Reach Senior Reaper | File a complete budget with six reusable stamps |
 | 7 | Executive Suite | Own Records and Personnel and earn Acting Supervisor | Sign a first policy |
 | 6 | Divine Audit | Reach Acting Supervisor | Answer a sample finding |
@@ -191,9 +193,13 @@ Return artifacts, recruits and leads to the building. Skills specialize in scout
 
 Allocate six budget stamps between Intake, Automation and Appeals. Compare proposed bonuses with the current budget before filing. Keep the old budget working until a new one is filed. Six optional requests reward particular allocations once each. Drafts, filed allocations and paid requests survive restructuring.
 
+### 9 · Legal
+
+Group nine waiting claims by cause of death. Choose a class and an unused argument, review the claimants and seal the settlement manually. Flat fees, per-person awards and witness testimony compete for three one-use columns. The best combination earns a bonus on the last seal. Preserve selections and paid settlements through restructuring. New dockets are optional and never interrupt Intake.
+
 ### Future wings
 
-Extend the elevator to **Legal** for grouping cases into class actions, **IT** for configuring processing rules and **Public Relations** for responding to scandals. **Heaven** offers a counterpart to Hell centered on matching residents to scarce amenities.
+Extend the elevator to **IT** for configuring processing rules and **Public Relations** for responding to scandals. **Heaven** offers a counterpart to Hell centered on matching residents to scarce amenities.
 
 Later, **Temporal Affairs** can revisit a bounded slice of a shift, **Parallel Offices** can compare alternate staffing plans and **Entropy** can retire obsolete systems for new options. These are exploration directions. Each needs a playable prototype, a free orientation and a safe interaction with the shared economy before becoming a requirement. No current ending depends on them.
 
@@ -249,8 +255,9 @@ Each release must be playable with an existing save. Later floors cannot be prer
 | P6 · Below stairs | Maintenance, Hazard Pay, Hell and the unlisted floor. | Restore machinery, reorganize a queue and reach B4 through either evidence path. |
 | P7 · Management | Three Divine Audit findings, four executive policies and a replayable hearing with three endings. | Defend a decision, change policy, resolve the mystery and continue playing after the credits. |
 | P8 · Accounting | Reusable allocations, six budget requests and Clean Books. | File a free budget, change production, collect each award once and use a joint upgrade with Divine Audit. |
+| P9 · Legal | Repeatable class actions, perfect docket bonuses and Court Costs. | Settle every matching claim with one seal, complete a docket and carry unfinished work into another shift. |
 
-Accounting is the first optional expansion. The main campaign concludes in P7. Recover Directive 04 and visit the Executive Suite to call the hearing. The three resolutions change the boardroom, lift directory and dialogue. Each grants one permanent office souvenir. Continuing returns to Intake on the same save. Reopening the hearing replaces the current resolution and preserves the collection. See [management progression](docs/progression.md#management-and-the-final-hearing) for policy and reset rules.
+Accounting and Legal are optional expansions. The main campaign concludes in P7. Recover Directive 04 and visit the Executive Suite to call the hearing. The three resolutions change the boardroom, lift directory and dialogue. Each grants one permanent office souvenir. Continuing returns to Intake on the same save. Reopening the hearing replaces the current resolution and preserves the collection. See [management progression](docs/progression.md#management-and-the-final-hearing) for policy and reset rules.
 
 **P1 content target.** Deliver three authored petitions including Bernard, at least two materially different outcomes per case, one delayed callback, two local skills and one joint skill. Provide a repeatable docket after the authored cases. Reused templates need distinct case identities and must never pay twice for the same ruling. Defer staff simulation, office decorating and the full mystery until their phases.
 

@@ -1,3 +1,4 @@
+import type { Legal, LegalAction } from "./legal";
 import type { Accounting, BudgetAction } from "./accounting";
 import type { Audit, AuditAction } from "./audit";
 import type { Executive, ExecutiveAction } from "./executive";
@@ -40,6 +41,8 @@ import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
 import type { Casebook } from "./records";
 export interface Model {
+	legal: Legal;
+	legalEarned: number;
 	accounting: Accounting;
 	accountingEarned: number;
 	audit: Audit;
@@ -93,6 +96,7 @@ export interface Model {
 		auto: number;
 		mail?: number;
 		records?: number;
+		legal?: number;
 		accounting?: number;
 		repairs?: number;
 		hell?: number;
@@ -115,6 +119,7 @@ export interface Model {
 	};
 }
 export interface Actions {
+	litigate(action: LegalAction): void;
 	budget(action: BudgetAction): void;
 	audit(action: AuditAction): void;
 	govern(action: ExecutiveAction): void;

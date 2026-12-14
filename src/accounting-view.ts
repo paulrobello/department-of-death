@@ -38,10 +38,10 @@ export function accountingView(actions: Actions) {
 			})
 			.join("");
 		const training = m.skills
-			.filter((s) => s.id.startsWith("K"))
+			.filter((s) => s.id.startsWith("K") || s.id === "Y3")
 			.map(
 				(s) => `<article><strong>${s.name}</strong><p>${s.effect}</p>
- ${s.id === "K3" ? "<small>Requires Ink Allowance, Night Accounts and Preparation Ledger in Divine Audit.</small>" : ""}
+ ${s.id === "Y3" ? '<small>Requires Lead Counsel and Ink Allowance.</small><div class="buttons"><button data-floor="legal">Legal ↗</button></div>' : ""}${s.id === "K3" ? "<small>Requires Ink Allowance, Night Accounts and Preparation Ledger in Divine Audit.</small>" : ""}
  <div class="buttons"><button data-budget-buy="${s.id}" ${s.affordable ? "" : "disabled"}>${s.owned ? "Filed" : `${s.price.toLocaleString("en-US")} souls`}</button></div></article>`,
 			)
 			.join("");

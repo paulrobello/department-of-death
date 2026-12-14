@@ -1,0 +1,37 @@
+.court {padding:var(--margin);}
+.court .floor-banner {justify-content:space-between;align-items:center;}
+.court-brief {display:grid;align-items:center;grid-template-columns:1.35fr 1fr;gap:.7em;margin:.65em 0;}
+.legal-art {display:block;width:100%;border:3px solid var(--ink);}
+.court-brief h3 {font-size:1.35em;margin:0 0 .2em;}
+.court-brief b {color:#922313;}
+.court-record {display:flex;justify-content:space-between;background:var(--ink);padding:.38em .55em;color:var(--paper);text-transform:uppercase;}
+.court-record span {color:var(--gold);}
+.docket {width:100%;table-layout:fixed;border-collapse:collapse;background:#fff3cf;border:2px solid var(--ink);font-variant-numeric:tabular-nums;}
+.docket th {line-height:1.1;}
+.docket th:first-child {width:37%;text-align:left;padding:.45em;}
+.docket thead {background:#154942;color:var(--paper);text-transform:uppercase;font-size:.85em;}
+.docket small {display:block;font-size:.8em;color:#822319;margin-top:.25em;}
+.docket tbody tr+tr {border-top:2px dashed #966c51;}
+.docket td {text-align:center;padding:.22em .13em;}
+.docket button {width:100%;border:2px solid var(--ink);min-height:46px;background:var(--gold);font:400 1.04em var(--display);box-shadow:1px 2px var(--ink);}
+.docket button[aria-pressed=true] {background:var(--ink);color:var(--gold);box-shadow:inset 0 -4px var(--red);}
+.docket .paid-cell {color:#135347;font-weight:800;}
+.docket .spent {color:#80664b;}
+.judgment {margin:.6em 0;padding:.65em;border:2px solid var(--ink);border-left:7px solid var(--red);background:#fff2cb;box-shadow:3px 3px #a17d50;}
+.judgment strong {text-transform:uppercase;color:#842419;}
+.judgment small {display:block;margin-top:.25em;}
+.court .buttons {margin:.6em 0 0;}
+.court .buttons button {flex:auto;min-height:44px;}
+.judgment .buttons button {background:var(--green);color:white;}
+.court summary {cursor:pointer;text-decoration:underline;padding:.55em 0;}
+.court details p+p {margin-top:.5em;}
+@media (max-width:650px){
+ .court .floor-banner {gap:.25em;font-size:.9em;}
+ .court-brief {grid-template-columns:1fr;gap:.5em;}
+ .court-brief h3 {font-size:1.15em;}
+ .docket th:first-child {width:36%;padding:.4em .25em;}
+ .docket th {overflow-wrap:anywhere;}
+ .docket thead {font-size:clamp(11px,3.25vw,15px);}
+ .docket button {font-size:.96em;}
+ .docket .paid-cell {font-size:.9em;}
+}

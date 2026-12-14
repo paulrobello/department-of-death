@@ -152,6 +152,20 @@ Each Intake unit adds 2 souls to normal and fifth stamps. Each Automation unit a
 
 Six optional requests award 150, 225, 300, 375, 450 and 600 souls once each. Request payments appear in the shift report under Accounting. Ongoing bonuses count toward their receiving desks. The paid ledger persists through restructuring, while training resets.
 
+## Legal
+
+At 10,000 gross souls, Senior Reaper opens Floor 9. Each docket contains nine claimants grouped by three causes of death. Pick a cell to preview the claimants and amount. One manual seal pays the entire class and closes its row and argument column. Any first settlement activates training. Repeat and held stamping cannot settle claims.
+
+Each claimant pays 20 souls. Each argument is available once per docket. Flat Fee adds 95 per class, Per Head adds 35 per claimant and Witnesses adds 55 per witness. Maximize the sum of those three fees for a 150-soul bonus on the final seal. The grid includes applicable upgrades and the bonus. The first docket can pay 675 souls before training.
+
+| Skill | Requires | Souls | This shift |
+| --- | --- | ---: | --- |
+| Y1 · Lead Counsel | First seal | 500 | Add 10 per claimant |
+| Y2 · Second Chair | First seal | 750 | Mark the choices that maximize the remaining total |
+| Y3 · Court Costs | Y1 and Ink Allowance (K1) | 1,200 | Add 10 per filed Intake budget stamp to each new settlement |
+
+Legal pays the shared wallet and appears separately on shift reports. Restructuring keeps the selection, docket, sealed amounts and perfect count. Recalculate unsealed payouts with current training and the live budget. Starting another docket replaces the closed one and retains its total.
+
 ## Management and the final hearing
 
 **Floor 6 · Divine Audit.** Reach Acting Supervisor at 50,000 gross. Take a free snapshot of the stamp ledger, appeal docket and field log. Each finding uses that copy even if the player keeps working or restructures. The first answer activates the tree. A failed defense explains the rule and costs nothing. Each cleared finding awards one permanent commendation, up to three. The first unlocks the medallion and Clerical Immunity.
@@ -266,7 +280,7 @@ Budget 16 departments of roughly 50 nodes each for an eventual 800-node chart. T
 Region | Departments | Example rule change
 ---|---|---
 Municipal | Intake, Records, Personnel, Appeals | **Return to Sender** brings a resolved appeal back to Intake once for a bonus.
-National | Accounting, Legal, IT, Public Relations | **Class Action** lets one manual seal settle every waiting case with the same cause of death.
+National | Accounting, Legal, IT, Public Relations | **Class Action** lets one manual seal settle every waiting Legal claim with the same cause of death.
 Afterlife | Hell, Heaven, Reincarnation, Divine Audit | **Previously Owned Souls** lets a reincarnated clerk keep training from a past life.
 Universal | Temporal Affairs, Parallel Offices, Entropy, Executive | **Yesterday's Deadline** lets a stamp collect the previous minute of automated output once per shift.
 
