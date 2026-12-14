@@ -261,6 +261,10 @@ Preserve the illustrated 1960s safety-poster style, paper texture, expressive po
 - Provide a concise shift report by source, with separate waiting decisions and ready reports. Use quiet indicators instead of interrupting the current task. Avoid repeated alerts for ignored activities.
 - Keep the browser game responsive as the building grows. Load room-specific art on demand. Resume from saved state without replaying missed time.
 
+### Optional cloud saves
+
+Guest play must remain fully functional without login or connectivity after loading. During the owner preview, only the allowlisted Google account can sync on the production site. Keep the original browser save, require consent for the first upload and show both copies when progress diverges. Never combine currencies. Check the remote revision before replacing a save. Keep up to three recovery copies, preserve pause rules on resume and disclose linked resets in New game. Verify the flow on desktop and mobile with [the two-device test](tests/cloud-browser.ts).
+
 ## 9. Release plan
 
 Each release must be playable with an existing save. Later floors cannot be prerequisites for an earlier release. Ship a complete local outcome wherever a future connection is unavailable.

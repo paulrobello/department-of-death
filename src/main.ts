@@ -1,3 +1,4 @@
+import { setupCloud } from "./cloud";
 import { newDecor } from "./decor";
 import { newHeaven } from "./heaven";
 import { newTemporal } from "./temporal";
@@ -131,13 +132,14 @@ function hit(direct = false): void {
 		draw({ type: "notice", text: "IT paused Repeat for a special file." });
 	save();
 }
-function change(action: () => boolean, event: Feedback): void {
+function change(action: () => boolean, event: Feedback, backup = false): void {
 	if (!active) return;
 	settle(state, Date.now(), false);
 	if (!action()) return;
 	if (state.sound) play("buy");
 	draw(event);
 	save();
+	cloud?.sync(backup);
 }
 function floorAction(apply: () => void): void {
 	if (!active) return;
@@ -150,7 +152,24 @@ let currentRoom = "";
 function syncRoomTone(): void {
 	setRoomTone(active && state.sound && state.music ? currentRoom : "");
 }
+const cloud = setupCloud(
+	saveSlot,
+	() => active && writable,
+	() => state,
+	(restored) => {
+		settle(restored, Date.now(), true);
+		localStorage.setItem(saveSlot, JSON.stringify(restored));
+		state = restored;
+		held = repeat = false;
+		stampRate.clear();
+		lastSave = state.time;
+		music.setEnabled(state.music && state.sound);
+		music.setCue("desk");
+		draw({ type: "new-game" });
+	},
+);
 const render = mount({
+	cloud,
 	decorate(action) {
 		floorAction(() => furnish(state, action));
 	},
@@ -326,6 +345,7 @@ const render = mount({
 		lastSave = next.time;
 		music.setCue("desk");
 		draw({ type: "new-game" });
+		cloud?.sync(true);
 		return true;
 	},
 	reset() {
@@ -341,6 +361,7 @@ const render = mount({
 				type: "notice",
 				text: "Position eliminated. Open Shift to spend your packages.",
 			},
+			true,
 		);
 	},
 	unlock(d) {
@@ -504,6 +525,7 @@ function start(): void {
 							text: "Storage unavailable. Progress is temporary.",
 						},
 			);
+			cloud?.sync();
 			if (welcome) {
 				const install =
 					document.querySelector<HTMLDialogElement>("#install-dialog");
@@ -528,6 +550,7 @@ function suspend(): void {
 	held = repeat = false;
 	settle(state, Date.now(), false);
 	save();
+	cloud?.flush();
 	active = false;
 	music.setEnabled(false);
 	stampRate.clear();

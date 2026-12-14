@@ -183,6 +183,7 @@ export interface Actions {
 	buy(id: string): void;
 	buyPath(id: string): void;
 	invest(fund: Fund): void;
+	cloud?: { panel(): string; act(command: string): void; connected(): boolean };
 	newGame(): boolean;
 	reset(): void; // view confirms first
 	unlock(department: Department): void;

@@ -684,7 +684,13 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			return `<div class="records"><div class="buttons">${casebook}<button id="newer" ${archiveEnd >= model.archive.length ? "disabled" : ""}>Newer</button><button id="older" ${from ? "" : "disabled"}>Older</button></div><p>Files ${fmt(from + 1)}–${fmt(archiveEnd)}</p>${entries.join("")}</div>`;
 		}
 		if (page === "new-game")
-			return '<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff, posters and office rewards.</p><p>Sound and music settings stay. This cannot be undone.</p><p id="restart-error" role="alert" hidden>Could not save a new game. Your current game is unchanged.</p><div class="buttons"><button id="cancel-new-game">Keep playing</button><button class="danger" id="confirm-new-game">Erase and start over</button></div></div>';
+			return (
+				'<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff, posters and office rewards.</p><p>Visor, mug and audio settings stay. ' +
+				(actions.cloud?.connected()
+					? "The new game will also replace your linked cloud save on sync."
+					: "This cannot be undone.") +
+				'</p><p id="restart-error" role="alert" hidden>Could not save a new game. Your current game is unchanged.</p><div class="buttons"><button id="cancel-new-game">Keep playing</button><button class="danger" id="confirm-new-game">Erase and start over</button></div></div>'
+			);
 		const offer = `<h3>Corporate restructuring</h3><p>Receive ${payout} severance package${payout === 1 ? "" : "s"}. Next threshold · ${fmt(250000 * 4 ** payout)} gross souls.</p>
       <p>Keep your archive, title, settings, packages, departments, staff, posters, casebook, Mailroom layouts, office, discoveries, expeditions, repairs, budgets, Legal dockets, press history, Heaven assignments and B4 evidence. Audit findings, endings and your first signed policy stay. Other policies expire. IT keeps its first rule and pending tickets. The second line and hold bonus clear. The time ledger clears and retired systems return to service. Alternate staffing drafts stay. Waiting tickets keep their time. Excess seats and tools are released. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
       ${model.staff.trainee ? `<p>${candidates[model.staff.trainee].name} keeps double counter output next shift.</p>` : ""}<p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
@@ -711,6 +717,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div id="pending-work">${pendingWork(model)}</div><div class="audio-settings">
     <div class="buttons"><button id="shift-sound"></button><button id="shift-music"></button></div>
     <label>Soundtrack <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><small id="audio-note">Sound is the master switch for music and effects.</small></div>
+    ${actions.cloud ? `<section id="cloud" aria-label="Cloud saves">${actions.cloud.panel()}</section>` : ""}
     <div class="buttons"><button id="uniform">Visor &amp; mug</button><button id="posters">Posters · ${posters[model.posters.hung].name}</button></div>${installEntry()}
     ${lastShift ? `<p>Last shift · ${fmt(lastShift.manual)} manual and ${fmt(lastShift.auto)} automatic${lastShift.mail ? ` (including ${fmt(lastShift.mail)} Mailroom)` : ""}${lastShift.press ? ` · ${price(lastShift.press)} PR` : ""}${lastShift.heaven ? ` · ${price(lastShift.heaven)} Heaven` : ""}${lastShift.it ? ` · ${price(lastShift.it)} IT` : ""}${lastShift.legal ? ` · ${price(lastShift.legal)} Legal` : ""}${lastShift.accounting ? ` · ${price(lastShift.accounting)} Accounting` : ""}${lastShift.repairs ? ` · ${price(lastShift.repairs)} repairs` : ""}${lastShift.hell ? ` · ${price(lastShift.hell)} Hell` : ""}${lastShift.field ? ` · ${price(lastShift.field)} Field` : ""}${lastShift.records ? ` · ${price(lastShift.records)} Records` : ""}${lastShift.appeals ? ` · ${fmt(lastShift.appeals)} Appeals` : ""}</p>` : ""}
     ${
@@ -1403,6 +1410,10 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			model.blocked
 		)
 			return;
+		if (button.dataset.cloud) {
+			actions.cloud?.act(button.dataset.cloud);
+			return;
+		}
 		if (button.id === "linked-case" || button.dataset.prior !== undefined) {
 			linked = model.archive.link(
 				button.dataset.prior === undefined

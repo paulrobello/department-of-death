@@ -21,6 +21,12 @@ Use the repository root. CI pins Bun 1.4.5 and Node.js 24.18.0. Local checks als
 
 The [Makefile](Makefile) runs browser checks separately from both checkall targets. `tests/browser.ts` uses the running dev server. Most other browser scripts serve the built `dist/` files through Playwright request interception. Rebuild before running one of those scripts directly, for example `make build && bun tests/keyboard-browser.ts`. Captures go to ignored `.local/`. Use isolated browser contexts and seeded fixtures so tests cannot overwrite a player’s save.
 
+## Cloud saves
+
+[cloud.ts](src/cloud.ts) connects Shift to [@paulrobello/game-saves](https://github.com/paulrobello/par-game-saves). Pin a reviewed Git commit in package.json and bun.lock. The Pages workflow passes public repository variables `GAME_SAVES_ORIGIN` and `GAME_SAVES_DB` to Vite with a `VITE_` prefix. Without both, the game runs locally with no login UI. Never put tokens or Google secrets in Vite variables.
+
+Keep the server origin allowlist and the database email allowlist separate. The owner preview uses Google cookie mode on same-site HTTPS origins. The database requires owner-scoped rows and a unique user/game index. Guests never initiate a sync. Save locally before syncing, ignore wall-clock time in comparisons and restore under the focused tab lock. Run `make cloud-browser` to test two isolated devices with mocked network responses.
+
 ## Screenshot gallery
 
 [The gallery](https://death.pardev.net/gallery/) builds from [gallery/index.html](gallery/index.html) as a separate Vite entry. [gallery.ts](src/gallery.ts) defines the captions and shareable URL fragments. Keep its IDs in sync with the [capture script](scripts/gallery.ts). The gallery never starts the game or opens the player's save.

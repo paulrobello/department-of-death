@@ -41,7 +41,7 @@ dev-stop:
 
 dev-restart: dev-stop dev
 
-.PHONY: icons social gallery
+.PHONY: icons social gallery cloud-browser
 icons:
 	bun scripts/icons.ts
 
@@ -51,7 +51,11 @@ social:
 gallery: build
 	bun scripts/gallery.ts
 
-browser: build
+cloud-browser:
+	VITE_GAME_SAVES_ORIGIN=https://saves.example.test VITE_GAME_SAVES_DB=department_of_death bunx vite build --outDir .local/cloud-dist
+	bun tests/cloud-browser.ts
+
+browser: build cloud-browser
 	bun tests/gallery-browser.ts
 	bun tests/browser.ts
 	bun tests/tap-preview-browser.ts

@@ -36,6 +36,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y imagemagick
       - run: make ${{ matrix.target }}
+        env:
+          VITE_GAME_SAVES_ORIGIN: ${{ vars.GAME_SAVES_ORIGIN }}
+          VITE_GAME_SAVES_DB: ${{ vars.GAME_SAVES_DB }}
       - if: matrix.target == 'build' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
