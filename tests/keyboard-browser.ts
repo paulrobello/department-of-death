@@ -83,6 +83,20 @@ try {
 		await page.waitForSelector("#blocked", { state: "hidden" });
 		const stamps = (await read()).stamps;
 
+		await activate("#shift");
+		await activate('[data-floor="achievements"]');
+		assert.equal(await page.locator(".ledger article").count(), 111);
+		assert.equal(await page.locator(".ledger .earned").count(), 4);
+		assert.equal(await page.locator(".ledger .locked").count(), 107);
+		assert.ok(
+			await page
+				.locator("#contents")
+				.evaluate((el) => el.scrollWidth <= el.clientWidth),
+		);
+		await page.screenshot({ path: `.local/achievements-${width}.png` });
+		await page.locator(".ledger article").last().scrollIntoViewIfNeeded();
+		await page.locator(".ledger button").click();
+		await page.locator("#close").click();
 		await activate("#elevator");
 		assert.ok(await page.locator(".directory").isVisible());
 		await activate('[data-floor="appeals"]');

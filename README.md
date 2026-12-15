@@ -22,7 +22,7 @@ The Intake tutorial follows your first stamps and purchases. Choose **Skip tutor
 
 1. Choose a visor and mug logo, then stamp ten certificates. Buy **Probationary Ink** for 10 souls.
 2. Spend 30 souls on **Rubber of Authority** for stronger stamps, 40 on an **Unpaid Intern** for passive income, or 20 on **Steady Hand** to hold the stamp down. You can buy all three.
-3. Open **Shift** to see your earnings and unfinished work. Your wallet is what you can spend. Promotions use gross souls earned this shift, so buying upgrades never delays a promotion.
+3. Open **Shift** to see your earnings and unfinished work. Choose **Achievements** to browse earned and locked milestones. Your wallet is what you can spend. Promotions use gross souls earned this shift, so buying upgrades never delays a promotion.
 4. At 1,000 gross souls, take the **Elevator** to **Appeals**. Hear a petition for free. Your first ruling activates the Appeals skill tree, even if you arrived with an empty wallet.
 
 Every active department spends from the same wallet. Open the full org chart to jump between departments, follow prerequisites and pin a goal. **Buy path** purchases the missing skills together once you have the funds and have started work in every required room.

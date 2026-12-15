@@ -100,6 +100,12 @@ const earned = [
 ] as const;
 function consistent(state: State): boolean {
 	const { owned, extraLevels, departments: depts } = state;
+	if (
+		state.previousSkills !== undefined &&
+		(!Array.isArray(state.previousSkills) ||
+			!unique(state.previousSkills, [...skillIds]))
+	)
+		return false;
 	if (!unique(owned, [...skillIds]) || !unique(depts, departments))
 		return false;
 	if (extraLevels !== undefined) {

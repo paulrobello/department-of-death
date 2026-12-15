@@ -120,7 +120,9 @@ import type { Mystery } from "./unlisted";
 import { newMaintenance, maintenanceSkills, repair } from "./maintenance";
 import { newHell, hellSkills, routeHell, advanceHell, resetHell } from "./hell";
 import { newMystery } from "./unlisted";
+import { achievements } from "./achievements";
 export interface State {
+	previousSkills?: string[];
 	decor: Decor;
 	hiddenHosts: string[];
 	plainLift: boolean;
@@ -1137,6 +1139,7 @@ export function reset(s: State): boolean {
 		s.appealEarned =
 			0;
 	s.extraLevels = {};
+	s.previousSkills = [...new Set([...(s.previousSkills ?? []), ...s.owned])];
 	s.owned = s.owned.filter((id) => ["F4", "F5", "F6"].includes(id));
 	if (s.owned.includes("F4")) s.owned.push("S");
 	if (s.owned.includes("F5")) s.owned.push("M1", "A1");
@@ -1267,6 +1270,7 @@ export function model(s: State): Model {
 			precedent: prior ? `${prior.label} · ${prior.consequence}` : undefined,
 			callback: followup(d),
 		},
+		achievements: () => achievements(s, allSkills),
 		archive,
 		skills: skills(s),
 		packages: s.packages,

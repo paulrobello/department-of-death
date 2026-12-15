@@ -48,7 +48,9 @@ export type Department = "Records" | "Personnel";
 import type { Edit, Mailroom } from "./mailroom";
 export type Fund = "stamp" | "auto";
 import type { Casebook } from "./records";
+import type { Achievement } from "./achievements";
 export interface Model {
+	achievements(): Achievement[];
 	alternate: { manual: number; auto: number; appeal: number; mailRate: number };
 	reclaimed: { manual: number; auto: number; fifth: number };
 	decor: Decor;

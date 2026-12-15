@@ -86,6 +86,7 @@ The local slot key is `department-of-death.intake.v1` and the cloud record versi
 | Revision | Save compatibility | Status |
 | --- | --- | --- |
 | `d4c476c` | Restore fills defaults and accepts the save without structural validation. | Last revision confirmed live: the [version manifest](https://death.pardev.net/version.json) returned this id on 2026-12-14. |
+| Achievement ledger (after `964eec5`) | Optional `previousSkills` holds skill ids from prior shifts. Missing means none. Older builds can read the save but do not record additional skill history on reset. | Local only. Last confirmed live: `d4c476c`. |
 | `ce27c56` | Same format. Restore runs `validState` and rejects an invalid local or cloud save. The stored local save is left as is. | Not deployed when last checked. |
 
 Update this table in the same change that alters a `State` field, `validState` or a restore default. Record the revision, whether older builds can read the new saves and the deployed manifest id.

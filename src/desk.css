@@ -288,6 +288,13 @@ dialog h2 { font: 400 clamp(22px,3vw,38px)/1.1 var(--display); }
 .map .node .cost { font: 800 .95em/1 var(--type); margin-bottom: 0; }
 .map .node.open .cost { font-size: min(.95em, var(--cost-size, 14cqw)); text-transform: none; }
 .map .node i { width: 23px; }
+.ledger .buttons,.ledger article { display:flex; align-items:center; justify-content:space-between; gap:.6em; }
+.ledger .buttons { position:sticky; top:0; background:var(--paper); padding-block:.4em; }
+.ledger h3 { background:var(--ink); color:var(--gold); padding:.3em .5em; }
+.ledger article { border-bottom:1px dashed var(--ink); padding:.6em .4em; }
+.ledger article p { font-size:.9em; }
+.ledger article span { text-transform:uppercase; font-size:.8em; letter-spacing:.05em; padding:.2em .35em; }
+.ledger .earned { color:var(--green); border:2px solid; }
 .report,.records { padding: var(--margin); }
 .report>*+*,.records article+article { margin-top: .65em; }
 .wallet-loss { display: flex; align-items: baseline; gap: .35em; white-space: nowrap; color: #892418; }

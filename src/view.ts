@@ -659,6 +659,21 @@ export function mount(
 ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3><p>Spend one package to add 25 percentage points to one Intake bonus. Repeat as often as you like. Funding cannot be moved.</p><div class="buttons">${(["stamp", "auto"] as const).map((id) => `<button data-fund="${id}" ${packages ? "" : "disabled"}>${id === "stamp" ? "Stamping" : "Automation"}<br>+${model.funding[id] * 25}% → +${(model.funding[id] + 1) * 25}%</button>`).join("")}</div></section>` : ""}`;
 	}
 	function shift(): string {
+		if (nav.page === "achievements") {
+			const rows = model.achievements();
+			const groups: Record<string, typeof rows> = {};
+			for (const row of rows) {
+				groups[row.group] ??= [];
+				groups[row.group].push(row);
+			}
+			return `<div class="report ledger"><div class="buttons"><button data-floor="shift">Back to Shift</button><strong>${rows.filter((row) => row.earned).length} / ${rows.length} earned</strong></div>
+ ${Object.entries(groups)
+		.map(
+			([group, items]) =>
+				`<section><h3>${group} · ${items.filter((row) => row.earned).length}/${items.length}</h3>${items.map((row) => `<article><div><strong>${escapeHtml(row.name)}</strong><p>${escapeHtml(row.goal)}</p></div><span class="${row.earned ? "earned" : "locked"}">${row.earned ? "Earned" : "Locked"}</span></article>`).join("")}</section>`,
+		)
+		.join("")}</div>`;
+		}
 		const { title, packages, payout, departments, skills, lastShift } = model;
 		const permanent = skills.filter(
 			(s) => s.owned && ["F4", "F5", "F6"].includes(s.id),
@@ -715,7 +730,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			["divine-audit", "18 · Divine Audit"],
 			["executive-suite", "19 · Executive Suite"],
 		] as const;
-		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div id="pending-work">${pendingWork(model)}</div>${lessons.settings()}<div class="audio-settings">
+		return `<div class="report"><h3>${title}</h3><p id="stats"></p><p id="income"></p><div class="buttons"><button data-floor="achievements">Achievements</button></div><div id="pending-work">${pendingWork(model)}</div>${lessons.settings()}<div class="audio-settings">
     <div class="buttons"><button id="shift-sound"></button><button id="shift-music"></button></div>
     <label>Soundtrack <select id="music-room">${musicOptions.map(([value, label]) => `<option value="${value}"${manualMusicCue === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><small id="audio-note">Sound is the master switch for music and effects.</small></div>
     ${actions.cloud ? `<section id="cloud" aria-label="Cloud saves">${actions.cloud.panel()}</section>` : ""}
@@ -960,6 +975,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 				? "Department · Org chart"
 				: "Intake · Org chart",
 			archive: "Case archive",
+			achievements: "Achievements",
 			appeals: "Appeals · Floor 4",
 			elevator: "Elevator",
 		};
