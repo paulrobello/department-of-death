@@ -6,6 +6,7 @@ import type { Link } from "./linked";
 import { chartJumps, pendingWork, skillRoom } from "./wayfinding";
 import "./wayfinding.css";
 import { bindChart } from "./chart";
+import { navigation, roomEntries } from "./navigation";
 import type { Actions, Feedback, Model, Skill } from "./contract";
 import { icon, portrait, surprise } from "./illustrations";
 import { gallery, hangPoster } from "./poster-view";
@@ -429,10 +430,6 @@ export function mount(
 	let linked: Link | null = null;
 	let linkOrigin = "";
 	let archiveEnd = 0;
-	const positions = new Map<string, number>();
-	let chartReturn = "",
-		chartOrigin = "",
-		stopChart: (() => void) | undefined;
 	function focusSkill(id: string): void {
 		const node = get("contents").querySelector<HTMLButtonElement>(
 			`.map [data-skill="${id}"]`,
@@ -459,11 +456,11 @@ export function mount(
 		preview = "",
 		goalChoice = "",
 		pinned = "",
-		page = "",
 		signature = "",
 		lastCase = "";
 	let noticeTimer: Animation | undefined;
 	const dialog = get<HTMLDialogElement>("file");
+	const nav = navigation(() => get("contents").scrollTop);
 	const lessons = training(
 		get("desk-lesson"),
 		get("room-lesson"),
@@ -501,7 +498,7 @@ export function mount(
     </div>${full && s.level < s.maxLevel ? `<div class="buttons"><button data-pin="${s.id}" title="Press P on a focused skill to pin or unpin" aria-keyshortcuts="P">${pinned === s.id ? "Unpin" : "Pin goal"}</button></div>` : ""}`;
 	}
 	function renderMini(): void {
-		const target = skill((!page && preview) || deskChoice || selected);
+		const target = skill((!nav.page && preview) || deskChoice || selected);
 		let tier = Number(selected.slice(1)) || 1;
 		if (selected[0] === "F") tier = plot(selected)[0];
 		tier = Math.min(tier, 5);
@@ -599,13 +596,11 @@ export function mount(
 		const target = pinned ? skill(pinned) : null;
 		const route = target?.path || [];
 		const pane = get("contents");
-		if (!pane.querySelector(".scroll")) {
-			stopChart?.();
-			stopChart = bindChart(pane, get);
-		}
+		if (!pane.querySelector(".scroll"))
+			nav.bindChart(() => bindChart(pane, get));
 		get("chart-jumps").innerHTML =
 			chartJumps(model, preview || selected) +
-			(chartOrigin ? '<button id="return-room">Back</button>' : "");
+			(nav.chartOrigin ? '<button id="return-room">Back</button>' : "");
 		get("review").innerHTML = order(skill(preview || selected), true);
 		const list = get("chart-route");
 		list.hidden = !target;
@@ -673,7 +668,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			: [];
 		const preserved = permanent.map((s) => s.id).concat(inherited);
 		const lost = skills.filter((s) => s.owned && !preserved.includes(s.id));
-		if (page === "archive") {
+		if (nav.page === "archive") {
 			if (title === "Unpaid Intern" && model.gross < 1000)
 				return '<div class="records">The archive opens at 1,000 gross souls.</div>';
 			const casebook = model.departments.includes("Records")
@@ -689,7 +684,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			});
 			return `<div class="records"><div class="buttons">${casebook}<button id="newer" ${archiveEnd >= model.archive.length ? "disabled" : ""}>Newer</button><button id="older" ${from ? "" : "disabled"}>Older</button></div><p>Files ${fmt(from + 1)}–${fmt(archiveEnd)}</p>${entries.join("")}</div>`;
 		}
-		if (page === "new-game")
+		if (nav.page === "new-game")
 			return (
 				'<div class="report restart"><h3>Erase this game?</h3><p>Starting over permanently replaces this browser’s save. You lose all souls, skills, promotions, cases, packages, departments, staff, posters and office rewards.</p><p>Visor, mug and audio settings stay. ' +
 				(actions.cloud?.connected()
@@ -701,7 +696,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
       <p>Keep your archive, title, settings, packages, departments, staff, posters, casebook, Mailroom layouts, office, discoveries, expeditions, repairs, budgets, Legal dockets, press history, Heaven assignments and B4 evidence. Audit findings, endings and your first signed policy stay. Other policies expire. IT keeps its first rule and pending tickets. The second line and hold bonus clear. The time ledger clears and retired systems return to service. Alternate staffing drafts stay. Waiting tickets keep their time. Excess seats and tools are released. ${preserved.length ? `Start with ${names(preserved)} at level 1.` : ""} All extra levels are lost.</p>
       ${model.staff.trainee ? `<p>${candidates[model.staff.trainee].name} keeps double counter output next shift.</p>` : ""}<p class="wallet-loss">Wallet lost <span id="loss"></span> souls</p>
       <p class="other-losses">You also lose gross earnings, stamp count and ${lost.length ? lost.map((s) => s.name).join(", ") : "all temporary upgrades"}.</p>`;
-		if (page === "confirm")
+		if (nav.page === "confirm")
 			return `<div class="report">${offer}<div class="buttons"><button id="cancel">Keep playing</button><button class="danger" id="confirm">Confirm restructuring</button></div></div>`;
 		const musicOptions = [
 			["automatic", "Automatic"],
@@ -810,53 +805,56 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
  </section>${files ? `<section class="records"><h3>Case history</h3>${files}</section>` : ""}</div>`;
 	}
 	function refresh(): void {
-		if (!page) return;
-		if (page === "prior" && linked) {
+		if (!nav.page) return;
+		if (nav.page === "prior" && linked) {
 			get("contents").innerHTML =
 				`<section class="report previous-file"><h3>${escapeHtml(linked.name)}</h3><ul>${linked.details.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul><div class="buttons"><button data-floor="${linkOrigin}">${linkOrigin === "archive" ? "Back to archive" : "Return to Intake"}</button></div></section>`;
-		} else if (page === "entropy")
+		} else if (nav.page === "entropy")
 			get("contents").innerHTML = furnace.render(model);
-		else if (page === "temporal")
+		else if (nav.page === "temporal")
 			get("contents").innerHTML = clock.render(model);
-		else if (page === "parallel")
+		else if (nav.page === "parallel")
 			get("contents").innerHTML = offices.render(model);
-		else if (page === "press")
+		else if (nav.page === "press")
 			get("contents").innerHTML = pressRoom.render(model);
-		else if (page === "heaven")
+		else if (nav.page === "heaven")
 			get("contents").innerHTML = paradise.render(model);
-		else if (page === "it") get("contents").innerHTML = board.render(model);
-		else if (page === "legal") get("contents").innerHTML = court.render(model);
-		else if (page === "accounting")
+		else if (nav.page === "it") get("contents").innerHTML = board.render(model);
+		else if (nav.page === "legal")
+			get("contents").innerHTML = court.render(model);
+		else if (nav.page === "accounting")
 			get("contents").innerHTML = accounts.render(model);
-		else if (page === "divine-audit")
+		else if (nav.page === "divine-audit")
 			get("contents").innerHTML = audit.render(model);
-		else if (page === "executive-suite")
+		else if (nav.page === "executive-suite")
 			get("contents").innerHTML = suite.render(model);
-		else if (page === "maintenance")
+		else if (nav.page === "maintenance")
 			get("contents").innerHTML = workshop.render(model);
-		else if (page === "hell") {
+		else if (nav.page === "hell") {
 			get("contents").innerHTML = waiting.render(model);
 			waiting.tick(model);
-		} else if (page === "leads") get("contents").innerHTML = leads(model);
-		else if (page === "unlisted") get("contents").innerHTML = unlisted(model);
-		else if (page === "reincarnation")
+		} else if (nav.page === "leads") get("contents").innerHTML = leads(model);
+		else if (nav.page === "unlisted")
+			get("contents").innerHTML = unlisted(model);
+		else if (nav.page === "reincarnation")
 			get("contents").innerHTML = nursery.render(model);
-		else if (page === "field-operations")
+		else if (nav.page === "field-operations")
 			get("contents").innerHTML = annex.render(model);
-		else if (page === "records") get("contents").innerHTML = recordsPage(model);
-		else if (page === "mailroom")
+		else if (nav.page === "records")
+			get("contents").innerHTML = recordsPage(model);
+		else if (nav.page === "mailroom")
 			get("contents").innerHTML = mail.render(model);
-		else if (page === "uniform")
+		else if (nav.page === "uniform")
 			get("contents").innerHTML = uniformForm(uniform);
-		else if (page === "posters") get("contents").innerHTML = gallery(model);
-		else if (page === "elevator")
+		else if (nav.page === "posters") get("contents").innerHTML = gallery(model);
+		else if (nav.page === "elevator")
 			get("contents").innerHTML = lift(elevatorPage(), model);
-		else if (page === "personnel")
+		else if (nav.page === "personnel")
 			get("contents").innerHTML = people.roster(model);
-		else if (page === "private-office")
+		else if (nav.page === "private-office")
 			get("contents").innerHTML = people.office(model);
-		else if (page === "chart") chart();
-		else if (page === "appeals") get("contents").innerHTML = appealsPage();
+		else if (nav.page === "chart") chart();
+		else if (nav.page === "appeals") get("contents").innerHTML = appealsPage();
 		else {
 			const department =
 				document.activeElement instanceof HTMLElement
@@ -868,7 +866,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 					.querySelector<HTMLButtonElement>(`[data-unlock="${department}"]`)
 					?.focus({ preventScroll: true });
 		}
-		const strip = hostStrip(page, model);
+		const strip = hostStrip(nav.page, model);
 		if (strip) {
 			const pane = get("contents");
 			const banner = pane.querySelector(".floor-banner");
@@ -881,57 +879,20 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		updateNumbers();
 	}
 	function open(name: string): void {
-		if (page && page !== "chart")
-			positions.set(page, get("contents").scrollTop);
-		if (page === "chart" && name !== "chart") {
-			stopChart?.();
-			stopChart = undefined;
-		}
-		const entries: Record<string, string> = {
-			personnel: "P1",
-			records: "R1",
-			appeals: "C1",
-			mailroom: "L1",
-			reincarnation: "N1",
-			"field-operations": "X1",
-			maintenance: "T1",
-			hell: "Q1",
-			entropy: "G1",
-			temporal: "Z1",
-			parallel: "O1",
-			press: "V1",
-			heaven: "W1",
-			it: "I1",
-			legal: "Y1",
-			accounting: "K1",
-			"divine-audit": "D1",
-			"executive-suite": "E1",
-		};
-		if (name === "chart" && page !== "chart")
-			chartOrigin =
-				entries[page] ||
-				page === "private-office" ||
-				page === "unlisted" ||
-				page === "leads"
-					? page
-					: "";
-		const entry =
-			name === "chart"
-				? chartReturn || entries[page] || pinned || selected
-				: "";
-		if (name === "chart") chartReturn = "";
-		const returning = page === "chart" && name === chartOrigin;
+		const { entry, returning } = nav.arrive(name, pinned || selected);
 		if (!returning && name === "parallel") offices.begin();
 		if (!returning && name === "executive-suite") suite.begin();
 		tapped = "";
 		preview = entry;
 		goalChoice = "";
 		actions.release();
-		page = name;
 		actions.roomTone(name);
-		if (!returning && page === "mailroom") mail.begin();
-		if (page === "uniform") uniform = { ...model.uniform };
-		if (!returning && (page === "private-office" || page === "personnel"))
+		if (!returning && nav.page === "mailroom") mail.begin();
+		if (nav.page === "uniform") uniform = { ...model.uniform };
+		if (
+			!returning &&
+			(nav.page === "private-office" || nav.page === "personnel")
+		)
 			people.begin(model);
 		if (manualMusicCue === "automatic")
 			actions.musicCue(
@@ -1003,14 +964,15 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			elevator: "Elevator",
 		};
 		text("heading", titles[name] ?? "Shift report");
-		lessons.visit(name, entries[name], model);
+		lessons.visit(name, roomEntries[name], model);
 		refresh();
 		if (!dialog.open) dialog.showModal();
 		if (entry) focusSkill(entry);
-		get("contents").scrollTop =
-			entries[name] || name === "private-office" || name === "elevator"
-				? (positions.get(name) ?? 0)
-				: 0;
+		else if (returning)
+			get("contents")
+				.querySelector<HTMLButtonElement>('[data-floor="chart"]')
+				?.focus({ preventScroll: true });
+		get("contents").scrollTop = nav.scrollFor(name);
 	}
 	function audioButtons(prefix: string): void {
 		text(`${prefix}sound`, model.sound ? "Sound on" : "Sound off");
@@ -1019,15 +981,15 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		get(`${prefix}music`).setAttribute("aria-pressed", String(model.music));
 	}
 	function updateNumbers(): void {
-		if (page === "temporal") clock.tick(model);
-		if (page === "it") board.tick(model);
+		if (nav.page === "temporal") clock.tick(model);
+		if (nav.page === "it") board.tick(model);
 		if (
-			(page === "it" || page === "hell") &&
+			(nav.page === "it" || nav.page === "hell") &&
 			document.getElementById("hold-status")
 		)
 			text("hold-status", holdStatus(model));
-		if (page === "hell") waiting.tick(model);
-		if (page === "field-operations") annex.tick(model);
+		if (nav.page === "hell") waiting.tick(model);
+		if (nav.page === "field-operations") annex.tick(model);
 		if (document.getElementById("room-production"))
 			text(
 				"room-production",
@@ -1036,7 +998,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		const wallet = Math.floor(model.wallet);
 		const equip = document.querySelector<HTMLButtonElement>("#equip");
 		if (equip) equip.disabled = wallet < Number(equip.dataset.cost);
-		if (page === "mailroom") {
+		if (nav.page === "mailroom") {
 			const apply = get<HTMLButtonElement>("apply-mail");
 			const missing = Number(apply.dataset.cost) - wallet;
 			apply.disabled = apply.dataset.ready !== "true" || missing > 0;
@@ -1056,7 +1018,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		get("rate").style.fontSize = `${Math.min(7.5, 62 / (6 + total.length))}cqw`;
 		text("balance", `${price(wallet)} souls`);
 		if (get("contents").querySelector("#loss")) text("loss", price(wallet));
-		if (page === "shift" && document.getElementById("stats")) {
+		if (nav.page === "shift" && document.getElementById("stats")) {
 			audioButtons("shift-");
 			text(
 				"audio-note",
@@ -1080,7 +1042,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			((modelNow.title === "Unpaid Intern" && model.title !== modelNow.title) ||
 				event?.type === "new-game")
 		) {
-			page = "";
+			nav.reset();
 			dialog.close();
 			get("contents").replaceChildren();
 			selected = "S";
@@ -1089,8 +1051,6 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			preview = goalChoice = pinned = signature = lastCase = "";
 			manualMusicCue = "automatic";
 			archiveEnd = 0;
-			positions.clear();
-			chartReturn = chartOrigin = "";
 			noticeTimer?.cancel();
 			get("notice").hidden = true;
 			get("feedback").replaceChildren();
@@ -1246,7 +1206,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			model.maintenance.active,
 			model.maintenance.elevator,
 			model.hell.active,
-			page === "shift" && model.hell.windows.includes(0),
+			nav.page === "shift" && model.hell.windows.includes(0),
 			model.mystery.reading,
 			model.field.active,
 			model.lives.active,
@@ -1263,7 +1223,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			model.mailRate,
 			model.cover,
 			model.posters.hung,
-			page === "posters"
+			nav.page === "posters"
 				? posterIds
 						.map((id) => Number(model.wallet >= posters[id].price))
 						.join("")
@@ -1275,7 +1235,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			Object.entries(model.staff.posts).join(),
 			model.staff.shelf.join(),
 			model.trophies.join(),
-			page === "personnel"
+			nav.page === "personnel"
 				? Object.values(candidates)
 						.map((person) => Number(model.wallet >= person.price))
 						.join("")
@@ -1308,7 +1268,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 					: undefined;
 			renderMini();
 			refresh();
-			if (page !== "chart") updateShortfalls();
+			if (nav.page !== "chart") updateShortfalls();
 			if (controlId)
 				document.getElementById(controlId)?.focus({ preventScroll: true });
 			else if (focus)
@@ -1325,12 +1285,9 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			actions.musicCue(
 				manualMusicCue === "automatic" ? "desk" : manualMusicCue,
 			);
-			if (dialog.classList.contains("chart")) {
-				stopChart?.();
-				stopChart = undefined;
-				get("contents").replaceChildren();
-			} else if (page) positions.set(page, get("contents").scrollTop);
-			page = "";
+			const wasChart = dialog.classList.contains("chart");
+			nav.leave(wasChart);
+			if (wasChart) get("contents").replaceChildren();
 			preview = "";
 		}
 	};
@@ -1359,7 +1316,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 	});
 	app.addEventListener("keydown", (event) => {
 		if (
-			page === "chart" &&
+			nav.page === "chart" &&
 			!event.repeat &&
 			!event.altKey &&
 			!event.ctrlKey &&
@@ -1434,14 +1391,14 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 					: Number(button.dataset.prior),
 			);
 			if (linked) {
-				linkOrigin = page === "archive" ? "archive" : "intake";
+				linkOrigin = nav.page === "archive" ? "archive" : "intake";
 				if (model.repeat) actions.toggleRepeat();
 				open("prior");
 			}
 			return;
 		}
 		if (button.dataset.host) {
-			actions.toggleHost(page);
+			actions.toggleHost(nav.page);
 			get("contents")
 				.querySelector<HTMLButtonElement>("[data-host]")
 				?.focus({ preventScroll: true });
@@ -1453,25 +1410,25 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			return;
 		}
 		if (
-			(page === "temporal" && clock.click(button)) ||
-			(page === "parallel" && offices.click(button)) ||
-			(page === "entropy" && furnace.click(button)) ||
-			(page === "press" && pressRoom.click(button)) ||
-			(page === "heaven" && paradise.click(button)) ||
-			(page === "it" && board.click(button)) ||
-			(page === "legal" && court.click(button)) ||
-			(page === "accounting" && accounts.click(button)) ||
-			(page === "divine-audit" && audit.click(button)) ||
-			(page === "executive-suite" && suite.click(button, model)) ||
-			(page === "maintenance" && workshop.click(button)) ||
-			(page === "hell" && waiting.click(button)) ||
-			(page === "field-operations" && annex.click(button)) ||
-			(page === "reincarnation" && nursery.click(button, model)) ||
-			(page === "mailroom" && mail.click(button)) ||
-			((page === "personnel" || page === "private-office") &&
+			(nav.page === "temporal" && clock.click(button)) ||
+			(nav.page === "parallel" && offices.click(button)) ||
+			(nav.page === "entropy" && furnace.click(button)) ||
+			(nav.page === "press" && pressRoom.click(button)) ||
+			(nav.page === "heaven" && paradise.click(button)) ||
+			(nav.page === "it" && board.click(button)) ||
+			(nav.page === "legal" && court.click(button)) ||
+			(nav.page === "accounting" && accounts.click(button)) ||
+			(nav.page === "divine-audit" && audit.click(button)) ||
+			(nav.page === "executive-suite" && suite.click(button, model)) ||
+			(nav.page === "maintenance" && workshop.click(button)) ||
+			(nav.page === "hell" && waiting.click(button)) ||
+			(nav.page === "field-operations" && annex.click(button)) ||
+			(nav.page === "reincarnation" && nursery.click(button, model)) ||
+			(nav.page === "mailroom" && mail.click(button)) ||
+			((nav.page === "personnel" || nav.page === "private-office") &&
 				people.click(button, model))
 		) {
-			actions.ui(page);
+			actions.ui(nav.page);
 			refresh();
 			const focus = Array.from(get("contents").querySelectorAll("button")).find(
 				(b) =>
@@ -1518,7 +1475,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 		}
 		const lead = button.dataset.lead;
 		if (
-			page === "unlisted" &&
+			nav.page === "unlisted" &&
 			(lead === "desk" || lead === "witness" || lead === "directive")
 		) {
 			actions.examine(lead);
@@ -1548,13 +1505,13 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			return;
 		}
 		if (button.dataset.visit) {
-			chartReturn = pinned || button.dataset.target || selected;
+			nav.returnChartTo(pinned || button.dataset.target || selected);
 			if (button.dataset.visit === "intake") dialog.close();
 			else open(button.dataset.visit);
 			return;
 		}
-		if (button.id === "return-room" && chartOrigin) {
-			open(chartOrigin);
+		if (button.id === "return-room" && nav.chartOrigin) {
+			open(nav.chartOrigin);
 			return;
 		}
 		if (button.id === "file-path" && pinned) {
@@ -1598,7 +1555,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 			actions.buy(id);
 			return;
 		}
-		actions.ui(button.dataset.floor ?? page);
+		actions.ui(button.dataset.floor ?? nav.page);
 		if (id) {
 			if (button.classList.contains("node")) {
 				showPreview(button);
@@ -1666,7 +1623,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 				open("shift");
 				break;
 			case "close":
-				page = "";
+				nav.dismiss();
 				dialog.close();
 				break;
 			case "shift-sound":
@@ -1697,7 +1654,7 @@ ${departments.length === 2 ? `<section class="funding"><h3>Permanent funding</h3
 				open("confirm");
 				break;
 			case "confirm":
-				page = "";
+				nav.dismiss();
 				dialog.close();
 				selected = "S";
 				deskChoice = "";

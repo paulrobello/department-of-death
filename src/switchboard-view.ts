@@ -18,7 +18,7 @@ export function holdStatus(m: Model): string {
 	const bank = holdBonus(b);
 	return `+${bank} banked · ${m.hell.groups.some((t) => t.seated) ? `${Math.ceil((60000 - (b.holdMs % 60000)) / 1000)}s to +50 more` : "Seat a ticket in Hell to resume"}`;
 }
-export function switchboardView(actions: Actions) {
+export function switchboardView(actions: Pick<Actions, "buy" | "configure">) {
 	function render(m: Model): string {
 		const b = m.it,
 			owned = m.skills.filter((s) => s.owned).map((s) => s.id);

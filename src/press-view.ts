@@ -3,7 +3,7 @@ import { pressArt } from "./wings-art";
 import { currentStory, forecast } from "./press";
 import "./press.css";
 
-export function pressView(actions: Actions) {
+export function pressView(actions: Pick<Actions, "buy" | "publish">) {
 	function render(m: Model): string {
 		const p = m.press,
 			story = currentStory(p),

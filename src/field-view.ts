@@ -21,7 +21,7 @@ function jobPanel(job: FieldJob, m: Model): string {
 					: `<p>${site.report}</p><div class="buttons"><button data-field-claim="${job.id}">Claim · ${job.reward} souls</button></div>`;
 	return `<article class="assignment">${title}${harold && job.location === "cemetery" ? `<p class="callback">Harold Jenkins · ${harold.outcome === "reinstate" ? "I’m here to collect my old nameplate." : "Please remove me from this plot."}</p>` : ""}${report}</article>`;
 }
-export function fieldView(actions: Actions) {
+export function fieldView(actions: Pick<Actions, "buy" | "field">) {
 	function render(m: Model): string {
 		const f = m.field,
 			site = places[f.location];

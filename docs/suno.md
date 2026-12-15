@@ -6,6 +6,30 @@ Start with **01** for the desk. **02** and **03** are alternate tracks for longe
 
 For the [building](../PRD.md), use 04–05 for Records and the chart, 06–07 for events, 08–09 for the elevator and Appeals, and 10–19 for the other rooms. Generate each Style separately in Advanced mode. Keep the original full mix and cut one complete phrase from each event recording.
 
+## Cue index
+
+| Cue | Title | Room |
+| --- | --- | --- |
+| 01 | [Death Is a Team Effort](#01--death-is-a-team-effort) | Intake |
+| 02 | [Lunch Is Deducted From Eternity](#02--lunch-is-deducted-from-eternity) | Intake |
+| 03 | [The Night Shift Never Ends](#03--the-night-shift-never-ends) | Intake |
+| 04 | [Filed Under Unexplained](#04--filed-under-unexplained) | Records |
+| 05 | [Dotted Line Management](#05--dotted-line-management) | Org chart |
+| 06 | [Probation Extended](#06--probation-extended) | Promotion |
+| 07 | [Your Position Has Been Eliminated](#07--your-position-has-been-eliminated) | Restructuring |
+| 08 | [Going Down Eventually](#08--going-down-eventually) | Elevator |
+| 09 | [Objection Sustained Forever](#09--objection-sustained-forever) | Appeals |
+| 10 | [Somebody Hired Dave](#10--somebody-hired-dave) | Personnel |
+| 11 | [A Window at Last](#11--a-window-at-last) | Private office |
+| 12 | [Please Allow Six Eternities](#12--please-allow-six-eternities) | Mailroom |
+| 13 | [Previously a Goose](#13--previously-a-goose) | Reincarnation |
+| 14 | [Mileage Is Reimbursable](#14--mileage-is-reimbursable) | Field Operations |
+| 15 | [Warranty Expired in 1842](#15--warranty-expired-in-1842) | Maintenance |
+| 16 | [Your Call Is Important to Us](#16--your-call-is-important-to-us) | Hell |
+| 17 | [There Is No Fourth Basement](#17--there-is-no-fourth-basement) | B4 |
+| 18 | [In Triplicate We Trust](#18--in-triplicate-we-trust) | Divine Audit |
+| 19 | [The Buck Stops Upstairs](#19--the-buck-stops-upstairs) | Executive Suite |
+
 ## Shared settings
 
 ```text

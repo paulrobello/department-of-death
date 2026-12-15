@@ -3,7 +3,7 @@ import { machines, limit } from "./entropy";
 import { entropyArt } from "./experiment-art";
 import "./experiments.css";
 const swap = { S: "+2/sec", M1: "+5/sec", A1: "+3/stamp", A2: "+8/stamp" };
-export function entropyView(actions: Actions) {
+export function entropyView(actions: Pick<Actions, "buy" | "entropy">) {
 	function render(m: Model): string {
 		const e = m.entropy,
 			owned = m.skills.filter((s) => s.owned).map((s) => s.id);

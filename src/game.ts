@@ -624,46 +624,58 @@ const allSkills = [
 	...recordSkills,
 ];
 const nodes = new Map(allSkills.map((n) => [n.id, n]));
+export const skillIds: ReadonlySet<string> = new Set(nodes.keys());
+export const levelCap = (id: string): number => upgrades[id]?.[0] ?? 1;
+type RoomGate = readonly [
+	group: readonly unknown[],
+	open: (s: State) => boolean,
+];
+const hasDepartment = (s: State): boolean => s.departments.length > 0;
+const hasStaffDepartment = (s: State): boolean =>
+	s.departments.includes("Personnel");
+// I3 is the one Switchboard skill that also needs the Hell floor and a department.
+const switchboardCrossFloorOpen = (s: State): boolean =>
+	s.hell.active && hasDepartment(s);
+const switchboardOpen = (s: State, id: string): boolean =>
+	s.highest >= 2 &&
+	s.it.active &&
+	(id !== "I3" || switchboardCrossFloorOpen(s));
+// Previously Owned Souls needs both Personnel floors in addition to its group's gate.
+const previousTrainingOpen = (s: State): boolean =>
+	hasStaffDepartment(s) && s.staff.active && s.lives.active;
+// Each rule lists the skills a floor owns and the state that opens the floor.
+// A skill must pass every rule whose group contains it.
+const roomGates: readonly RoomGate[] = [
+	[lifeSkills, (s) => hasDepartment(s) && s.lives.active],
+	[temporalSkills, (s) => s.highest >= 3 && s.temporal.active],
+	[entropySkills, (s) => s.highest >= 3 && s.entropy.active],
+	[parallelSkills, (s) => hasStaffDepartment(s) && s.parallel.active],
+	[pressSkills, (s) => s.highest >= 2 && s.press.active],
+	[heavenSkills, (s) => hasDepartment(s) && s.heaven.active],
+	[legalSkills, (s) => s.highest >= 2 && activeLegal(s.legal)],
+	[accountingSkills, (s) => s.highest >= 2 && !!s.accounting.filed],
+	[auditSkills, (s) => s.highest >= 3 && s.audit.active],
+	[executiveSkills, (s) => suiteOpen(s) && s.executive.active],
+	[maintenanceSkills, (s) => s.highest >= 3 && s.maintenance.active],
+	[hellSkills, (s) => hasDepartment(s) && s.hell.active],
+	[fieldSkills, (s) => s.highest >= 2 && s.field.active],
+	[recordSkills, (s) => s.departments.includes("Records") && s.records.active],
+	[mailSkills, (s) => s.highest >= 2 && !!s.mail.live],
+	[personnelSkills, (s) => hasStaffDepartment(s) && s.staff.active],
+	[appealSkills, (s) => s.highest >= 1 && s.appeals.history.length > 0],
+];
+function roomOpen(s: State, node: (typeof catalog)[number]): boolean {
+	if (itSkills.includes(node) && !switchboardOpen(s, node.id)) return false;
+	if (node === previousTraining && !previousTrainingOpen(s)) return false;
+	return roomGates.every(([group, open]) => !group.includes(node) || open(s));
+}
 function offer(s: State, node: (typeof catalog)[number]) {
 	const owned = level(s, node.id);
 	const maxLevel = upgrades[node.id]?.[0] ?? 1;
 	const rank = Math.min(owned, maxLevel - 1);
 	const price = rank === 0 ? node.price : node.price * 5 * 10 ** (rank - 1);
 	const available =
-		(!lifeSkills.includes(node) ||
-			(s.departments.length > 0 && s.lives.active)) &&
-		(!temporalSkills.includes(node) || (s.highest >= 3 && s.temporal.active)) &&
-		(!entropySkills.includes(node) || (s.highest >= 3 && s.entropy.active)) &&
-		(!parallelSkills.includes(node) ||
-			(s.departments.includes("Personnel") && s.parallel.active)) &&
-		(!pressSkills.includes(node) || (s.highest >= 2 && s.press.active)) &&
-		(!heavenSkills.includes(node) ||
-			(s.departments.length > 0 && s.heaven.active)) &&
-		(!itSkills.includes(node) ||
-			(s.highest >= 2 &&
-				s.it.active &&
-				(node.id !== "I3" || (s.hell.active && s.departments.length > 0)))) &&
-		(!legalSkills.includes(node) || (s.highest >= 2 && activeLegal(s.legal))) &&
-		(!accountingSkills.includes(node) ||
-			(s.highest >= 2 && !!s.accounting.filed)) &&
-		(!auditSkills.includes(node) || (s.highest >= 3 && s.audit.active)) &&
-		(!executiveSkills.includes(node) || (suiteOpen(s) && s.executive.active)) &&
-		(!maintenanceSkills.includes(node) ||
-			(s.highest >= 3 && s.maintenance.active)) &&
-		(!hellSkills.includes(node) ||
-			(s.departments.length > 0 && s.hell.active)) &&
-		(!fieldSkills.includes(node) || (s.highest >= 2 && s.field.active)) &&
-		(!recordSkills.includes(node) ||
-			(s.departments.includes("Records") && s.records.active)) &&
-		(!mailSkills.includes(node) || (s.highest >= 2 && !!s.mail.live)) &&
-		(node !== previousTraining ||
-			(s.departments.includes("Personnel") &&
-				s.staff.active &&
-				s.lives.active)) &&
-		(!personnelSkills.includes(node) ||
-			(s.departments.includes("Personnel") && s.staff.active)) &&
-		(!appealSkills.includes(node) ||
-			(s.highest >= 1 && s.appeals.history.length > 0)) &&
+		roomOpen(s, node) &&
 		owned < maxLevel &&
 		node.requires.every((req) => s.owned.includes(req));
 	return {

@@ -28,7 +28,7 @@ function part(
  <svg viewBox="0 0 100 100" aria-hidden="true"><path d="${shaft}" stroke="#171814" stroke-width="23"/><path d="${shaft}" stroke="${live ? "#ffdb54" : "#ecddbb"}" stroke-width="13"/>${rotor}<circle cx="50" cy="50" r="9" fill="#181811"/><text x="50" y="55" fill="#fff2be" text-anchor="middle" font-size="15">${i + 1}</text></svg></button>
  </div>`;
 }
-export function maintenanceView(actions: Actions) {
+export function maintenanceView(actions: Pick<Actions, "buy" | "repair">) {
 	function render(model: Model): string {
 		const m = model.maintenance;
 		const owned = model.skills.filter((s) => s.owned).map((s) => s.id);

@@ -20,7 +20,7 @@ function hall(h: Hell, seats: number): string {
  <path fill="#ffcf60" d="M438 8h138v72H438z"/><text x="507" y="33" fill="#171715" stroke="none" text-anchor="middle" font-family="Anton,sans-serif" font-size="19">NOW SERVING</text><text x="507" y="68" stroke="none" fill="#a5281c" text-anchor="middle" font-family="Anton,sans-serif" font-size="32">FOREVER</text>
  ${Array.from({ length: seats }, (_, i) => chair(i)).join("")}</g></svg>`;
 }
-export function hellView(actions: Actions) {
+export function hellView(actions: Pick<Actions, "buy" | "routeHell">) {
 	function render(m: Model): string {
 		const h = m.hell,
 			owned = m.skills.filter((s) => s.owned).map((s) => s.id);

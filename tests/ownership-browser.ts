@@ -87,11 +87,108 @@ try {
 		{ wallet: handedOff.wallet, owned: handedOff.owned },
 		{ wallet: latest.wallet, owned: latest.owned },
 	);
+	await handoff.close();
+
+	const seed = (saved: string) => async () => {
+		const tab = await browser.newContext({
+			viewport: { width: 1440, height: 844 },
+			reducedMotion: "reduce",
+		});
+		await tab.addInitScript(
+			({ saveSlot, saved }) => {
+				Object.defineProperty(Document.prototype, "hidden", {
+					configurable: true,
+					get: () => false,
+				});
+				Document.prototype.hasFocus = () => true;
+				if (!localStorage.getItem(saveSlot))
+					localStorage.setItem(saveSlot, saved);
+			},
+			{ saveSlot, saved },
+		);
+		const owner = await tab.newPage();
+		owner.setDefaultTimeout(8000);
+		await owner.route(`${origin}/**`, (route) => {
+			const path = new URL(route.request().url()).pathname;
+			return route.fulfill({
+				path: `dist${path === "/" ? "/index.html" : path}`,
+			});
+		});
+		owner.on("pageerror", (error) => errors.push(`recovery: ${error.message}`));
+		await owner.goto(origin);
+		await owner.waitForSelector("#blocked", { state: "hidden" });
+		return { tab, owner };
+	};
+	const stored = (tab: typeof page) =>
+		tab.evaluate((slot) => localStorage.getItem(slot), saveSlot);
+
+	const old = JSON.stringify({
+		...fresh(Date.now()),
+		highest: 1,
+		wallet: 77,
+		owned: ["S"],
+		sound: false,
+	});
+	const legacy = JSON.stringify(
+		Object.fromEntries(
+			Object.entries(JSON.parse(old)).filter(
+				([key]) =>
+					!["decor", "posters", "staff", "mail", "records"].includes(key),
+			),
+		),
+	);
+	assert.ok(!legacy.includes('"posters"'), "legacy fixture lacks newer fields");
+	const migrated = await seed(legacy)();
+	assert.equal(
+		JSON.parse((await stored(migrated.owner)) ?? "{}").wallet >= 77,
+		true,
+	);
+	assert.deepEqual(JSON.parse((await stored(migrated.owner)) ?? "{}").owned, [
+		"S",
+	]);
+	await migrated.tab.close();
+
+	for (const [name, broken] of [
+		["malformed JSON", "{not json"],
+		[
+			"malformed collections",
+			JSON.stringify({ ...JSON.parse(old), owned: null, departments: "x" }),
+		],
+		[
+			"duplicate departments",
+			JSON.stringify({
+				...JSON.parse(old),
+				departments: ["Records", "Records"],
+			}),
+		],
+	] as const) {
+		const { tab, owner } = await seed(broken)();
+		await owner.reload();
+		await owner.waitForSelector("#blocked", { state: "hidden" });
+		assert.equal(await stored(owner), broken, `${name}: original bytes kept`);
+		assert.match(
+			await owner.locator("#notice").innerText(),
+			/could not be read/i,
+			`${name}: recovery notice shown`,
+		);
+		const extra = await tab.newPage();
+		await extra.route(`${origin}/**`, (route) => {
+			const path = new URL(route.request().url()).pathname;
+			return route.fulfill({
+				path: `dist${path === "/" ? "/index.html" : path}`,
+			});
+		});
+		await owner.close();
+		await extra.goto(origin);
+		await extra.waitForSelector("#blocked", { state: "hidden" });
+		assert.equal(await stored(extra), broken, `${name}: handoff keeps bytes`);
+		await tab.close();
+	}
+
 	assert.deepEqual(errors, []);
 	console.log(
-		"Web Locks ownership, one-debit repeated purchase, and handoff passed",
+		"Web Locks ownership, one-debit repeated purchase, handoff and damaged-save recovery passed",
 	);
-	await handoff.close();
 } finally {
 	await browser.close();
 }

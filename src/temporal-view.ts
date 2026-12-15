@@ -2,7 +2,7 @@ import type { Actions, Model } from "./contract";
 import { timeArt } from "./experiment-art";
 import { recent, timeBonus } from "./temporal";
 import "./temporal.css";
-export function temporalView(actions: Actions) {
+export function temporalView(actions: Pick<Actions, "buy" | "temporal">) {
 	function render(m: Model): string {
 		const t = m.temporal,
 			owned = m.skills.filter((s) => s.owned).map((s) => s.id);

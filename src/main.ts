@@ -1,4 +1,4 @@
-import { setupCloud } from "./cloud";
+import { setupCloud, validState } from "./cloud";
 import { newDecor } from "./decor";
 import { newHeaven } from "./heaven";
 import { newTemporal } from "./temporal";
@@ -81,6 +81,21 @@ let nextHeldHit = 0,
 let releaseLock: (() => void) | undefined;
 let pending: AbortController | undefined;
 let writable = true;
+let damaged: string | null = null;
+const isSection = (v: unknown): v is Record<string, unknown> =>
+	!!v && typeof v === "object" && !Array.isArray(v);
+function fill(target: Record<string, unknown>, base: Record<string, unknown>) {
+	for (const [key, value] of Object.entries(base)) {
+		if (target[key] === undefined) target[key] = value;
+		else if (isSection(value) && isSection(target[key]))
+			fill(target[key], value);
+	}
+}
+function backfill(restored: State, base: State): void {
+	for (const [key, value] of Object.entries(base))
+		if (isSection(value) && isSection(restored[key as keyof State]))
+			fill(restored[key as keyof State] as never, value);
+}
 function save(): void {
 	if (!active || !writable) return;
 	try {
@@ -333,10 +348,12 @@ const render = mount({
 		next.music = state.music;
 		next.sound = state.sound;
 		try {
+			if (damaged) localStorage.setItem(`${saveSlot}.damaged`, damaged);
 			localStorage.setItem(saveSlot, JSON.stringify(next));
 		} catch {
 			return false;
 		}
+		damaged = null;
 		writable = true;
 		held = repeat = false;
 		lastHit = -Infinity;
@@ -451,10 +468,12 @@ function start(): void {
 			pending = undefined;
 			if (!focused()) return;
 			let welcome = false;
+			damaged = null;
 			try {
 				const raw = localStorage.getItem(saveSlot);
 				welcome = !raw;
 				if (raw) {
+					damaged = raw;
 					const restored = JSON.parse(raw) as State;
 					if (!Number.isFinite(restored.caseSeed))
 						restored.caseSeed = state.caseSeed;
@@ -500,8 +519,12 @@ function start(): void {
 					);
 					restored.appeals ??= state.appeals;
 					restored.appealEarned ??= 0;
-					state = restored;
 					if (typeof restored.music !== "boolean") restored.music = true;
+					backfill(restored, fresh(0));
+					if (!validState(restored)) throw new Error("invalid save");
+					state = restored;
+					damaged = null;
+					writable = true;
 				}
 			} catch {
 				writable = false;
@@ -522,7 +545,9 @@ function start(): void {
 					? undefined
 					: {
 							type: "notice",
-							text: "Storage unavailable. Progress is temporary.",
+							text: damaged
+								? "Saved game could not be read. The original is kept and nothing will sync. Start a new game to continue."
+								: "Storage unavailable. Progress is temporary.",
 						},
 			);
 			cloud?.sync();

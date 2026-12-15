@@ -119,11 +119,19 @@ Open [the local desk](http://127.0.0.1:4319/). Use `make dev-stop` to stop the s
 
 Run `bunx playwright install chromium` before the first local browser test. Screenshots go to `.local/`.
 
+### Cloud saves in development
+
+The cloud panel is hidden unless the build sets both `VITE_GAME_SAVES_ORIGIN` and `VITE_GAME_SAVES_DB`. If either is missing, or the browser blocks `localStorage`, **Shift** shows no **Cloud saves** section and the game plays locally. A plain `make dev` therefore has no cloud UI. The Pages workflow sets both from the public repository variables `GAME_SAVES_ORIGIN` and `GAME_SAVES_DB`.
+
+`make cloud-browser` builds with placeholder values and runs two isolated browser devices against mocked network responses. It proves the panel states, conflict choices and recovery copies, not production access. It does not prove that the owner’s Google account is allowed, that the first upload was consented to, or that a live save round-trips on desktop and mobile. Those owner checks are still pending. See [Cloud saves](CLAUDE.md#cloud-saves) in the repository guide for the contract.
+
 Run `make icons` with librsvg and ImageMagick 7 to regenerate the browser and app icons from `public/favicon.svg`. Run `make social` with Playwright Chromium and ImageMagick 7 to rebuild both sharing cards from the game artwork and bundled fonts. The production build serves the checked-in files.
 
 ## Deployment
 
 [GitHub Actions](https://github.com/paulrobello/department-of-death/actions/workflows/pages.yml) runs lint, type checking, tests and a production build for pull requests and pushes to `main`. After all checks pass on `main`, GitHub Pages publishes that build to [death.pardev.net](https://death.pardev.net/).
+
+To revert a bad release, follow the [release recovery checklist](CLAUDE.md#release-recovery).
 
 ## Documentation
 

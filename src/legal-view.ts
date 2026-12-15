@@ -16,7 +16,7 @@ function text(value: string): string {
 		.replaceAll("<", "&lt;")
 		.replaceAll('"', "&quot;");
 }
-export function legalView(actions: Actions) {
+export function legalView(actions: Pick<Actions, "buy" | "litigate">) {
 	function render(m: Model): string {
 		const l = m.legal,
 			p = l.selected,

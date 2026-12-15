@@ -4,7 +4,12 @@ import {
 	ParTransport,
 	type Status,
 } from "@paulrobello/game-saves";
-import { fresh, model, type State } from "./game";
+import { decorChoices } from "./decor";
+import { machines } from "./entropy";
+import { endingIds, policyIds } from "./executive";
+import { fresh, levelCap, model, type State, skillIds } from "./game";
+import { forms } from "./lives";
+import { candidates, posts, trophies } from "./personnel";
 import { posterIds } from "./posters";
 
 const messages: Record<Status, string> = {
@@ -55,14 +60,131 @@ function matches(example: unknown, input: unknown): boolean {
 	);
 }
 const initial = fresh(0);
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+	!!v && typeof v === "object" && !Array.isArray(v);
+const count = (v: unknown, max = Number.MAX_SAFE_INTEGER): boolean =>
+	typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max;
+function unique(list: unknown[], allowed?: readonly unknown[]): boolean {
+	return (
+		new Set(list).size === list.length &&
+		(!allowed || list.every((item) => allowed.includes(item)))
+	);
+}
+function objects(list: unknown[]): boolean {
+	return list.every(isRecord);
+}
+function nullable(value: unknown, test: (v: unknown) => boolean): boolean {
+	return value === null || test(value);
+}
+const departments = ["Records", "Personnel"];
+const clerks = Object.keys(candidates);
+const postIds = Object.keys(posts);
+const trophyIds = Object.keys(trophies);
+const formIds = forms.map((f) => f.id);
+const decorIds = (kind: keyof typeof decorChoices): string[] =>
+	decorChoices[kind].map(([id]) => id);
+const earned = [
+	"manualEarned",
+	"autoEarned",
+	"appealEarned",
+	"recordsEarned",
+	"pressEarned",
+	"heavenEarned",
+	"itEarned",
+	"legalEarned",
+	"accountingEarned",
+	"repairEarned",
+	"hellEarned",
+	"fieldEarned",
+	"packages",
+] as const;
+function consistent(state: State): boolean {
+	const { owned, extraLevels, departments: depts } = state;
+	if (!unique(owned, [...skillIds]) || !unique(depts, departments))
+		return false;
+	if (extraLevels !== undefined) {
+		if (!isRecord(extraLevels)) return false;
+		for (const [id, extra] of Object.entries(extraLevels))
+			if (
+				!owned.includes(id) ||
+				!Number.isInteger(extra) ||
+				(extra as number) < 0 ||
+				(extra as number) > levelCap(id) - 1
+			)
+				return false;
+	}
+	const { posters, decor, staff, executive, entropy } = state;
+	const { hired, posts: assigned, fulfilled, shelf } = staff;
+	const placed = Object.entries(assigned);
+	return (
+		unique(posters.owned, posterIds) &&
+		decorIds("furniture").includes(decor.furniture) &&
+		decorIds("lighting").includes(decor.lighting) &&
+		decorIds("window").includes(decor.window) &&
+		unique(decor.owned, [
+			...decorIds("furniture"),
+			...decorIds("lighting"),
+			...decorIds("window"),
+		]) &&
+		[decor.furniture, decor.lighting, decor.window].every((id) =>
+			decor.owned.includes(id),
+		) &&
+		unique(hired, clerks) &&
+		unique(fulfilled, clerks) &&
+		placed.every(
+			([post, clerk]) =>
+				postIds.includes(post) && hired.includes(clerk as never),
+		) &&
+		unique(placed.map(([, clerk]) => clerk)) &&
+		[staff.remembered, staff.trainee].every(
+			(c) => c === undefined || clerks.includes(c),
+		) &&
+		shelf.every((t) => t === null || trophyIds.includes(t)) &&
+		unique(shelf.filter((t) => t !== null)) &&
+		unique(executive.signed, policyIds) &&
+		unique(executive.souvenirs, endingIds) &&
+		(executive.ending === null || endingIds.includes(executive.ending)) &&
+		unique(entropy.draft, machines) &&
+		unique(entropy.retired, machines) &&
+		formIds.includes(state.lives.form) &&
+		state.hiddenHosts.every((id) => typeof id === "string") &&
+		unique(state.hiddenHosts) &&
+		earned.every((key) => count(state[key])) &&
+		count(state.funding.stamp) &&
+		count(state.funding.auto) &&
+		count(state.caseSeed, 0xffffffff) &&
+		objects(state.appeals.history) &&
+		objects(state.lives.discoveries) &&
+		objects(state.returns.files) &&
+		state.returns.visits.every(
+			(v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger),
+		) &&
+		nullable(state.lives.pending, isRecord) &&
+		nullable(state.lives.last, isRecord) &&
+		nullable(state.returning, isRecord) &&
+		nullable(state.press.last, isRecord) &&
+		nullable(state.legal.selected, isRecord) &&
+		nullable(state.accounting.filed, isRecord) &&
+		nullable(state.audit.frozen, isRecord) &&
+		nullable(state.mystery.reading, (v) =>
+			["desk", "witness", "directive"].includes(v as string),
+		) &&
+		nullable(state.mail.live, Array.isArray) &&
+		nullable(state.lastShift, isRecord) &&
+		nullable(state.parallel.draft, isRecord) &&
+		nullable(state.parallel.saved, isRecord) &&
+		nullable(state.temporal.locked, Number.isFinite) &&
+		nullable(state.maintenance.bypass, Number.isFinite) &&
+		nullable(state.records.selected, Number.isInteger)
+	);
+}
 export function validState(value: unknown): value is State {
 	if (!safe(value) || !matches(initial, value)) return false;
 	const state = value as State;
 	if (
 		!posterIds.includes(state.posters.hung) ||
 		!state.posters.owned.includes(state.posters.hung) ||
-		!state.owned.every((id) => typeof id === "string") ||
-		!state.departments.every((d) => d === "Records" || d === "Personnel")
+		!consistent(state)
 	)
 		return false;
 	if (

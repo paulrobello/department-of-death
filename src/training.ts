@@ -110,6 +110,7 @@ export function training(
 	desk: HTMLElement,
 	room: HTMLElement,
 	toggle: HTMLElement,
+	copy: Record<string, Lesson> = lessons,
 ) {
 	const prefix = "department-of-death.training.";
 	const memory = new Map<string, number>();
@@ -146,7 +147,7 @@ export function training(
 	function show(key: string, step: number, focus = false): void {
 		const intake = key === "intake";
 		const panel = intake ? desk : room;
-		const lesson = lessons[key];
+		const lesson = copy[key];
 		const item = lesson?.[step];
 		panel.hidden = !item;
 		if (intake) deskStep = step;
@@ -165,12 +166,24 @@ export function training(
 		}
 		const [title, body] = item;
 		const last = step === lesson.length - 1;
-		const assignment =
-			!intake && entry
-				? `<strong class="lesson-goal">${oriented ? complete : `${assignments[entry]} to unlock training`}</strong>`
-				: "";
-		panel.innerHTML = `<div aria-live="polite" aria-atomic="true"><h3><span>${step + 1} / ${lesson.length}</span> ${title}</h3><p>${body}</p>${assignment}</div>
+		panel.innerHTML = `<div aria-live="polite" aria-atomic="true"><h3><span></span></h3><p></p></div>
   <div class="lesson-actions"><button data-lesson="skip">Skip tutorial</button>${step ? '<button data-lesson="back">Back</button>' : ""}<button data-lesson="next">${last ? "Finish" : "Next"}</button></div>`;
+		const text = panel.querySelector<HTMLElement>("[aria-live]");
+		const heading = panel.querySelector<HTMLElement>("h3");
+		const progress = panel.querySelector<HTMLElement>("h3 span");
+		const paragraph = panel.querySelector<HTMLElement>("p");
+		if (!text || !heading || !progress || !paragraph) return;
+		progress.textContent = `${step + 1} / ${lesson.length}`;
+		heading.append(` ${title}`);
+		paragraph.textContent = body;
+		if (!intake && entry) {
+			const goal = document.createElement("strong");
+			goal.className = "lesson-goal";
+			goal.textContent = oriented
+				? complete
+				: `${assignments[entry]} to unlock training`;
+			text.append(goal);
+		}
 		if (focus)
 			panel
 				.querySelector<HTMLButtonElement>('[data-lesson="next"]')
@@ -220,7 +233,7 @@ export function training(
 					: action === "skip"
 						? -1
 						: step + (action === "back" ? -1 : 1);
-			move(key, lessons[key][next] ? next : -1, true);
+			move(key, copy[key][next] ? next : -1, true);
 		},
 		update(model: Model, event?: Feedback): void {
 			if (entry && !oriented && roomStep >= 0 && ready(model)) {

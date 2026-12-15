@@ -12,7 +12,7 @@ import "./accounting.css";
 
 const labels = { stamp: "Intake", auto: "Automation", appeal: "Appeals" };
 const units = { stamp: "/stamp", auto: "/sec", appeal: "/ruling" };
-export function accountingView(actions: Actions) {
+export function accountingView(actions: Pick<Actions, "buy" | "budget">) {
 	function render(m: Model): string {
 		const a = m.accounting,
 			left = remaining(a.draft),

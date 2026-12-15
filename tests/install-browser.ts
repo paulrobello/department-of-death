@@ -77,6 +77,7 @@ try {
 	assert.ok(await page.locator("#install-entry").isDisabled());
 	await page.click("#close");
 	const cdp = await page.context().newCDPSession(page);
+	const lessonKey = "department-of-death.training.chart";
 	for (const [width, height, top, bottom, side] of [
 		[393, 852, 59, 34, 0],
 		[852, 393, 0, 21, 59],
@@ -87,6 +88,9 @@ try {
 		await cdp.send("Emulation.setSafeAreaInsetsOverride", {
 			insets: { top, bottom, left: side, right: side },
 		});
+		await page.evaluate((key) => localStorage.removeItem(key), lessonKey);
+		await page.reload();
+		await page.waitForSelector("#blocked", { state: "hidden" });
 		await page.evaluate(() => window.scrollTo(0, 0));
 		const app = await page.locator("#app").boundingBox();
 		assert.ok(app && app.x >= side && app.x + app.width <= width - side);
@@ -108,19 +112,40 @@ try {
 			width: width - 2 * side,
 			height: height - top - bottom,
 		});
-		const frame = await page.locator("#chart-frame").boundingBox();
-		assert.ok(
-			frame &&
-				frame.height >= 140 &&
-				Math.abs(frame.y + frame.height - height + bottom) < 1,
-			JSON.stringify(frame),
-		);
+		const room = page.locator("#room-lesson");
+		const assertFrameInsideSafeArea = async (stage: string) => {
+			const frame = await page.locator("#chart-frame").boundingBox();
+			assert.ok(
+				frame &&
+					frame.height >= 140 &&
+					Math.abs(frame.y + frame.height - height + bottom) < 1,
+				`${stage} ${width}x${height}: ${JSON.stringify(frame)}`,
+			);
+		};
+		assert.ok(await room.isVisible(), "first visit opens the chart lesson");
+		await assertFrameInsideSafeArea("first visit");
+		const steps = await room.locator("h3 span").innerText();
+		const total = Number(steps.split("/")[1]);
+		for (let step = 2; step <= total; step++) {
+			await page.click('#room-lesson [data-lesson="next"]');
+			await assertFrameInsideSafeArea(`lesson step ${step}`);
+		}
+		for (const skill of ["S", "B4"]) {
+			await page.locator(`#chart-map [data-skill="${skill}"]`).focus();
+			await assertFrameInsideSafeArea(`inspecting ${skill}`);
+		}
 		await page.screenshot({ path: `.local/full-chart-${width}-${top}.png` });
+		await page.click('#room-lesson [data-lesson="skip"]');
+		assert.ok(await room.isHidden());
+		await assertFrameInsideSafeArea("dismissal");
+		await page.click("#tutorial");
+		assert.ok(await room.isVisible(), "tutorial button replays the lesson");
+		await assertFrameInsideSafeArea("replay");
 		await page.click("#close");
 	}
 	assert.deepEqual(errors, []);
 	console.log(
-		"First visit, dismissal, manual instructions, native prompt handoff, suppression, installed mode and safe-area bounds passed",
+		"First visit, replay and dismissal of the chart lesson, manual instructions, native prompt handoff, suppression, installed mode and safe-area bounds passed",
 	);
 } finally {
 	await browser.close();

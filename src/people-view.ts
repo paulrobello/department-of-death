@@ -24,7 +24,9 @@ const number = (amount: number) =>
 const clerks = Object.keys(candidates) as Clerk[];
 const collection = Object.keys(trophies) as Trophy[];
 const lift = '<button data-floor="elevator">↑ Elevator</button>';
-export function peopleView(actions: Actions) {
+export function peopleView(
+	actions: Pick<Actions, "buy" | "assign" | "decorate" | "display" | "hire">,
+) {
 	let clerk: Clerk = "mabel";
 	let post: Post | null | undefined;
 	let shelf: Shelf = [];

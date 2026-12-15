@@ -100,6 +100,12 @@ try {
 
 		await activate("#return-room");
 		assert.ok(await page.locator('[data-testid="appeals-floor"]').isVisible());
+		assert.ok(
+			await page
+				.locator('[data-floor="chart"]')
+				.evaluate((el) => el === document.activeElement),
+			"Chart return restores focus to the room's chart control",
+		);
 		assert.equal((await read()).stamps, stamps);
 		assert.deepEqual(errors, []);
 		console.log(

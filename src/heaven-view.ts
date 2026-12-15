@@ -3,7 +3,7 @@ import { amenities, capacity, residents, score, values } from "./heaven";
 import { heavenArt } from "./wings-art";
 import "./heaven.css";
 
-export function heavenView(actions: Actions) {
+export function heavenView(actions: Pick<Actions, "buy" | "heaven">) {
 	function render(m: Model): string {
 		const h = m.heaven,
 			owned = m.skills.filter((s) => s.owned).map((s) => s.id);

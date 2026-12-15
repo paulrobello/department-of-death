@@ -353,6 +353,12 @@ dialog h2 { font: 400 clamp(22px,3vw,38px)/1.1 var(--display); }
   .chart #review { min-height: 0; padding-block: .3em; font-size: 15px; }
   .chart header { padding-block: .2em; }
   .chart .route-list { margin-block: .15em; }
+  .chart #room-lesson { padding-block: .3em; max-height: 72px; font-size: 15px; line-height: 1.1; }
+  .chart #room-lesson h3 { font-size: 1.1em; }
+  .chart #review { max-height: 56px; overflow: auto; }
+  .chart #room-lesson p { margin-top: 0; }
+  .chart #review .request { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .7em; }
+  .chart #review .request p, .chart #review .request small { margin-top: 0; }
 }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

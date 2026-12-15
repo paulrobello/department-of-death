@@ -82,6 +82,7 @@ browser: build cloud-browser
 	bun tests/posters-browser.ts
 	bun tests/uniform-browser.ts
 	bun tests/training-browser.ts
+	bun tests/training-copy-browser.ts
 	bun tests/pause-browser.ts
 	bun tests/new-game-browser.ts
 	bun tests/version-browser.ts

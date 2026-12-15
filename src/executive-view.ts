@@ -29,7 +29,7 @@ function terms(ids: Policy[], owned: string[]): string {
 }
 const minutes =
 	"Nell unfolds the signature strip she kept inside her timecard. It reads “Acting Supervisor, by order of the Acting Supervisor.” Whoever holds your stamp renews Directive 04. Today that’s you.";
-export function executiveView(actions: Actions) {
+export function executiveView(actions: Pick<Actions, "buy" | "govern">) {
 	let tab: "policies" | "hearing" | "credits" = "policies";
 	let pending: Ending | null = null;
 	function begin(): void {

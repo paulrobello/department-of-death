@@ -14,6 +14,7 @@ import {
 	skills,
 } from "../src/game";
 import catalog from "../src/skills.json";
+import type { State } from "../src/game";
 
 test("first levels require funds and prerequisites and retain their original payouts", () => {
 	const s = fresh(0);
@@ -194,4 +195,355 @@ test("resume reconciles previously earned floor access before chart interaction 
 	reset(s);
 	settle(s, 20000, true);
 	expect(s.highest).toBe(3);
+});
+
+type Opener = (s: State) => void;
+const withDepartment: Opener = (s) => {
+	s.departments = ["Records"];
+};
+const withStaff: Opener = (s) => {
+	s.departments = ["Personnel"];
+};
+// One prerequisite-free skill per room, the state that opens it, and the state that leaves it shut.
+const roomGates: [string, string, Opener, Opener][] = [
+	[
+		"Records",
+		"R1",
+		(s) => {
+			s.departments = ["Records"];
+			s.records.active = true;
+		},
+		(s) => {
+			s.departments = ["Records"];
+		},
+	],
+	[
+		"Lives",
+		"N1",
+		(s) => {
+			withDepartment(s);
+			s.lives.active = true;
+		},
+		withDepartment,
+	],
+	[
+		"Temporal",
+		"Z1",
+		(s) => {
+			s.highest = 3;
+			s.temporal.active = true;
+		},
+		(s) => {
+			s.highest = 2;
+			s.temporal.active = true;
+		},
+	],
+	[
+		"Entropy",
+		"G1",
+		(s) => {
+			s.highest = 3;
+			s.entropy.active = true;
+		},
+		(s) => {
+			s.highest = 3;
+		},
+	],
+	[
+		"Parallel",
+		"O1",
+		(s) => {
+			withStaff(s);
+			s.parallel.active = true;
+		},
+		(s) => {
+			s.departments = ["Records"];
+			s.parallel.active = true;
+		},
+	],
+	[
+		"Press",
+		"V1",
+		(s) => {
+			s.highest = 2;
+			s.press.active = true;
+		},
+		(s) => {
+			s.highest = 1;
+			s.press.active = true;
+		},
+	],
+	[
+		"Heaven",
+		"W1",
+		(s) => {
+			withDepartment(s);
+			s.heaven.active = true;
+		},
+		(s) => {
+			s.heaven.active = true;
+		},
+	],
+	[
+		"Switchboard",
+		"I1",
+		(s) => {
+			s.highest = 2;
+			s.it.active = true;
+		},
+		(s) => {
+			s.highest = 2;
+		},
+	],
+	[
+		"Legal",
+		"Y1",
+		(s) => {
+			s.highest = 2;
+			s.legal.number = 2;
+		},
+		(s) => {
+			s.highest = 2;
+		},
+	],
+	[
+		"Accounting",
+		"K1",
+		(s) => {
+			s.highest = 2;
+			s.accounting.filed = { stamp: 1, auto: 1, appeal: 1 };
+		},
+		(s) => {
+			s.highest = 2;
+		},
+	],
+	[
+		"Audit",
+		"D1",
+		(s) => {
+			s.highest = 3;
+			s.audit.active = true;
+		},
+		(s) => {
+			s.highest = 2;
+			s.audit.active = true;
+		},
+	],
+	[
+		"Executive",
+		"E1",
+		(s) => {
+			s.highest = 3;
+			s.departments = ["Records", "Personnel"];
+			s.executive.active = true;
+		},
+		(s) => {
+			s.highest = 3;
+			s.departments = ["Records"];
+			s.executive.active = true;
+		},
+	],
+	[
+		"Maintenance",
+		"T1",
+		(s) => {
+			s.highest = 3;
+			s.maintenance.active = true;
+		},
+		(s) => {
+			s.highest = 3;
+		},
+	],
+	[
+		"Hell",
+		"Q1",
+		(s) => {
+			withDepartment(s);
+			s.hell.active = true;
+		},
+		(s) => {
+			s.hell.active = true;
+		},
+	],
+	[
+		"Field",
+		"X1",
+		(s) => {
+			s.highest = 2;
+			s.field.active = true;
+		},
+		(s) => {
+			s.highest = 1;
+			s.field.active = true;
+		},
+	],
+	[
+		"Personnel",
+		"P1",
+		(s) => {
+			withStaff(s);
+			s.staff.active = true;
+		},
+		withStaff,
+	],
+	[
+		"Appeals",
+		"C1",
+		(s) => {
+			s.highest = 1;
+			s.appeals.history = [
+				{ caseId: "a", outcome: "honor", award: 1, index: 0 },
+			];
+		},
+		(s) => {
+			s.highest = 1;
+		},
+	],
+];
+// A skill the chart does not list is neither available nor affordable.
+function skill(s: State, id: string) {
+	const item = skills(s).find((n) => n.id === id);
+	return {
+		price: item?.price ?? 0,
+		maxLevel: item?.maxLevel ?? 0,
+		level: item?.level ?? 0,
+		path: item?.path ?? [],
+		available: item?.available ?? false,
+		affordable: item?.affordable ?? false,
+	};
+}
+function flush(s: State, opener: Opener, wallet: number): State {
+	opener(s);
+	s.wallet = wallet;
+	return s;
+}
+
+test("each room gate opens its first skill only when its own state is met", () => {
+	for (const [room, id, open, shut] of roomGates) {
+		const locked = flush(fresh(0), shut, 1_000_000);
+		expect(skill(locked, id).available, `${room} closed`).toBe(false);
+		expect(skill(locked, id).affordable, `${room} closed funds`).toBe(false);
+		expect(buy(locked, id), `${room} cannot buy while closed`).toBe(false);
+		expect(locked.wallet).toBe(1_000_000);
+		const active = flush(fresh(0), open, 1_000_000);
+		expect(skill(active, id).available, `${room} open`).toBe(true);
+		expect(skill(active, id).affordable, `${room} open funds`).toBe(true);
+	}
+});
+
+test("an open room keeps available distinct from affordable and charges only on purchase", () => {
+	for (const [room, id, open] of roomGates) {
+		const s = flush(fresh(0), open, 0);
+		const poor = skill(s, id);
+		expect(poor.available, room).toBe(true);
+		expect(poor.affordable, room).toBe(false);
+		expect(buy(s, id), room).toBe(false);
+		s.wallet = poor.price - 1;
+		expect(skill(s, id).affordable, `${room} one short`).toBe(false);
+		s.wallet = poor.price;
+		expect(skill(s, id).affordable, `${room} exact`).toBe(true);
+		expect(buy(s, id), room).toBe(true);
+		expect(s.wallet, room).toBe(0);
+	}
+});
+
+test("room gates share the same boundaries as the rank thresholds", () => {
+	const press = (highest: number) => {
+		const s = flush(
+			fresh(0),
+			(n) => {
+				n.highest = highest;
+				n.press.active = true;
+			},
+			100_000,
+		);
+		return skill(s, "V1").available;
+	};
+	expect([press(1), press(2), press(3)]).toEqual([false, true, true]);
+	const temporal = (highest: number) =>
+		flush(
+			fresh(0),
+			(n) => {
+				n.highest = highest;
+				n.temporal.active = true;
+			},
+			100_000,
+		);
+	expect([2, 3].map((h) => skill(temporal(h), "Z1").available)).toEqual([
+		false,
+		true,
+	]);
+});
+
+test("Switchboard's third skill also needs Hell and a department", () => {
+	const reach = (hell: boolean, departments: State["departments"]) => {
+		const s = fresh(0);
+		s.highest = 2;
+		s.it.active = true;
+		s.hell.active = hell;
+		s.departments = departments;
+		s.wallet = 1_000_000;
+		s.owned = ["I1", "Q1"];
+		return skill(s, "I3");
+	};
+	expect(reach(false, ["Records"]).available).toBe(false);
+	expect(reach(true, []).available).toBe(false);
+	expect(reach(true, ["Records"]).available).toBe(true);
+	expect(reach(true, ["Records"]).affordable).toBe(true);
+});
+
+test("joint skills need every prerequisite and their own room", () => {
+	const s = fresh(0);
+	s.highest = 3;
+	s.departments = ["Records", "Personnel"];
+	s.legal.number = 2;
+	s.accounting.filed = { stamp: 1, auto: 1, appeal: 1 };
+	s.audit.active = true;
+	s.wallet = 10_000_000;
+	expect(skill(s, "K3").available).toBe(false);
+	expect(buy(s, "K3")).toBe(false);
+	expect(skill(s, "K3").path).toEqual(["K1", "K2", "D1", "K3"]);
+	for (const id of ["K1", "K2", "D1"]) expect(buy(s, id)).toBe(true);
+	expect(skill(s, "K3").available).toBe(true);
+	const before = s.wallet;
+	const price = skill(s, "K3").price;
+	expect(buy(s, "K3")).toBe(true);
+	expect(s.wallet).toBe(before - price);
+	expect(s.owned.filter((id) => id === "K3")).toHaveLength(1);
+});
+
+test("Previously Owned Souls needs Personnel, staff and Lives together", () => {
+	const reach = (staff: boolean, lives: boolean, personnel: boolean) => {
+		const s = fresh(0);
+		s.departments = personnel ? ["Personnel"] : ["Records"];
+		s.staff.active = staff;
+		s.lives.active = lives;
+		s.owned = ["P1", "N1"];
+		s.wallet = 1_000_000;
+		return skill(s, "P4").available;
+	};
+	expect(reach(true, true, true)).toBe(true);
+	expect(reach(false, true, true)).toBe(false);
+	expect(reach(true, false, true)).toBe(false);
+	expect(reach(true, true, false)).toBe(false);
+});
+
+test("level caps close a skill in an open room until restructuring", () => {
+	const s = flush(
+		fresh(0),
+		(n) => {
+			n.highest = 3;
+			n.maintenance.active = true;
+		},
+		1e12,
+	);
+	const cap = skill(s, "T1").maxLevel;
+	for (let rank = 1; rank <= cap; rank++) {
+		expect(skill(s, "T1").available).toBe(true);
+		expect(buy(s, "T1")).toBe(true);
+	}
+	expect(skill(s, "T1").level).toBe(cap);
+	expect(skill(s, "T1").available).toBe(false);
+	expect(skill(s, "T1").affordable).toBe(false);
+	expect(buy(s, "T1")).toBe(false);
 });

@@ -3,7 +3,7 @@ import { auditor } from "./management-art";
 import { findings } from "./audit";
 import "./audit.css";
 
-export function auditView(actions: Actions) {
+export function auditView(actions: Pick<Actions, "buy" | "audit">) {
 	function render(m: Model): string {
 		const a = m.audit;
 		const owned = m.skills.filter((s) => s.owned).map((s) => s.id);

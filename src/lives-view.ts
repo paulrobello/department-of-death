@@ -10,7 +10,7 @@ import {
 import { lifeArt } from "./life-art";
 import "./lives.css";
 
-export function livesView(actions: Actions) {
+export function livesView(actions: Pick<Actions, "buy" | "life">) {
 	function render(m: Model): string {
 		const l = m.lives,
 			owned = m.skills.filter((s) => s.owned).map((s) => s.id);

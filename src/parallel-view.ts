@@ -7,7 +7,7 @@ import "./parallel.css";
 const fmt = (n: number) =>
 	n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 const name = (id?: Clerk) => (id ? candidates[id].name : "Vacant");
-export function parallelView(actions: Actions) {
+export function parallelView(actions: Pick<Actions, "buy" | "parallel">) {
 	let confirm = false;
 	function begin() {
 		confirm = false;

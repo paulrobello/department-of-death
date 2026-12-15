@@ -48,7 +48,9 @@ function envelope(path: number[], index: number): string {
 	);
 	return `<g class="mail-letter" style="offset-path:path('M${points.join(" L")}');animation-delay:${index * -1.6}s" stroke="#151512" stroke-width="4"><rect x="-21" y="-15" width="42" height="30" fill="${index || path.at(-1) === 23 ? "#79efe5" : "#ffdf60"}"/><path d="M-21-15 0 1 21-15" fill="none"/></g>`;
 }
-export function mailView(actions: Actions) {
+export function mailView(
+	actions: Pick<Actions, "buy" | "mailApply" | "mailEdit">,
+) {
 	let tool: Choice = "belt";
 	let tested = false;
 	function begin() {
